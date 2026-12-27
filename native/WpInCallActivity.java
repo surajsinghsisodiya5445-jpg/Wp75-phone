@@ -37,14 +37,21 @@ import java.util.concurrent.Executors;
 
 public class WpInCallActivity extends Activity {
 
+    private static final int LUMIA_BLACK = Color.parseColor("#000000");
+    private static final int LUMIA_TILE = Color.parseColor("#181818");
+    private static final int LUMIA_TILE_ACTIVE = Color.parseColor("#1BA1E2");
+    private static final int LUMIA_RED = Color.parseColor("#FF1726");
+    private static final int LUMIA_GREEN = Color.parseColor("#16A34A");
+    private static final int LUMIA_CYAN = Color.parseColor("#1BA1E2");
+
     private final ExecutorService ioPool = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private ImageView bgPhoto;
-    private View scrimView;
-    private TextView tvKicker, tvName, tvNumber, tvStatus, tvNoteBanner;
-    private LinearLayout incomingBar, activeGrid, bottomBar;
-    private TextView btnMute, btnSpeaker, btnHold, btnKeypad, btnAddCall, btnTorch, btnNote, btnEnd;
+    private ImageView photoBand;
+    private View photoFade;
+    private TextView tvKicker, tvName, tvNumber, tvStatus;
+    private LinearLayout incomingBar, activeGrid;
+    private TextView btnMute, btnSpeaker, btnHold, btnKeypad, btnAddCall, btnTorch, btnEnd;
 
     private boolean isMuted = false;
     private boolean isSpeaker = false;
@@ -54,7 +61,6 @@ public class WpInCallActivity extends Activity {
     private long callStartMs = 0L;
     private String currentNumber = "";
     private String currentName = "";
-    private String quickNote = "";
 
     private final Runnable syncLoop = new Runnable() {
         @Override
@@ -106,81 +112,74 @@ public class WpInCallActivity extends Activity {
     }
 
     private View buildUi() {
-        FrameLayout stage = new FrameLayout(this);
-        stage.setBackgroundColor(Color.parseColor("#06080D"));
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(LUMIA_BLACK);
 
-        bgPhoto = new ImageView(this);
-        bgPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        bgPhoto.setVisibility(View.GONE);
-        stage.addView(bgPhoto, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        photoBand = new ImageView(this);
+        photoBand.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        photoBand.setVisibility(View.GONE);
+        FrameLayout.LayoutParams photoLp = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(340), Gravity.TOP
+        );
+        root.addView(photoBand, photoLp);
+
+        photoFade = new View(this);
+        photoFade.setVisibility(View.GONE);
+        photoFade.setBackground(new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.parseColor("#55000000"), Color.parseColor("#D9000000"), LUMIA_BLACK}
+        ));
+        root.addView(photoFade, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(350), Gravity.TOP
         ));
 
-        scrimView = new View(this);
-        applyCanvasBackdrop(false);
-        stage.addView(scrimView, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(18), dp(52), dp(18), dp(28));
-        stage.addView(content, new FrameLayout.LayoutParams(
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(18), dp(48), dp(18), dp(22));
+        root.addView(col, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
         tvKicker = new TextView(this);
-        tvKicker.setText("WINDOWS PHONE");
-        tvKicker.setTextColor(Color.parseColor("#FF2D3B"));
+        tvKicker.setText("INCOMING CALL");
+        tvKicker.setTextColor(LUMIA_CYAN);
         tvKicker.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        tvKicker.setLetterSpacing(0.18f);
+        tvKicker.setLetterSpacing(0.16f);
         tvKicker.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        content.addView(tvKicker);
+        col.addView(tvKicker);
 
         tvName = new TextView(this);
         tvName.setTextColor(Color.WHITE);
-        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 62);
-        tvName.setLetterSpacing(-0.04f);
-        tvName.setMaxLines(1);
+        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 54);
+        tvName.setLetterSpacing(-0.03f);
+        tvName.setMaxLines(2);
         tvName.setIncludeFontPadding(false);
         LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         );
         nameLp.topMargin = dp(4);
-        content.addView(tvName, nameLp);
+        col.addView(tvName, nameLp);
 
         tvNumber = new TextView(this);
-        tvNumber.setTextColor(Color.parseColor("#D8E2EE"));
-        tvNumber.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        tvNumber.setTextColor(Color.parseColor("#CFCFCF"));
+        tvNumber.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         LinearLayout.LayoutParams numLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        numLp.topMargin = dp(4);
-        content.addView(tvNumber, numLp);
+        numLp.topMargin = dp(6);
+        col.addView(tvNumber, numLp);
 
         tvStatus = new TextView(this);
-        tvStatus.setText("calling...");
-        tvStatus.setTextColor(Color.parseColor("#67C8FF"));
+        tvStatus.setText("dialing...");
+        tvStatus.setTextColor(LUMIA_CYAN);
         tvStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        stLp.topMargin = dp(2);
-        content.addView(tvStatus, stLp);
+        stLp.topMargin = dp(4);
+        col.addView(tvStatus, stLp);
 
-        tvNoteBanner = new TextView(this);
-        tvNoteBanner.setVisibility(View.GONE);
-        tvNoteBanner.setTextColor(Color.WHITE);
-        tvNoteBanner.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-        tvNoteBanner.setPadding(dp(14), dp(10), dp(14), dp(10));
-        tvNoteBanner.setBackground(glassDrawable("#44141D2B", "#33FFFFFF", dp(12)));
-        LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        noteLp.topMargin = dp(14);
-        content.addView(tvNoteBanner, noteLp);
-
-        content.addView(new View(this), new LinearLayout.LayoutParams(
+        col.addView(new View(this), new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ));
 
@@ -188,80 +187,70 @@ public class WpInCallActivity extends Activity {
         incomingBar.setOrientation(LinearLayout.HORIZONTAL);
         incomingBar.setVisibility(View.GONE);
 
-        TextView btnDecline = makeGlassButton("decline", "#B8FF1726", "#66FFFFFF", dp(14));
+        TextView btnDecline = makeLumiaTile("ignore", LUMIA_TILE, dp(58));
         btnDecline.setOnClickListener(v -> {
             Call c = getCurrentCallSafe();
             if (c != null) c.reject(false, null);
             finish();
         });
-        LinearLayout.LayoutParams decLp = new LinearLayout.LayoutParams(0, dp(62), 1f);
-        decLp.rightMargin = dp(10);
+        LinearLayout.LayoutParams decLp = new LinearLayout.LayoutParams(0, dp(58), 1f);
+        decLp.rightMargin = dp(8);
         incomingBar.addView(btnDecline, decLp);
 
-        TextView btnAnswer = makeGlassButton("answer", "#CC16A34A", "#66FFFFFF", dp(14));
+        TextView btnAnswer = makeLumiaTile("answer", LUMIA_GREEN, dp(58));
         btnAnswer.setOnClickListener(v -> {
             Call c = getCurrentCallSafe();
             if (c != null) c.answer(0);
         });
-        incomingBar.addView(btnAnswer, new LinearLayout.LayoutParams(0, dp(62), 1f));
-        content.addView(incomingBar);
+        incomingBar.addView(btnAnswer, new LinearLayout.LayoutParams(0, dp(58), 1f));
+        col.addView(incomingBar);
 
         activeGrid = new LinearLayout(this);
         activeGrid.setOrientation(LinearLayout.VERTICAL);
 
-        LinearLayout row1 = new LinearLayout(this);
-        row1.setOrientation(LinearLayout.HORIZONTAL);
-        btnMute = makeGlassButton("mute", "#38141D2B", "#38FFFFFF", dp(14));
-        btnSpeaker = makeGlassButton("speaker", "#38141D2B", "#38FFFFFF", dp(14));
-        btnHold = makeGlassButton("hold", "#38141D2B", "#38FFFFFF", dp(14));
-        addRowButtons(row1, btnMute, btnSpeaker, btnHold, dp(56));
-        activeGrid.addView(row1);
+        LinearLayout r1 = new LinearLayout(this);
+        r1.setOrientation(LinearLayout.HORIZONTAL);
+        btnMute = makeLumiaTile("mute", LUMIA_TILE, dp(54));
+        btnSpeaker = makeLumiaTile("speaker", LUMIA_TILE, dp(54));
+        btnHold = makeLumiaTile("hold", LUMIA_TILE, dp(54));
+        addTriple(r1, btnMute, btnSpeaker, btnHold, 54);
+        activeGrid.addView(r1);
 
-        LinearLayout row2 = new LinearLayout(this);
-        row2.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout r2 = new LinearLayout(this);
+        r2.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams r2Lp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        r2Lp.topMargin = dp(10);
-        row2.setLayoutParams(r2Lp);
-        btnKeypad = makeGlassButton("keypad", "#38141D2B", "#38FFFFFF", dp(14));
-        btnAddCall = makeGlassButton("add call", "#38141D2B", "#38FFFFFF", dp(14));
-        btnTorch = makeGlassButton("torch", "#38141D2B", "#38FFFFFF", dp(14));
-        addRowButtons(row2, btnKeypad, btnAddCall, btnTorch, dp(56));
-        activeGrid.addView(row2);
+        r2Lp.topMargin = dp(8);
+        r2.setLayoutParams(r2Lp);
+        btnKeypad = makeLumiaTile("keypad", LUMIA_TILE, dp(54));
+        btnAddCall = makeLumiaTile("add call", LUMIA_TILE, dp(54));
+        btnTorch = makeLumiaTile("torch", LUMIA_TILE, dp(54));
+        addTriple(r2, btnKeypad, btnAddCall, btnTorch, 54);
+        activeGrid.addView(r2);
 
-        bottomBar = new LinearLayout(this);
-        bottomBar.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        btnEnd = makeLumiaTile("end call", LUMIA_RED, dp(58));
+        LinearLayout.LayoutParams endLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(58)
         );
-        bLp.topMargin = dp(10);
-        bottomBar.setLayoutParams(bLp);
-
-        btnNote = makeGlassButton("note", "#38141D2B", "#38FFFFFF", dp(14));
-        LinearLayout.LayoutParams noteBtnLp = new LinearLayout.LayoutParams(0, dp(60), 1f);
-        noteBtnLp.rightMargin = dp(10);
-        bottomBar.addView(btnNote, noteBtnLp);
-
-        btnEnd = makeGlassButton("end call", "#E6FF1726", "#55FFFFFF", dp(14));
+        endLp.topMargin = dp(8);
         btnEnd.setOnClickListener(v -> {
             Call c = getCurrentCallSafe();
             if (c != null) c.disconnect();
             finish();
         });
-        bottomBar.addView(btnEnd, new LinearLayout.LayoutParams(0, dp(60), 2f));
-        activeGrid.addView(bottomBar);
+        activeGrid.addView(btnEnd, endLp);
 
-        content.addView(activeGrid);
+        col.addView(activeGrid);
         wireActions();
-        return stage;
+        return root;
     }
 
     private void wireActions() {
         btnMute.setOnClickListener(v -> {
             isMuted = !isMuted;
             invokeServiceVoid("setMuted", new Class<?>[]{boolean.class}, new Object[]{isMuted});
-            styleToggle(btnMute, isMuted);
+            btnMute.setBackgroundColor(isMuted ? LUMIA_TILE_ACTIVE : LUMIA_TILE);
         });
 
         btnSpeaker.setOnClickListener(v -> {
@@ -272,7 +261,7 @@ public class WpInCallActivity extends Activity {
                 AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                 if (am != null) am.setSpeakerphoneOn(isSpeaker);
             }
-            styleToggle(btnSpeaker, isSpeaker);
+            btnSpeaker.setBackgroundColor(isSpeaker ? LUMIA_TILE_ACTIVE : LUMIA_TILE);
         });
 
         btnHold.setOnClickListener(v -> {
@@ -280,7 +269,7 @@ public class WpInCallActivity extends Activity {
             if (c == null) return;
             isHeld = !isHeld;
             if (isHeld) c.hold(); else c.unhold();
-            styleToggle(btnHold, isHeld);
+            btnHold.setBackgroundColor(isHeld ? LUMIA_TILE_ACTIVE : LUMIA_TILE);
         });
 
         btnKeypad.setOnClickListener(v ->
@@ -296,17 +285,7 @@ public class WpInCallActivity extends Activity {
         btnTorch.setOnClickListener(v -> {
             isTorchOn = !isTorchOn;
             setTorch(isTorchOn);
-            styleToggle(btnTorch, isTorchOn);
-        });
-
-        btnNote.setOnClickListener(v -> {
-            quickNote = quickNote.isEmpty() ? "Callback later / note saved" : "";
-            if (quickNote.isEmpty()) {
-                tvNoteBanner.setVisibility(View.GONE);
-            } else {
-                tvNoteBanner.setText(quickNote);
-                tvNoteBanner.setVisibility(View.VISIBLE);
-            }
+            btnTorch.setBackgroundColor(isTorchOn ? LUMIA_TILE_ACTIVE : LUMIA_TILE);
         });
     }
 
@@ -352,7 +331,7 @@ public class WpInCallActivity extends Activity {
             activeGrid.setVisibility(View.GONE);
             applyIdentity(caller, num, "incoming...");
         } else if (state == Call.STATE_ACTIVE) {
-            tvKicker.setText("WINDOWS PHONE");
+            tvKicker.setText("CONNECTED");
             incomingBar.setVisibility(View.GONE);
             activeGrid.setVisibility(View.VISIBLE);
             if (callStartMs == 0L) callStartMs = System.currentTimeMillis();
@@ -362,7 +341,7 @@ public class WpInCallActivity extends Activity {
             finish();
             return;
         } else {
-            tvKicker.setText("WINDOWS PHONE");
+            tvKicker.setText("LUMIA PHONE");
             incomingBar.setVisibility(View.GONE);
             activeGrid.setVisibility(View.VISIBLE);
             applyIdentity(caller, num, state == Call.STATE_HOLDING ? "on hold" : "dialing...");
@@ -385,7 +364,7 @@ public class WpInCallActivity extends Activity {
 
     private void loadContactPhotoAsync(String phone) {
         if (phone == null || phone.trim().isEmpty()) {
-            setPhotoBackdrop(null);
+            setPhotoBand(null);
             return;
         }
         ioPool.execute(() -> {
@@ -420,33 +399,20 @@ public class WpInCallActivity extends Activity {
             } catch (Exception ignored) {
             }
             Bitmap finalBmp = bmp;
-            mainHandler.post(() -> setPhotoBackdrop(finalBmp));
+            mainHandler.post(() -> setPhotoBand(finalBmp));
         });
     }
 
-    private void setPhotoBackdrop(Bitmap bmp) {
-        if (bmp != null && bmp.getWidth() >= 120 && bmp.getHeight() >= 120) {
-            bgPhoto.setImageBitmap(bmp);
-            bgPhoto.setVisibility(View.VISIBLE);
-            applyCanvasBackdrop(true);
+    private void setPhotoBand(Bitmap bmp) {
+        if (bmp != null && bmp.getWidth() >= 140 && bmp.getHeight() >= 140) {
+            photoBand.setImageBitmap(bmp);
+            photoBand.setVisibility(View.VISIBLE);
+            photoFade.setVisibility(View.VISIBLE);
         } else {
-            bgPhoto.setImageDrawable(null);
-            bgPhoto.setVisibility(View.GONE);
-            applyCanvasBackdrop(false);
+            photoBand.setImageDrawable(null);
+            photoBand.setVisibility(View.GONE);
+            photoFade.setVisibility(View.GONE);
         }
-    }
-
-    private void applyCanvasBackdrop(boolean hasPhoto) {
-        GradientDrawable grad = hasPhoto
-            ? new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#C4060911"), Color.parseColor("#42060911"), Color.parseColor("#E805070C")}
-            )
-            : new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#0B1628"), Color.parseColor("#06080D"), Color.parseColor("#180A12")}
-            );
-        scrimView.setBackground(grad);
     }
 
     private void setTorch(boolean enable) {
@@ -466,7 +432,7 @@ public class WpInCallActivity extends Activity {
         }
     }
 
-    private void addRowButtons(LinearLayout row, TextView b1, TextView b2, TextView b3, int h) {
+    private void addTriple(LinearLayout row, TextView b1, TextView b2, TextView b3, int h) {
         LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(h), 1f);
         lp1.rightMargin = dp(8);
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(h), 1f);
@@ -477,31 +443,16 @@ public class WpInCallActivity extends Activity {
         row.addView(b3, lp3);
     }
 
-    private TextView makeGlassButton(String label, String fillHex, String strokeHex, int radiusPx) {
+    private TextView makeLumiaTile(String label, int bgColor, int heightPx) {
         TextView tv = new TextView(this);
         tv.setText(label);
         tv.setTextColor(Color.WHITE);
         tv.setGravity(Gravity.CENTER);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        tv.setBackground(glassDrawable(fillHex, strokeHex, radiusPx));
+        tv.setBackgroundColor(bgColor);
+        tv.setMinHeight(heightPx);
         return tv;
-    }
-
-    private void styleToggle(TextView tv, boolean active) {
-        tv.setBackground(glassDrawable(
-            active ? "#CC1BA1E2" : "#38141D2B",
-            active ? "#99FFFFFF" : "#38FFFFFF",
-            dp(14)
-        ));
-    }
-
-    private GradientDrawable glassDrawable(String fillHex, String strokeHex, int radiusPx) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(Color.parseColor(fillHex));
-        d.setCornerRadius(radiusPx);
-        d.setStroke(dp(1), Color.parseColor(strokeHex));
-        return d;
     }
 
     private int dp(int v) {
