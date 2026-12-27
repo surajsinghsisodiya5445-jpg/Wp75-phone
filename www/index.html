@@ -1,2060 +1,936 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="glass" data-avatar="squircle">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#05070c" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>phone — Windows Phone 7.5 Mango Flagship</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Phone</title>
 <style>
   :root {
-    --safe-top: env(safe-area-inset-top, 12px);
-    --safe-bottom: env(safe-area-inset-bottom, 10px);
-    --accent: #1BA1E2;
-    --bg: #05070c;
-    --bg-card: rgba(255, 255, 255, 0.075);
-    --bg-card-strong: rgba(18, 24, 36, 0.97);
-    --border-hair: rgba(255, 255, 255, 0.13);
-    --fg: #ffffff;
-    --fg-sub: rgba(255, 255, 255, 0.62);
-    --fg-dim: rgba(255, 255, 255, 0.30);
-    --missed: #ff453a;
-    --incoming: #30d158;
-    --wa: #25d366;
-    --avatar-radius: 14px;
-    --font-metro: "Segoe WP", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
-    --ease-metro: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  html[data-theme="dark"] {
     --bg: #000000;
-    --bg-card: #141414;
-    --bg-card-strong: #171717;
-    --border-hair: rgba(255, 255, 255, 0.09);
-    --fg: #ffffff;
-    --fg-sub: rgba(255, 255, 255, 0.56);
-    --fg-dim: rgba(255, 255, 255, 0.28);
+    --surface: #1A1A1A;
+    --tile: #1F1F1F;
+    --tile-press: #333333;
+    --text: #FFFFFF;
+    --muted: #999999;
+    --border: #333333;
+    --accent: #1BA1E2;
+    --red: #E51400;
+    --green: #008A00;
+    --font-light: "Segoe UI", "Segoe WP Light", "Roboto", system-ui, -apple-system, sans-serif;
   }
-
-  html[data-theme="light"] {
-    --bg: #f4f6fb;
-    --bg-card: rgba(15, 23, 42, 0.06);
-    --bg-card-strong: rgba(255, 255, 255, 0.98);
-    --border-hair: rgba(15, 23, 42, 0.09);
-    --fg: #0f172a;
-    --fg-sub: rgba(15, 23, 42, 0.58);
-    --fg-dim: rgba(15, 23, 42, 0.28);
-  }
-
-  html[data-avatar="square"] { --avatar-radius: 0px; }
-  html[data-avatar="squircle"] { --avatar-radius: 14px; }
-  html[data-avatar="circle"] { --avatar-radius: 50%; }
 
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    -webkit-user-select: none;
+    border-radius: 0 !important;
   }
 
-  html, body, #app {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+  html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    height: 100%;
     background: var(--bg);
-    color: var(--fg);
-    font-family: var(--font-metro);
+    color: var(--text);
+    font-family: var(--font-light);
     overflow: hidden;
-    -webkit-font-smoothing: antialiased;
   }
 
-  #glass-ambient {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0;
-    background:
-      radial-gradient(circle at 14% 10%, var(--accent), transparent 46%),
-      radial-gradient(circle at 88% 82%, #1BA1E2, transparent 52%);
-    transition: opacity 300ms ease;
+  input {
+    user-select: text;
+    -webkit-user-select: text;
+    font-family: var(--font-light);
   }
-  html[data-theme="glass"] #glass-ambient { opacity: 0.22; }
 
-  /* ==================== MAIN SCREEN ==================== */
-  #phone-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
+  .app {
     display: flex;
     flex-direction: column;
-    transform-origin: left center;
-    transition: transform 300ms var(--ease-metro), opacity 200ms ease;
-  }
-  #phone-screen.is-behind {
-    transform: perspective(900px) rotateY(-34deg) translate3d(-30px, 0, 0) scale(0.92);
-    opacity: 0;
-    pointer-events: none;
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    padding-top: env(safe-area-inset-top);
   }
 
-  #pano-header {
-    padding: max(8px, var(--safe-top)) 16px 2px;
-    z-index: 30;
+  /* Pivot Header */
+  .wp-header {
+    padding: 10px 18px 0 18px;
     flex-shrink: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
   }
-  #pano-title {
-    font-size: clamp(70px, 20.5vw, 104px);
-    font-weight: 100;
-    letter-spacing: -0.048em;
-    line-height: 0.84;
-    text-transform: lowercase;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.54) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  html[data-theme="light"] #pano-title {
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.46) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .hdr-pills { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
-  .sim-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 99px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-hair);
-    color: var(--accent);
+  .wp-kicker {
     font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 2px;
   }
-  #missed-pill {
-    display: none;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 99px;
-    background: rgba(255, 69, 58, 0.16);
-    border: 1px solid rgba(255, 69, 58, 0.35);
-    color: var(--missed);
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  #missed-pill.has-missed { display: inline-flex; }
-
-  #reminder-banner {
-    display: none;
-    margin: 4px 18px 2px;
-    padding: 7px 11px;
-    border-radius: 14px;
-    background: rgba(27, 161, 226, 0.16);
-    border: 1px solid rgba(27, 161, 226, 0.35);
-    font-size: 12.5px;
-    color: var(--fg);
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  #reminder-banner.is-show { display: flex; }
-  .rem-btns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-  .rem-act { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 5px 11px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-  .rem-x { background: transparent; color: var(--fg-sub); border: 1px solid var(--border-hair); border-radius: 10px; width: 26px; height: 26px; font-size: 14px; line-height: 1; cursor: pointer; }
-
-  /* WP7.5 PIVOT TABS */
-  #pivot-tabs {
+  .wp-pivot-bar {
     display: flex;
     gap: 24px;
-    padding: 8px 18px 8px;
-    flex-shrink: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  #pivot-tabs::-webkit-scrollbar { display: none; }
-  .pivot-tab {
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: var(--font-metro);
-    font-size: 29px;
-    font-weight: 300;
-    letter-spacing: -0.02em;
-    text-transform: lowercase;
-    color: var(--fg-dim);
-    cursor: pointer;
+    overflow: hidden;
     white-space: nowrap;
-    transition: color 180ms ease, transform 150ms var(--ease-spring);
+    margin-bottom: 10px;
   }
-  .pivot-tab.is-active { color: var(--fg); }
-  .pivot-tab:active { transform: scale(0.95); }
+  .wp-pivot-title {
+    font-size: 46px;
+    font-weight: 200;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: #555555;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .wp-pivot-title.active {
+    color: var(--text);
+  }
 
-  /* ==================== HORIZONTAL VIEWPORT (PURE, ZERO-CONFLICT PANORAMA) ==================== */
-  #pano-viewport {
+  /* Main Content Area */
+  .wp-content {
     flex: 1;
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y;
-    scrollbar-width: none;
-  }
-  #pano-viewport::-webkit-scrollbar { display: none; }
-  #pano-track { display: flex; width: 300vw; height: 100%; }
-  .pano-pane {
-    flex: 0 0 100vw;
-    width: 100vw;
-    height: 100%;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
     overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 18px 18px 18px;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y;
-    overscroll-behavior-y: contain;
-    padding: 4px 18px calc(92px + var(--safe-bottom));
-    scrollbar-width: none;
   }
-  .pano-pane::-webkit-scrollbar { display: none; }
+  .wp-content::-webkit-scrollbar {
+    display: none;
+  }
 
-  .metro-tilt { transition: transform 100ms var(--ease-spring), opacity 100ms ease; }
-  .metro-tilt:active { transform: scale(0.95); opacity: 0.85; }
+  .view {
+    display: none;
+    height: 100%;
+  }
+  .view.active {
+    display: block;
+  }
 
-  /* ==================== PANE 0: KEYPAD ==================== */
-  #pane-keypad {
+  /* History List */
+  .hist-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #1A1A1A;
+    cursor: pointer;
+  }
+  .hist-row:active {
+    background: #111111;
+  }
+  .hist-left {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding-bottom: calc(82px + var(--safe-bottom));
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
   }
-  .dial-display-wrap {
-    min-height: 82px;
+  .hist-name {
+    font-size: 23px;
+    font-weight: 300;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hist-name.missed {
+    color: var(--accent);
+  }
+  .hist-meta {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hist-call-btn {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--text) !important;
+    border-radius: 50% !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--text);
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+  .hist-call-btn:active {
+    background: var(--accent);
+    border-color: var(--accent) !important;
+  }
+
+  /* Speed Dial Grid */
+  .speed-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding-top: 6px;
+  }
+  .speed-tile {
+    background: var(--accent);
+    padding: 14px;
+    min-height: 112px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 2px 0 6px;
-  }
-  .dial-num-row { display: flex; align-items: center; gap: 8px; }
-  #dial-number {
-    flex: 1;
-    font-size: clamp(32px, 9.2vw, 44px);
-    font-weight: 200;
-    letter-spacing: 0.02em;
-    line-height: 1.1;
-    min-height: 44px;
-    white-space: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    color: var(--fg);
     cursor: pointer;
-  }
-  #dial-number::-webkit-scrollbar { display: none; }
-  #dial-number.is-empty { color: var(--fg-dim); font-size: 21px; }
-  #dial-bksp {
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--border-hair);
-    border-radius: 14px;
-    background: var(--bg-card);
-    color: var(--fg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  #dial-bksp svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  #t9-matches {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    min-height: 42px;
-    padding: 6px 0 4px;
-  }
-  #t9-matches::-webkit-scrollbar { display: none; }
-  .t9-chip {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 12px;
-    border-radius: 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-hair);
-    color: var(--fg);
-    font-size: 13.5px;
-    cursor: pointer;
-  }
-  .t9-chip b { color: var(--accent); font-weight: 600; }
-  .t9-chip.is-add { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-
-  .kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 4px 0 12px; }
-  .kp-key {
-    height: clamp(58px, 8.2vh, 72px);
-    border: 1px solid var(--border-hair);
-    border-radius: 18px;
-    background: var(--bg-card);
-    color: var(--fg);
-    font-family: var(--font-metro);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
-    transition: transform 90ms var(--ease-spring), background 110ms ease;
-  }
-  .kp-key:active { transform: scale(0.92); background: var(--accent); color: #ffffff; border-color: transparent; }
-  .kp-digit { font-size: 29px; font-weight: 300; line-height: 1; }
-  .kp-letters { font-size: 9.5px; letter-spacing: 0.14em; color: var(--fg-sub); margin-top: 3px; text-transform: uppercase; }
-  .kp-key:active .kp-letters { color: rgba(255,255,255,0.88); }
-
-  .kp-actions { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; }
-  .kp-act-btn {
-    height: 52px;
-    border: 1px solid var(--border-hair);
-    border-radius: 18px;
-    background: var(--bg-card);
-    color: var(--fg);
-    font-family: var(--font-metro);
-    font-size: 14px;
-    font-weight: 500;
-    text-transform: lowercase;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    cursor: pointer;
-  }
-  .kp-act-btn.primary {
-    background: var(--accent);
-    border-color: transparent;
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: 600;
-    box-shadow: 0 8px 22px rgba(27, 161, 226, 0.34);
-  }
-  .kp-act-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* ==================== PANE 1: SMART GROUPED HISTORY ==================== */
-  .hist-search-wrap { margin-bottom: 10px; }
-  #hist-search {
-    width: 100%;
-    height: 40px;
-    border-radius: 14px;
-    border: 1px solid var(--border-hair);
-    background: var(--bg-card);
-    color: var(--fg);
-    font-family: var(--font-metro);
-    font-size: 14px;
-    padding: 0 14px;
-    outline: none;
-  }
-  .hist-filters { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
-  .hist-filters::-webkit-scrollbar { display: none; }
-  .hf-chip {
-    padding: 6px 13px;
-    border-radius: 99px;
-    border: 1px solid var(--border-hair);
-    background: var(--bg-card);
-    color: var(--fg-sub);
-    font-family: var(--font-metro);
-    font-size: 13px;
-    text-transform: lowercase;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .hf-chip.is-on { background: var(--accent); border-color: transparent; color: #ffffff; font-weight: 600; }
-  .hf-chip.is-missed-tab.is-on { background: var(--missed); }
-
-  .hist-date-hdr {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 14px 0 6px;
-  }
-  .hist-item {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    padding: 9px 4px;
-    border-radius: 14px;
-    cursor: pointer;
-    contain: layout style paint;
-  }
-  .hist-avatar {
-    width: 46px;
-    height: 46px;
-    border-radius: var(--avatar-radius);
-    background: var(--accent);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    font-weight: 300;
-    flex-shrink: 0;
     position: relative;
   }
-  .hist-badge {
-    position: absolute;
-    right: -3px;
-    bottom: -3px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: 700;
-    border: 1.5px solid var(--bg);
+  .speed-tile:nth-child(even) {
+    background: #1F1F1F;
   }
-  .hist-badge.missed { color: var(--missed); }
-  .hist-badge.incoming { color: var(--incoming); }
-  .hist-badge.outgoing { color: var(--accent); }
-  .hist-meta { flex: 1; min-width: 0; }
-  .hist-name {
+  .speed-tile:active {
+    opacity: 0.78;
+    transform: scale(0.985);
+  }
+  .speed-name {
     font-size: 20px;
     font-weight: 300;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: #FFFFFF;
   }
-  .hist-name.is-missed { color: var(--missed); font-weight: 400; }
-  .hist-count { color: var(--accent); font-size: 13.5px; font-weight: 600; margin-left: 5px; }
-  .hist-sub {
+  .speed-num {
     font-size: 12px;
-    color: var(--fg-sub);
+    color: rgba(255,255,255,0.8);
     margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
-  .hist-note-line { font-size: 11.5px; color: var(--accent); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hist-tag { color: var(--missed); font-weight: 700; font-size: 10.5px; margin-left: 5px; }
-  .hist-time { font-size: 11.5px; color: var(--fg-dim); flex-shrink: 0; text-align: right; }
 
-  /* ==================== PANE 2: SPEED DIAL + FREQUENT ==================== */
-  .freq-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 4px 0 8px; }
-  .freq-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-bottom: 16px; }
-  .freq-strip::-webkit-scrollbar { display: none; }
-  .freq-pill {
-    flex: 0 0 auto;
+  /* WP8.1 Keypad */
+  .keypad-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    padding-bottom: 4px;
+  }
+  .dial-display {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    padding: 10px 4px 18px 4px;
     gap: 8px;
-    padding: 7px 12px;
-    border-radius: 16px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-hair);
-    cursor: pointer;
   }
-  .freq-av { width: 30px; height: 30px; border-radius: 10px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
-
-  .speed-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .speed-tile {
-    aspect-ratio: 1 / 1;
-    border-radius: var(--avatar-radius);
-    background: var(--accent);
-    color: #ffffff;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  .dial-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 38px;
+    font-weight: 200;
+    letter-spacing: 0.02em;
+    caret-color: var(--accent);
   }
-  .speed-slot-badge { position: absolute; top: 8px; left: 10px; font-size: 11px; font-weight: 700; opacity: 0.72; }
-  .speed-ini { font-size: 40px; font-weight: 200; opacity: 0.92; }
-  .speed-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.68) 100%); pointer-events: none; }
-  .speed-info { position: absolute; left: 10px; right: 10px; bottom: 8px; }
-  .speed-name { font-size: 15px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .speed-num { font-size: 11px; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  /* ==================== SMART CONTACT ACTION SHEET ==================== */
-  #action-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    background: rgba(0, 0, 0, 0.56);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 180ms ease;
-  }
-  #action-backdrop.is-open { opacity: 1; pointer-events: auto; }
-
-  #action-sheet {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, var(--safe-bottom));
-    z-index: 85;
-    border-radius: 26px;
-    background: var(--bg-card-strong);
-    border: 1px solid var(--border-hair);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    padding: 16px 16px 14px;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(0, 36px, 0) scale(0.96);
-    transition: transform 240ms var(--ease-spring), opacity 180ms ease;
-  }
-  #action-sheet.is-open { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
-  .as-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-  .as-av {
+  .dial-back {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 26px;
     width: 48px;
     height: 48px;
-    border-radius: var(--avatar-radius);
-    background: var(--accent);
-    color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
-    font-weight: 300;
     flex-shrink: 0;
   }
-  .as-name { font-size: 21px; font-weight: 300; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .as-num { font-size: 13px; color: var(--fg-sub); margin-top: 2px; }
-  .as-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-  .as-btn {
-    padding: 12px 6px;
-    border-radius: 16px;
-    border: 1px solid var(--border-hair);
-    background: var(--bg-card);
-    color: var(--fg);
-    font-family: var(--font-metro);
-    font-size: 12.5px;
+  .dial-back:active {
+    color: var(--accent);
+  }
+  .pad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .pad-key {
+    background: var(--tile);
+    height: 62px;
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    align-items: baseline;
+    justify-content: center;
+    padding-top: 10px;
     gap: 6px;
     cursor: pointer;
-    text-transform: lowercase;
-  }
-  .as-btn.is-call { background: var(--accent); border-color: transparent; color: #ffffff; font-weight: 600; }
-  .as-btn.is-wa { background: rgba(37, 211, 102, 0.16); border-color: rgba(37, 211, 102, 0.35); color: var(--wa); font-weight: 600; }
-  .as-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .as-row2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  .as-mini {
-    height: 36px;
-    border-radius: 12px;
-    border: 1px solid var(--border-hair);
-    background: transparent;
-    color: var(--fg-sub);
-    font-family: var(--font-metro);
-    font-size: 12px;
-    text-transform: lowercase;
-    cursor: pointer;
-  }
-  .as-mini.is-danger { color: var(--missed); border-color: rgba(255, 69, 58, 0.32); }
-
-  /* ==================== SETTINGS & STATS SUB-PAGE ==================== */
-  .sub-page {
-    position: fixed;
-    inset: 0;
-    z-index: 45;
-    background: var(--bg);
-    display: flex;
-    flex-direction: column;
-    padding-top: max(12px, var(--safe-top));
-    opacity: 0;
-    pointer-events: none;
-    transform: perspective(900px) rotateY(40deg) translate3d(40px, 0, 0);
-    transform-origin: left center;
-    transition: transform 320ms var(--ease-metro), opacity 200ms ease;
-  }
-  .sub-page.is-open { opacity: 1; pointer-events: auto; transform: perspective(900px) rotateY(0deg) translate3d(0, 0, 0); }
-  .sub-head { padding: 4px 20px 8px; }
-  .sub-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
-  .sub-title { font-size: 44px; font-weight: 200; line-height: 1.05; margin-top: 2px; }
-  .sub-scroll { flex: 1; overflow-y: auto; padding: 8px 20px calc(96px + var(--safe-bottom)); scrollbar-width: none; }
-  .sub-scroll::-webkit-scrollbar { display: none; }
-
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-  .stat-card { padding: 12px 10px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-hair); }
-  .stat-val { font-size: 22px; font-weight: 300; color: var(--accent); }
-  .stat-lbl { font-size: 11px; color: var(--fg-sub); text-transform: lowercase; margin-top: 2px; }
-
-  .form-lbl { font-size: 12px; color: var(--fg-sub); text-transform: lowercase; margin: 14px 0 6px; }
-  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .grp-chip {
-    padding: 7px 13px;
-    border-radius: 12px;
-    border: 1px solid var(--border-hair);
-    background: var(--bg-card);
-    color: var(--fg);
-    font-family: var(--font-metro);
-    font-size: 13px;
-    text-transform: lowercase;
-    cursor: pointer;
-  }
-  .grp-chip.is-on { background: var(--accent); border-color: transparent; color: #ffffff; }
-  .metro-btn {
-    height: 42px;
-    padding: 0 16px;
-    background: var(--accent);
     border: none;
-    border-radius: 14px;
-    color: #ffffff;
-    font-family: var(--font-metro);
-    font-size: 14px;
+    color: var(--text);
+  }
+  .pad-key:active {
+    background: var(--tile-press);
+  }
+  .pad-num {
+    font-size: 32px;
+    font-weight: 300;
+    line-height: 1;
+  }
+  .pad-sub {
+    font-size: 11px;
     font-weight: 600;
+    color: #A0A0A0;
+    letter-spacing: 0.06em;
+  }
+  .pad-actions {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .btn-call {
+    height: 56px;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    font-size: 20px;
+    font-weight: 300;
     text-transform: lowercase;
     cursor: pointer;
   }
-  .metro-btn.outline { background: var(--bg-card); color: var(--fg); border: 1px solid var(--border-hair); }
-  .accent-swatches { display: flex; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
-  .swatch { width: 32px; height: 32px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
-  .swatch.is-on { border-color: var(--fg); transform: scale(1.1); }
-
-  /* ==================== FLOATING GLASS BOTTOM PILL ==================== */
-  #wp-appbar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 55;
-    pointer-events: none;
-    padding: 0 16px max(12px, var(--safe-bottom));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .btn-call:active {
+    opacity: 0.85;
   }
-  .glass-dock-pill {
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 8px;
-    border-radius: 999px;
-    background: linear-gradient(150deg, rgba(24, 32, 46, 0.90), rgba(10, 14, 22, 0.84));
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.50);
-  }
-  html[data-theme="light"] .glass-dock-pill {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(236, 242, 252, 0.92));
-    border-color: rgba(15, 23, 42, 0.10);
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
-  }
-  .ab-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+  .btn-save {
+    height: 56px;
+    background: var(--tile);
+    color: #FFFFFF;
     border: none;
-    background: rgba(255, 255, 255, 0.12);
-    color: var(--fg);
+    font-size: 16px;
+    font-weight: 300;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .btn-save:active {
+    background: var(--tile-press);
+  }
+
+  /* Bottom WP8.1 Application Bar */
+  .wp-appbar {
+    background: #1F1F1F;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) 14px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 20;
+  }
+  .appbar-row {
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    font-size: 15px;
-    letter-spacing: 2px;
-    transition: transform 140ms var(--ease-spring), background 120ms ease;
+    gap: 26px;
+    position: relative;
   }
-  html[data-theme="light"] .ab-btn { background: rgba(15, 23, 42, 0.08); }
-  .ab-btn:active { transform: scale(0.86); background: var(--accent); color: #ffffff; }
-  .ab-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-  #ab-drawer {
-    pointer-events: auto;
-    width: min(260px, 82vw);
-    margin-bottom: 10px;
-    border-radius: 22px;
-    background: var(--bg-card-strong);
-    border: 1px solid var(--border-hair);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-    overflow: hidden;
-    max-height: 0;
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.95);
-    transition: max-height 240ms var(--ease-metro), opacity 180ms ease, transform 240ms var(--ease-metro);
-    padding: 0 18px;
-  }
-  #wp-appbar.is-expanded #ab-drawer { max-height: 280px; opacity: 1; transform: translate3d(0, 0, 0) scale(1); padding: 8px 18px 10px; }
-  .ab-menu-item {
-    display: block;
-    width: 100%;
-    text-align: left;
+  .ab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
     background: transparent;
     border: none;
-    color: var(--fg);
-    font-family: var(--font-metro);
-    font-size: 17.5px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ab-circle {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--text) !important;
+    border-radius: 50% !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .ab-btn.active .ab-circle {
+    background: var(--accent);
+    border-color: var(--accent) !important;
+  }
+  .ab-label {
+    font-size: 10px;
+    text-transform: lowercase;
+    color: #CCCCCC;
+  }
+  .ab-dots {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 20px;
+    letter-spacing: 2px;
+    padding: 6px;
+    cursor: pointer;
+  }
+
+  /* Expandable Drawer */
+  .ab-menu {
+    display: none;
+    padding: 10px 4px 12px 4px;
+    border-bottom: 1px solid #333333;
+    margin-bottom: 8px;
+  }
+  .ab-menu.open {
+    display: block;
+  }
+  .ab-menu-item {
+    padding: 11px 6px;
+    font-size: 19px;
     font-weight: 300;
-    padding: 9px 0;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ab-menu-item:active {
+    color: var(--accent);
+  }
+  .swatch-row {
+    display: flex;
+    gap: 10px;
+    padding: 8px 6px;
+  }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .swatch.active {
+    border-color: #FFFFFF;
+  }
+
+  /* Context Modal */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.open {
+    display: flex;
+  }
+  .modal-box {
+    width: 100%;
+    background: #1F1F1F;
+    padding: 18px 20px calc(22px + env(safe-area-inset-bottom)) 20px;
+    border-top: 2px solid var(--accent);
+  }
+  .modal-title {
+    font-size: 26px;
+    font-weight: 300;
+    margin-bottom: 4px;
+  }
+  .modal-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .modal-item {
+    padding: 13px 0;
+    font-size: 19px;
+    font-weight: 300;
+    border-bottom: 1px solid #2E2E2E;
+    cursor: pointer;
+  }
+  .modal-item:last-child {
+    border-bottom: none;
+  }
+  .modal-item:active {
+    color: var(--accent);
+  }
+
+  /* In-Call Fallback Overlay (Browser Preview) */
+  .incall-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    z-index: 200;
+    flex-direction: column;
+    padding: 52px 18px calc(28px + env(safe-area-inset-bottom)) 18px;
+  }
+  .incall-overlay.open {
+    display: flex;
+  }
+  .ic-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .ic-name {
+    font-size: 52px;
+    font-weight: 200;
+    line-height: 1.08;
+    margin-top: 6px;
+  }
+  .ic-num {
+    font-size: 18px;
+    color: #CCCCCC;
+    margin-top: 6px;
+  }
+  .ic-status {
+    font-size: 16px;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .ic-spacer {
+    flex: 1;
+  }
+  .ic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .ic-tile {
+    background: #1A1A1A;
+    color: #FFFFFF;
+    border: none;
+    height: 54px;
+    font-size: 15px;
+    font-weight: 300;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .ic-tile.on {
+    background: var(--accent);
+  }
+  .ic-end {
+    margin-top: 8px;
+    width: 100%;
+    height: 58px;
+    background: var(--red);
+    color: #FFFFFF;
+    border: none;
+    font-size: 19px;
+    font-weight: 300;
     text-transform: lowercase;
     cursor: pointer;
   }
 
-  #wp-toast {
+  .toast {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
+    top: 18px;
+    left: 18px;
+    right: 18px;
     background: var(--accent);
-    color: #ffffff;
-    padding: calc(max(10px, var(--safe-top)) + 4px) 18px 10px;
+    color: #FFFFFF;
+    padding: 12px 16px;
     font-size: 14px;
-    font-weight: 600;
-    transform: translate3d(0, -110%, 0);
-    transition: transform 240ms var(--ease-spring);
-    pointer-events: none;
+    z-index: 300;
+    display: none;
   }
-  #wp-toast.show { transform: translate3d(0, 0, 0); }
-
-  /* ==================== V6 CURSOR + LONG-PRESS + iOS GLASS POLISH ==================== */
-  .dial-num-row { position: relative; }
-  #dial-number {
-    caret-color: var(--accent);
-    -webkit-user-select: text;
-    user-select: text;
-    cursor: text;
+  .toast.show {
+    display: block;
   }
-  .dial-caret {
-    display: inline-block;
-    width: 2.5px;
-    height: 0.78em;
-    background: var(--accent);
-    vertical-align: -0.08em;
-    margin: 0 1px;
-    border-radius: 2px;
-    animation: wpCaretBlink 1.05s steps(1, end) infinite;
-  }
-  @keyframes wpCaretBlink { 50% { opacity: 0; } }
-
-  .kp-key {
-    background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
-    border: 1px solid rgba(255,255,255,0.22);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 18px rgba(0,0,0,0.28);
-  }
-  .kp-act-btn {
-    background: linear-gradient(160deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
-    border: 1px solid rgba(255,255,255,0.22);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.26);
-  }
-  .kp-act-btn.primary {
-    background: linear-gradient(160deg, var(--accent), rgba(27,161,226,0.72));
-    border-color: rgba(255,255,255,0.34);
-  }
-  html[data-theme="light"] .kp-key,
-  html[data-theme="light"] .kp-act-btn {
-    background: linear-gradient(160deg, rgba(255,255,255,0.88), rgba(255,255,255,0.58));
-    border-color: rgba(15,23,42,0.12);
-  }
-
-  #smart-strip {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 4px 0 6px;
-    min-height: 36px;
-  }
-  #smart-strip::-webkit-scrollbar { display: none; }
-  .smart-chip {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 11px;
-    border-radius: 99px;
-    background: rgba(255,255,255,0.09);
-    border: 1px solid rgba(255,255,255,0.18);
-    font-size: 12.5px;
-    color: var(--fg);
-    cursor: pointer;
-  }
-  .smart-chip b { color: var(--accent); font-weight: 600; }
-
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="glass-ambient"></div>
 
-  <section id="phone-screen">
-    <header id="pano-header">
-      <div id="pano-title">phone</div>
-      <div class="hdr-pills">
-        <button id="sim-toggle" class="sim-pill" type="button">SIM 1</button>
-        <div id="missed-pill" role="button">● <span id="missed-count">0</span> missed</div>
-      </div>
-    </header>
+<div class="toast" id="toast"></div>
 
-    <div id="reminder-banner">
-      <span id="rem-text"></span>
-      <div class="rem-btns">
-        <button id="rem-done" class="rem-act" type="button">open</button>
-        <button id="rem-dismiss" class="rem-x" type="button" aria-label="Dismiss">×</button>
-      </div>
-    </div>
-
-    <div id="pivot-tabs">
-      <button class="pivot-tab" data-pane="0" type="button">keypad</button>
-      <button class="pivot-tab is-active" data-pane="1" type="button">history</button>
-      <button class="pivot-tab" data-pane="2" type="button">speed dial</button>
-    </div>
-
-    <div id="pano-viewport">
-      <div id="pano-track">
-        <!-- PANE 0: KEYPAD -->
-        <div id="pane-keypad" class="pano-pane">
-          <div class="dial-display-wrap">
-            <div class="dial-num-row">
-              <div id="dial-number" class="is-empty" title="Tap when empty to paste">enter number</div>
-              <button id="dial-bksp" class="metro-tilt" type="button" aria-label="Backspace">
-                <svg viewBox="0 0 24 24"><path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/><path d="M17 10l-4 4M13 10l4 4"/></svg>
-              </button>
-            </div>
-            <div id="smart-strip"></div>
-            <div id="t9-matches"></div>
-          </div>
-
-          <div>
-            <div id="kp-grid" class="kp-grid">
-              <button class="kp-key" data-k="1" type="button"><span class="kp-digit">1</span><span class="kp-letters">o_o</span></button>
-              <button class="kp-key" data-k="2" type="button"><span class="kp-digit">2</span><span class="kp-letters">abc</span></button>
-              <button class="kp-key" data-k="3" type="button"><span class="kp-digit">3</span><span class="kp-letters">def</span></button>
-              <button class="kp-key" data-k="4" type="button"><span class="kp-digit">4</span><span class="kp-letters">ghi</span></button>
-              <button class="kp-key" data-k="5" type="button"><span class="kp-digit">5</span><span class="kp-letters">jkl</span></button>
-              <button class="kp-key" data-k="6" type="button"><span class="kp-digit">6</span><span class="kp-letters">mno</span></button>
-              <button class="kp-key" data-k="7" type="button"><span class="kp-digit">7</span><span class="kp-letters">pqrs</span></button>
-              <button class="kp-key" data-k="8" type="button"><span class="kp-digit">8</span><span class="kp-letters">tuv</span></button>
-              <button class="kp-key" data-k="9" type="button"><span class="kp-digit">9</span><span class="kp-letters">wxyz</span></button>
-              <button class="kp-key" data-k="*" type="button"><span class="kp-digit">*</span><span class="kp-letters">&nbsp;</span></button>
-              <button class="kp-key" data-k="0" type="button"><span class="kp-digit">0</span><span class="kp-letters">+</span></button>
-              <button class="kp-key" data-k="#" type="button"><span class="kp-digit">#</span><span class="kp-letters">&nbsp;</span></button>
-            </div>
-
-            <div class="kp-actions">
-              <button id="kp-wa-btn" class="kp-act-btn metro-tilt" type="button">whatsapp</button>
-              <button id="kp-call-btn" class="kp-act-btn primary metro-tilt" type="button">
-                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                call
-              </button>
-              <button id="kp-save-btn" class="kp-act-btn metro-tilt" type="button">save</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- PANE 1: HISTORY -->
-        <div id="pane-history" class="pano-pane">
-          <div class="hist-search-wrap">
-            <input id="hist-search" type="search" placeholder="search call history..." autocomplete="off" />
-          </div>
-          <div class="hist-filters" id="hist-filters">
-            <button class="hf-chip is-on" data-filter="all" type="button">all</button>
-            <button class="hf-chip is-missed-tab" data-filter="missed" type="button">missed</button>
-            <button class="hf-chip" data-filter="incoming" type="button">incoming</button>
-            <button class="hf-chip" data-filter="outgoing" type="button">outgoing</button>
-            <button class="hf-chip" id="hf-refresh" type="button">↻ sync</button>
-          </div>
-          <div id="history-list"></div>
-        </div>
-
-        <!-- PANE 2: SPEED DIAL -->
-        <div id="pane-speed" class="pano-pane">
-          <div id="freq-slot"></div>
-          <div id="speed-grid" class="speed-grid"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SMART CONTACT ACTION SHEET ==================== -->
-  <div id="action-backdrop"></div>
-  <div id="action-sheet">
-    <div class="as-head">
-      <div id="as-av" class="as-av">?</div>
-      <div style="flex:1;min-width:0;">
-        <div id="as-name" class="as-name">Contact</div>
-        <div id="as-num" class="as-num">+91 ...</div>
-      </div>
-    </div>
-    <div class="as-grid">
-      <button id="as-call" class="as-btn is-call metro-tilt" type="button">
-        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        call
-      </button>
-      <button id="as-wa" class="as-btn is-wa metro-tilt" type="button">
-        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-        whatsapp
-      </button>
-      <button id="as-sms" class="as-btn metro-tilt" type="button">
-        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        message
-      </button>
-    </div>
-    <div class="as-row2">
-      <button id="as-copy" class="as-mini metro-tilt" type="button">copy number</button>
-      <button id="as-speed" class="as-mini metro-tilt" type="button">+ speed dial</button>
-      <button id="as-save" class="as-mini metro-tilt" type="button">save contact</button>
-      <button id="as-note" class="as-mini metro-tilt" type="button">add note</button>
-      <button id="as-remind" class="as-mini metro-tilt" type="button">remind 15m</button>
-      <button id="as-spam" class="as-mini is-danger metro-tilt" type="button">mark spam</button>
-      <button id="as-block" class="as-mini is-danger metro-tilt" type="button">block number</button>
-      <button id="as-del-log" class="as-mini is-danger metro-tilt" type="button">delete log</button>
+<div class="app">
+  <!-- Header -->
+  <div class="wp-header" id="wpHeader">
+    <div class="wp-kicker">PHONE</div>
+    <div class="wp-pivot-bar">
+      <div class="wp-pivot-title active" id="tabHistory" onclick="switchView('history')">history</div>
+      <div class="wp-pivot-title" id="tabSpeed" onclick="switchView('speed')">speed dial</div>
+      <div class="wp-pivot-title" id="tabKeypad" onclick="switchView('keypad')">keypad</div>
     </div>
   </div>
 
-  <!-- ==================== SETTINGS & CALL INSIGHTS SUB-PAGE ==================== -->
-  <section id="settings-page" class="sub-page">
-    <div class="sub-head">
-      <div class="sub-kicker">SETTINGS &amp; INSIGHTS</div>
-      <div class="sub-title">phone</div>
+  <!-- Main Content -->
+  <div class="wp-content" id="wpContent">
+    <!-- History View -->
+    <div class="view active" id="viewHistory">
+      <div id="historyList"></div>
     </div>
-    <div class="sub-scroll">
-      <div class="stats-grid">
-        <div class="stat-card"><div id="st-total" class="stat-val">0</div><div class="stat-lbl">total calls</div></div>
-        <div class="stat-card"><div id="st-mins" class="stat-val">0m</div><div class="stat-lbl">talk time</div></div>
-        <div class="stat-card"><div id="st-missed" class="stat-val" style="color:var(--missed);">0</div><div class="stat-lbl">missed</div></div>
-      </div>
 
-      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
-        <button id="s-default-dialer" class="metro-btn" style="text-align:left;" type="button">set as default phone app</button>
-        <button id="s-notif-perm" class="metro-btn outline" style="text-align:left;" type="button">allow call notifications (heads-up &amp; ongoing)</button>
-        <button id="s-sync-logs" class="metro-btn outline" style="text-align:left;" type="button">sync real call log (missed / incoming / outgoing)</button>
-        <button id="s-sync-contacts" class="metro-btn outline" style="text-align:left;" type="button">sync phone contacts (for T9 search)</button>
-        <button id="s-add-speed" class="metro-btn outline" style="text-align:left;" type="button">add number to speed dial</button>
-        <button id="s-quick-replies" class="metro-btn outline" style="text-align:left;" type="button">edit incoming call quick-reply messages</button>
-        <button id="s-voicemail" class="metro-btn outline" style="text-align:left;" type="button">voicemail number (long-press 1)</button>
-        <button id="s-view-blocked" class="metro-btn outline" style="text-align:left;" type="button">manage blocked numbers (0)</button>
-      </div>
-
-      <div class="form-lbl">appearance mode</div>
-      <div class="chip-row">
-        <button id="th-glass" class="grp-chip is-on" type="button">liquid glass</button>
-        <button id="th-dark" class="grp-chip" type="button">amoled dark</button>
-        <button id="th-light" class="grp-chip" type="button">light</button>
-      </div>
-      <div class="form-lbl">tile shape</div>
-      <div class="chip-row">
-        <button id="av-square" class="grp-chip" type="button">wp7 square</button>
-        <button id="av-squircle" class="grp-chip is-on" type="button">ios squircle</button>
-        <button id="av-circle" class="grp-chip" type="button">circle</button>
-      </div>
-      <div class="form-lbl">keypad dtmf tones</div>
-      <div class="chip-row">
-        <button id="dtmf-on" class="grp-chip is-on" type="button">on</button>
-        <button id="dtmf-off" class="grp-chip" type="button">off</button>
-      </div>
-      <div class="form-lbl">flip phone to silence ringer</div>
-      <div class="chip-row">
-        <button id="flip-on" class="grp-chip is-on" type="button">on</button>
-        <button id="flip-off" class="grp-chip" type="button">off</button>
-      </div>
-      <div class="form-lbl">vibrations / haptics</div>
-      <div class="chip-row">
-        <button id="vib-off" class="grp-chip is-on" type="button">off (silent)</button>
-        <button id="vib-on" class="grp-chip" type="button">on</button>
-      </div>
-      <div class="form-lbl">accent color</div>
-      <div id="accent-swatches" class="accent-swatches"></div>
-
-      <div style="display:flex;gap:10px;margin-top:16px;">
-        <button id="s-backup" class="metro-btn outline" style="flex:1;" type="button">backup json</button>
-        <button id="s-restore" class="metro-btn outline" style="flex:1;" type="button">restore json</button>
-      </div>
-      <input id="restore-file" type="file" accept=".json" style="display:none;" />
+    <!-- Speed Dial View -->
+    <div class="view" id="viewSpeed">
+      <div class="speed-grid" id="speedGrid"></div>
     </div>
-  </section>
 
-  <!-- ==================== FLOATING GLASS BOTTOM PILL ==================== -->
-  <footer id="wp-appbar">
-    <div id="ab-drawer">
-      <button id="m-default-dialer" class="ab-menu-item" type="button">set as default phone app</button>
-      <button id="m-sync-logs" class="ab-menu-item" type="button">refresh call log</button>
-      <button id="m-sync" class="ab-menu-item" type="button">sync contacts (T9)</button>
-      <button id="m-open-people" class="ab-menu-item" type="button">open people hub</button>
-      <button id="m-settings" class="ab-menu-item" type="button">settings &amp; insights</button>
+    <!-- Keypad View -->
+    <div class="view" id="viewKeypad">
+      <div class="keypad-wrap">
+        <div class="dial-display">
+          <input type="tel" class="dial-input" id="dialInput" inputmode="none" placeholder="" aria-label="Phone number">
+          <button class="dial-back" id="btnBack" onclick="backspaceAtCursor()" oncontextmenu="clearDial(); return false;">⌫</button>
+        </div>
+        <div class="pad-grid">
+          <button class="pad-key" onclick="insertDigit('1')"><span class="pad-num">1</span><span class="pad-sub"> </span></button>
+          <button class="pad-key" onclick="insertDigit('2')"><span class="pad-num">2</span><span class="pad-sub">ABC</span></button>
+          <button class="pad-key" onclick="insertDigit('3')"><span class="pad-num">3</span><span class="pad-sub">DEF</span></button>
+          <button class="pad-key" onclick="insertDigit('4')"><span class="pad-num">4</span><span class="pad-sub">GHI</span></button>
+          <button class="pad-key" onclick="insertDigit('5')"><span class="pad-num">5</span><span class="pad-sub">JKL</span></button>
+          <button class="pad-key" onclick="insertDigit('6')"><span class="pad-num">6</span><span class="pad-sub">MNO</span></button>
+          <button class="pad-key" onclick="insertDigit('7')"><span class="pad-num">7</span><span class="pad-sub">PQRS</span></button>
+          <button class="pad-key" onclick="insertDigit('8')"><span class="pad-num">8</span><span class="pad-sub">TUV</span></button>
+          <button class="pad-key" onclick="insertDigit('9')"><span class="pad-num">9</span><span class="pad-sub">WXYZ</span></button>
+          <button class="pad-key" onclick="insertDigit('*')"><span class="pad-num">*</span><span class="pad-sub"></span></button>
+          <button class="pad-key" onclick="insertDigit('0')"><span class="pad-num">0</span><span class="pad-sub">+</span></button>
+          <button class="pad-key" onclick="insertDigit('#')"><span class="pad-num">#</span><span class="pad-sub"></span></button>
+        </div>
+        <div class="pad-actions">
+          <button class="btn-call" onclick="placeCall(document.getElementById('dialInput').value)">call</button>
+          <button class="btn-save" onclick="saveCurrentNumber()">save</button>
+        </div>
+      </div>
     </div>
-    <div class="glass-dock-pill">
-      <button id="ab-keypad" class="ab-btn" aria-label="Keypad">
-        <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/></svg>
+  </div>
+
+  <!-- WP8.1 Bottom App Bar -->
+  <div class="wp-appbar">
+    <div class="ab-menu" id="abMenu">
+      <div class="ab-menu-item" onclick="syncNativeCallLog()">sync real call log</div>
+      <div class="ab-menu-item" onclick="clearHistory()">clear call history</div>
+      <div class="ab-menu-item" style="font-size:13px; color:#999; padding-bottom:2px;">accent colour</div>
+      <div class="swatch-row">
+        <div class="swatch" style="background:#1BA1E2" onclick="setAccent('#1BA1E2', this)"></div>
+        <div class="swatch" style="background:#E51400" onclick="setAccent('#E51400', this)"></div>
+        <div class="swatch" style="background:#008A00" onclick="setAccent('#008A00', this)"></div>
+        <div class="swatch" style="background:#0050EF" onclick="setAccent('#0050EF', this)"></div>
+        <div class="swatch" style="background:#D80073" onclick="setAccent('#D80073', this)"></div>
+        <div class="swatch" style="background:#F0A30A" onclick="setAccent('#F0A30A', this)"></div>
+      </div>
+    </div>
+    <div class="appbar-row">
+      <button class="ab-btn active" id="navHistory" onclick="switchView('history')">
+        <div class="ab-circle">◷</div>
+        <div class="ab-label">history</div>
       </button>
-      <button id="ab-history" class="ab-btn" aria-label="History">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      <button class="ab-btn" id="navKeypad" onclick="switchView('keypad')">
+        <div class="ab-circle">▦</div>
+        <div class="ab-label">keypad</div>
       </button>
-      <button id="ab-more" class="ab-btn" aria-label="More">•••</button>
+      <button class="ab-btn" id="navSpeed" onclick="switchView('speed')">
+        <div class="ab-circle">★</div>
+        <div class="ab-label">speed dial</div>
+      </button>
+      <button class="ab-dots" onclick="toggleMenu()">•••</button>
     </div>
-  </footer>
+  </div>
+</div>
 
-  <div id="wp-toast"></div>
+<!-- Context Menu -->
+<div class="modal-bg" id="ctxModal" onclick="if(event.target===this) closeCtx()">
+  <div class="modal-box">
+    <div class="modal-title" id="ctxName">Contact</div>
+    <div class="modal-sub" id="ctxNum"></div>
+    <div class="modal-item" onclick="ctxAction('call')">call</div>
+    <div class="modal-item" onclick="ctxAction('copy')">copy number</div>
+    <div class="modal-item" onclick="ctxAction('speed')">add to speed dial</div>
+    <div class="modal-item" onclick="ctxAction('delete')" style="color:#FF4D4D;">delete entry</div>
+  </div>
+</div>
+
+<!-- In-Call Preview Overlay -->
+<div class="incall-overlay" id="incallOverlay">
+  <div class="ic-kicker" id="icKicker">LUMIA PHONE</div>
+  <div class="ic-name" id="icName">Unknown</div>
+  <div class="ic-num" id="icNum"></div>
+  <div class="ic-status" id="icStatus">dialing...</div>
+  <div class="ic-spacer"></div>
+  <div class="ic-grid">
+    <button class="ic-tile" onclick="this.classList.toggle('on')">mute</button>
+    <button class="ic-tile" onclick="this.classList.toggle('on')">speaker</button>
+    <button class="ic-tile" onclick="this.classList.toggle('on')">hold</button>
+    <button class="ic-tile" onclick="this.classList.toggle('on')">keypad</button>
+    <button class="ic-tile" onclick="this.classList.toggle('on')">add call</button>
+    <button class="ic-tile" onclick="this.classList.toggle('on')">bluetooth</button>
+  </div>
+  <button class="ic-end" onclick="endPreviewCall()">end call</button>
 </div>
 
 <script>
-(() => {
-  "use strict";
+  const defaultHistory = [
+    { id: 1, name: "Papa Ji", number: "9313139292", type: "outgoing", time: "Today 09:05" },
+    { id: 2, name: "Pinki", number: "8287744022", type: "missed", time: "Yesterday 21:01" },
+    { id: 3, name: "Manish", number: "9811223344", type: "incoming", time: "Yesterday 18:40" },
+    { id: 4, name: "New Star Waves", number: "9999001122", type: "outgoing", time: "Dec 24 14:15" }
+  ];
 
-  window.addEventListener("error", (e) => { if (e && e.preventDefault) e.preventDefault(); });
-  window.addEventListener("unhandledrejection", (e) => { if (e && e.preventDefault) e.preventDefault(); });
+  const defaultSpeed = [
+    { name: "Papa Ji", number: "9313139292" },
+    { name: "Pinki", number: "8287744022" },
+    { name: "Manish", number: "9811223344" },
+    { name: "New Star Waves", number: "9999001122" }
+  ];
 
-  const IDB_NAME = "wp75_phone_flagship_db";
-  const IDB_STORE = "kv";
-  const FALLBACK_KEY = "wp75_phone_v5";
-  const ACCENTS = ["#1BA1E2", "#F09609", "#339933", "#E51400", "#D80073", "#AA00FF", "#00ABA9", "#A4C400"];
-  const TILE_COLORS = ["#1E88E5", "#E67E22", "#2E9E6B", "#C2185B", "#7E57C2", "#0097A7", "#D84315", "#5C6BC0"];
-  const T9_MAP = { a:"2",b:"2",c:"2",d:"3",e:"3",f:"3",g:"4",h:"4",i:"4",j:"5",k:"5",l:"5",m:"6",n:"6",o:"6",p:"7",q:"7",r:"7",s:"7",t:"8",u:"8",v:"8",w:"9",x:"9",y:"9",z:"9" };
-  const DTMF_FREQS = {
-    "1":[697,1209],"2":[697,1336],"3":[697,1477],
-    "4":[770,1209],"5":[770,1336],"6":[770,1477],
-    "7":[852,1209],"8":[852,1336],"9":[852,1477],
-    "*":[941,1209],"0":[941,1336],"#":[941,1477]
-  };
+  let historyData = JSON.parse(localStorage.getItem('wp81_history') || 'null') || defaultHistory;
+  let speedData = JSON.parse(localStorage.getItem('wp81_speed') || 'null') || defaultSpeed;
+  let savedAccent = localStorage.getItem('wp81_accent') || '#1BA1E2';
+  let activeCtx = null;
+  let callTimer = null;
+  let callSeconds = 0;
 
-  const DEFAULT_DATA = {
-    theme: "glass",
-    accent: "#1BA1E2",
-    avatarStyle: "squircle",
-    haptics: false,
-    dtmfTone: true,
-    flipSilence: true,
-    simSlot: 1,
-    voicemail: "*86",
-    quickReplies: ["Call you back", "Busy right now"],
-    reminder: null,
-    blocked: [],
-    spam: [],
-    notes: {},
-    contacts: [
-      { id: "c1", name: "Papa Ji", phone: "+919811000001" },
-      { id: "c2", name: "Maa", phone: "+919811000002" },
-      { id: "c3", name: "Tanu", phone: "+919811000003" }
-    ],
-    speedDial: [
-      { id: "s1", name: "Papa Ji", phone: "+919811000001" },
-      { id: "s2", name: "Maa", phone: "+919811000002" }
-    ],
-    history: [
-      { id: "h1", name: "Papa Ji", phone: "+919811000001", type: "outgoing", duration: 125, ts: Date.now() - 1800000 },
-      { id: "h2", name: "Maa", phone: "+919811000002", type: "missed", duration: 0, ts: Date.now() - 5400000 }
-    ]
-  };
-
-  function escHtml(s) {
-    return String(s || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  let idbConn = null;
-  function openIDB() {
-    return new Promise((resolve) => {
-      if (!window.indexedDB) return resolve(null);
-      try {
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
-        req.onsuccess = () => { idbConn = req.result; resolve(idbConn); };
-        req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
-    });
-  }
-  async function idbLoad() {
-    const conn = idbConn || await openIDB();
-    if (!conn) {
-      try { const r = localStorage.getItem(FALLBACK_KEY); return r ? { ...DEFAULT_DATA, ...JSON.parse(r) } : JSON.parse(JSON.stringify(DEFAULT_DATA)); }
-      catch (_) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
-    }
-    return new Promise((resolve) => {
-      try {
-        const req = conn.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get("state");
-        req.onsuccess = () => resolve(req.result ? { ...DEFAULT_DATA, ...req.result } : JSON.parse(JSON.stringify(DEFAULT_DATA)));
-        req.onerror = () => resolve(JSON.parse(JSON.stringify(DEFAULT_DATA)));
-      } catch (_) { resolve(JSON.parse(JSON.stringify(DEFAULT_DATA))); }
-    });
-  }
-  let _saveT = null;
-  function saveData() {
-    clearTimeout(_saveT);
-    _saveT = setTimeout(async () => {
-      const conn = idbConn || await openIDB();
-      if (conn) {
-        try { conn.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(db, "state"); return; } catch (_) {}
-      }
-      try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(db)); } catch (_) {}
-    }, 200);
-  }
-
-  let db = JSON.parse(JSON.stringify(DEFAULT_DATA));
-  const $ = (id) => document.getElementById(id);
-  const el = {
-    phoneScreen: $("phone-screen"),
-    simToggle: $("sim-toggle"),
-    missedPill: $("missed-pill"),
-    missedCount: $("missed-count"),
-    reminderBanner: $("reminder-banner"),
-    remText: $("rem-text"),
-    remDone: $("rem-done"),
-    remDismiss: $("rem-dismiss"),
-    pivotTabs: $("pivot-tabs"),
-    panoViewport: $("pano-viewport"),
-    dialNumber: $("dial-number"),
-    dialBksp: $("dial-bksp"),
-    smartStrip: $("smart-strip"),
-    t9Matches: $("t9-matches"),
-    kpGrid: $("kp-grid"),
-    kpWaBtn: $("kp-wa-btn"),
-    kpCallBtn: $("kp-call-btn"),
-    kpSaveBtn: $("kp-save-btn"),
-    histSearch: $("hist-search"),
-    histFilters: $("hist-filters"),
-    hfRefresh: $("hf-refresh"),
-    historyList: $("history-list"),
-    freqSlot: $("freq-slot"),
-    speedGrid: $("speed-grid"),
-    actionBackdrop: $("action-backdrop"),
-    actionSheet: $("action-sheet"),
-    asAv: $("as-av"),
-    asName: $("as-name"),
-    asNum: $("as-num"),
-    asCall: $("as-call"),
-    asWa: $("as-wa"),
-    asSms: $("as-sms"),
-    asCopy: $("as-copy"),
-    asSpeed: $("as-speed"),
-    asSave: $("as-save"),
-    asNote: $("as-note"),
-    asRemind: $("as-remind"),
-    asSpam: $("as-spam"),
-    asBlock: $("as-block"),
-    asDelLog: $("as-del-log"),
-    settingsPage: $("settings-page"),
-    stTotal: $("st-total"),
-    stMins: $("st-mins"),
-    stMissed: $("st-missed"),
-    sDefaultDialer: $("s-default-dialer"),
-    sNotifPerm: $("s-notif-perm"),
-    sSyncLogs: $("s-sync-logs"),
-    sSyncContacts: $("s-sync-contacts"),
-    sAddSpeed: $("s-add-speed"),
-    sQuickReplies: $("s-quick-replies"),
-    sVoicemail: $("s-voicemail"),
-    sViewBlocked: $("s-view-blocked"),
-    thGlass: $("th-glass"),
-    thDark: $("th-dark"),
-    thLight: $("th-light"),
-    avSquare: $("av-square"),
-    avSquircle: $("av-squircle"),
-    avCircle: $("av-circle"),
-    dtmfOn: $("dtmf-on"),
-    dtmfOff: $("dtmf-off"),
-    flipOn: $("flip-on"),
-    flipOff: $("flip-off"),
-    vibOff: $("vib-off"),
-    vibOn: $("vib-on"),
-    accentSwatches: $("accent-swatches"),
-    sBackup: $("s-backup"),
-    sRestore: $("s-restore"),
-    restoreFile: $("restore-file"),
-    appbar: $("wp-appbar"),
-    abKeypad: $("ab-keypad"),
-    abHistory: $("ab-history"),
-    abMore: $("ab-more"),
-    mDefaultDialer: $("m-default-dialer"),
-    mSyncLogs: $("m-sync-logs"),
-    mSync: $("m-sync"),
-    mOpenPeople: $("m-open-people"),
-    mSettings: $("m-settings"),
-    toast: $("wp-toast")
-  };
-
-  let dialed = "";
-  let cursorPos = 0;
-  let activePane = 1;
-  let histFilter = "all";
-  let histQuery = "";
-  let settingsOpen = false;
-  let actionTarget = null;
-  let toastTimer = null;
-  let remInterval = null;
-  let audioCtx = null;
+  document.documentElement.style.setProperty('--accent', savedAccent);
 
   function showToast(msg) {
-    el.toast.textContent = msg;
-    el.toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
-  }
-  function haptic(light) {
-    if (!db.haptics) return;
-    try {
-      const capH = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-      if (capH) { capH.impact({ style: light ? "LIGHT" : "MEDIUM" }).catch(() => {}); return; }
-      if (navigator.vibrate) navigator.vibrate(light ? 10 : 16);
-    } catch (_) {}
-  }
-  function playDtmfTone(k) {
-    if (!db.dtmfTone || !DTMF_FREQS[k]) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      const [f1, f2] = DTMF_FREQS[k];
-      const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o1.frequency.value = f1; o2.frequency.value = f2;
-      g.gain.setValueAtTime(0.055, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
-      o1.connect(g); o2.connect(g); g.connect(audioCtx.destination);
-      o1.start(); o2.start();
-      o1.stop(audioCtx.currentTime + 0.095); o2.stop(audioCtx.currentTime + 0.095);
-    } catch (_) {}
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  function cleanPhone(p) { return String(p || "").replace(/[^\d+*#]/g, ""); }
-  function tail10(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
-  function waPhone(p) { let d = String(p || "").replace(/\D/g, ""); if (d.length === 10) d = "91" + d; return d; }
-  function getInitials(name) {
-    const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return "?";
-    return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  }
-  function colorForName(name) {
-    let h = 0;
-    for (let i = 0; i < String(name || "").length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
-    return TILE_COLORS[Math.abs(h) % TILE_COLORS.length];
-  }
-  function toT9(str) {
-    return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "").split("").map((ch) => T9_MAP[ch] || ch).join("");
-  }
-  function fmtTimeShort(ts) { return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
-  function dateGroupLabel(ts) {
-    const d = new Date(ts);
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    if (ts >= today) return "today";
-    if (ts >= today - 86400000) return "yesterday";
-    return d.toLocaleDateString([], { day: "2-digit", month: "short" });
-  }
-  function fmtDur(sec) {
-    const s = Number(sec || 0);
-    if (!s) return "";
-    const m = Math.floor(s / 60), r = s % 60;
-    return m ? `${m}m ${r}s` : `${r}s`;
-  }
-  let contactMap = new Map();
-  let t9Index = [];
-  function rebuildContactIndex() {
-    contactMap = new Map();
-    t9Index = (db.contacts || []).map((c) => {
-      const t = tail10(c.phone);
-      if (t && c.name) contactMap.set(t, c.name);
-      return {
-        name: c.name || "",
-        phone: c.phone || "",
-        digits: String(c.phone || "").replace(/\D/g, ""),
-        t9: toT9(c.name || "")
-      };
-    });
-  }
-  function findContactName(num) {
-    const t = tail10(num);
-    return t ? (contactMap.get(t) || "") : "";
-  }
-  function isBlocked(num) {
-    const t = tail10(num);
-    return !!(t && Array.isArray(db.blocked) && db.blocked.some((b) => tail10(b) === t));
-  }
-  function isSpam(num) {
-    const t = tail10(num);
-    return !!(t && Array.isArray(db.spam) && db.spam.includes(t));
+  function saveState() {
+    localStorage.setItem('wp81_history', JSON.stringify(historyData));
+    localStorage.setItem('wp81_speed', JSON.stringify(speedData));
   }
 
-  /* ==================== PERSISTENT 15M REMINDER ENGINE ==================== */
-  function renderReminder() {
-    clearInterval(remInterval);
-    if (!db.reminder || !db.reminder.phone) {
-      el.reminderBanner.classList.remove("is-show");
-      return;
-    }
-    const tick = () => {
-      if (!db.reminder) { clearInterval(remInterval); return; }
-      const leftMs = db.reminder.dueAt - Date.now();
-      if (leftMs <= 0) {
-        el.remText.textContent = `⏰ Time to call back ${db.reminder.name}`;
-      } else {
-        const mins = Math.ceil(leftMs / 60000);
-        el.remText.textContent = `⏰ Call back ${db.reminder.name} in ${mins}m`;
-      }
-      el.reminderBanner.classList.add("is-show");
-    };
-    tick();
-    remInterval = setInterval(tick, 15000);
-  }
-  el.remDone.addEventListener("click", () => {
-    if (!db.reminder) return;
-    const t = db.reminder;
-    db.reminder = null; saveData(); renderReminder();
-    openActionSheet(t.name, t.phone);
-  });
-  el.remDismiss.addEventListener("click", () => {
-    db.reminder = null; saveData(); renderReminder();
-  });
+  function switchView(v) {
+    document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.wp-pivot-title').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.ab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('abMenu').classList.remove('open');
 
-  async function syncPrefsToNative() {
-    if (!Array.isArray(db.blocked)) db.blocked = [];
-    el.sViewBlocked.textContent = `manage blocked numbers (${db.blocked.length})`;
-    try {
-      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
-      if (capCall && capCall.syncPrefs) {
-        await capCall.syncPrefs({
-          blocked: db.blocked.join(","),
-          flipSilence: db.flipSilence !== false,
-          quickReplies: (db.quickReplies || ["Call you back", "Busy right now"]).join("|")
-        });
-      }
-    } catch (_) {}
-  }
-
-  function applyTheme() {
-    const th = db.theme || "glass";
-    document.documentElement.setAttribute("data-theme", th);
-    document.documentElement.setAttribute("data-avatar", db.avatarStyle || "squircle");
-    document.documentElement.style.setProperty("--accent", db.accent || "#1BA1E2");
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", th === "light" ? "#f4f6fb" : th === "dark" ? "#000000" : "#05070c");
-
-    el.simToggle.textContent = `SIM ${db.simSlot || 1}`;
-    el.thGlass.classList.toggle("is-on", th === "glass");
-    el.thDark.classList.toggle("is-on", th === "dark");
-    el.thLight.classList.toggle("is-on", th === "light");
-    el.avSquare.classList.toggle("is-on", db.avatarStyle === "square");
-    el.avSquircle.classList.toggle("is-on", db.avatarStyle !== "square" && db.avatarStyle !== "circle");
-    el.avCircle.classList.toggle("is-on", db.avatarStyle === "circle");
-    el.dtmfOn.classList.toggle("is-on", !!db.dtmfTone);
-    el.dtmfOff.classList.toggle("is-on", !db.dtmfTone);
-    el.flipOn.classList.toggle("is-on", db.flipSilence !== false);
-    el.flipOff.classList.toggle("is-on", db.flipSilence === false);
-    el.vibOff.classList.toggle("is-on", !db.haptics);
-    el.vibOn.classList.toggle("is-on", !!db.haptics);
-
-    el.accentSwatches.innerHTML = "";
-    ACCENTS.forEach((col) => {
-      const s = document.createElement("div");
-      s.className = "swatch" + (col.toLowerCase() === String(db.accent).toLowerCase() ? " is-on" : "");
-      s.style.background = col;
-      s.addEventListener("click", () => { db.accent = col; saveData(); applyTheme(); haptic(true); });
-      el.accentSwatches.appendChild(s);
-    });
-  }
-
-  async function placeCall(rawNumber, explicitName) {
-    const num = cleanPhone(rawNumber);
-    if (!num) { showToast("enter a number first"); return; }
-    const displayName = explicitName || findContactName(num) || num;
-
-    db.history.unshift({ id: "h_" + Date.now(), name: displayName, phone: num, type: "outgoing", duration: 0, ts: Date.now() });
-    if (db.history.length > 140) db.history.length = 140;
-    saveData();
-    renderHistory();
-    renderFrequentStrip();
-
-    try {
-      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
-      if (capCall && capCall.call) {
-        await capCall.call({ number: num, simSlot: db.simSlot || 1 });
-        return;
-      }
-    } catch (_) {}
-    window.location.href = `tel:${encodeURIComponent(num)}`;
-  }
-
-  /* ==================== SMART ACTION SHEET ==================== */
-  function openActionSheet(name, phone) {
-    const num = cleanPhone(phone);
-    if (!num) return;
-    const resolvedName = (name && name !== num) ? name : (findContactName(num) || num);
-    actionTarget = { name: resolvedName, phone: num };
-    el.asAv.textContent = getInitials(resolvedName);
-    el.asAv.style.background = colorForName(resolvedName);
-    el.asName.textContent = resolvedName;
-    el.asNum.textContent = num;
-
-    const inSpeed = db.speedDial.some((s) => tail10(s.phone) === tail10(num));
-    el.asSpeed.textContent = inSpeed ? "remove speed dial" : "+ speed dial";
-    el.asBlock.textContent = isBlocked(num) ? "unblock number" : "block number";
-    el.asSpam.textContent = isSpam(num) ? "unmark spam" : "mark spam";
-
-    el.actionBackdrop.classList.add("is-open");
-    el.actionSheet.classList.add("is-open");
-    try { history.pushState({ wp: "action" }, ""); } catch (_) {}
-  }
-  function closeActionSheet() {
-    el.actionBackdrop.classList.remove("is-open");
-    el.actionSheet.classList.remove("is-open");
-    actionTarget = null;
-  }
-  el.actionBackdrop.addEventListener("click", closeActionSheet);
-  el.asCall.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t = actionTarget; closeActionSheet(); haptic(false); placeCall(t.phone, t.name);
-  });
-  el.asWa.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const p = actionTarget.phone; closeActionSheet(); window.open(`https://wa.me/${waPhone(p)}`, "_blank");
-  });
-  el.asSms.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const p = actionTarget.phone; closeActionSheet(); window.location.href = `sms:${p}`;
-  });
-  el.asCopy.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const p = actionTarget.phone; closeActionSheet();
-    if (navigator.clipboard) navigator.clipboard.writeText(p).catch(() => {});
-    showToast("number copied");
-  });
-  el.asSpeed.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t = actionTarget; closeActionSheet();
-    const idx = db.speedDial.findIndex((s) => tail10(s.phone) === tail10(t.phone));
-    if (idx >= 0) {
-      db.speedDial.splice(idx, 1);
-      saveData(); renderSpeedDial(); showToast("removed from speed dial");
+    if (v === 'history') {
+      document.getElementById('viewHistory').classList.add('active');
+      document.getElementById('tabHistory').classList.add('active');
+      document.getElementById('navHistory').classList.add('active');
+    } else if (v === 'speed') {
+      document.getElementById('viewSpeed').classList.add('active');
+      document.getElementById('tabSpeed').classList.add('active');
+      document.getElementById('navSpeed').classList.add('active');
     } else {
-      db.speedDial.push({ id: "s_" + Date.now(), name: t.name, phone: t.phone });
-      saveData(); renderSpeedDial(); showToast("added to speed dial");
+      document.getElementById('viewKeypad').classList.add('active');
+      document.getElementById('tabKeypad').classList.add('active');
+      document.getElementById('navKeypad').classList.add('active');
     }
-  });
-  el.asSave.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t = actionTarget; closeActionSheet();
-    saveNumberFlow(t.phone, t.name === t.phone ? "" : t.name);
-  });
-  el.asNote.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t = actionTarget; closeActionSheet();
-    const t10 = tail10(t.phone);
-    if (!db.notes) db.notes = {};
-    const val = prompt(`Quick note for ${t.name}:`, db.notes[t10] || "");
-    if (val !== null) {
-      if (val.trim()) db.notes[t10] = val.trim().slice(0, 48);
-      else delete db.notes[t10];
-      saveData(); renderHistory(); showToast("note saved");
-    }
-  });
-  el.asRemind.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t = actionTarget; closeActionSheet();
-    db.reminder = { name: t.name, phone: t.phone, dueAt: Date.now() + 15 * 60000 };
-    saveData(); renderReminder();
-    showToast(`15m reminder set for ${t.name}`);
-  });
-  el.asSpam.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t = actionTarget; closeActionSheet();
-    if (!Array.isArray(db.spam)) db.spam = [];
-    const t10 = tail10(t.phone);
-    if (db.spam.includes(t10)) { db.spam = db.spam.filter((x) => x !== t10); showToast("unmarked spam"); }
-    else { db.spam.push(t10); showToast("marked as spam"); }
-    saveData(); renderHistory();
-  });
-  el.asBlock.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t = actionTarget; closeActionSheet();
-    if (!Array.isArray(db.blocked)) db.blocked = [];
-    const t10 = tail10(t.phone);
-    if (isBlocked(t.phone)) { db.blocked = db.blocked.filter((b) => tail10(b) !== t10); showToast("number unblocked"); }
-    else { db.blocked.push(t.phone); showToast("blocked (auto-reject enabled)"); }
-    saveData(); syncPrefsToNative(); renderHistory();
-  });
-  el.asDelLog.addEventListener("click", () => {
-    if (!actionTarget) return;
-    const t10 = tail10(actionTarget.phone);
-    closeActionSheet();
-    db.history = db.history.filter((h) => tail10(h.phone) !== t10);
-    saveData(); renderHistory(); renderFrequentStrip(); showToast("removed from history");
-  });
-
-  async function saveNumberFlow(phone, prefillName) {
-    const num = cleanPhone(phone);
-    if (!num) { showToast("enter a number first"); return; }
-    try {
-      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
-      if (capCall && capCall.saveContact) { await capCall.saveContact({ number: num, name: prefillName || "" }); return; }
-    } catch (_) {}
-    const name = prompt(`Save ${num} as:`, prefillName || "");
-    if (name && name.trim()) {
-      db.contacts.push({ id: "c_" + Date.now(), name: name.trim(), phone: num });
-      rebuildContactIndex(); saveData(); renderT9(); showToast(`saved ${name.trim()}`);
-    }
-  }
-
-  /* ==================== PIVOT NAVIGATION ==================== */
-  function syncTabs() {
-    const tabs = el.pivotTabs.children;
-    for (let i = 0; i < tabs.length; i++) tabs[i].classList.toggle("is-active", i === activePane);
-  }
-  function setPane(idx) {
-    activePane = Math.max(0, Math.min(2, idx));
-    syncTabs();
-    el.panoViewport.scrollTo({ left: activePane * window.innerWidth, behavior: "smooth" });
-  }
-  el.pivotTabs.addEventListener("click", (e) => {
-    const b = e.target.closest(".pivot-tab[data-pane]");
-    if (!b) return;
-    haptic(true); setPane(Number(b.dataset.pane));
-  });
-  let scrollRaf = 0;
-  el.panoViewport.addEventListener("scroll", () => {
-    if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(() => {
-      scrollRaf = 0;
-      const idx = Math.max(0, Math.min(2, Math.round((el.panoViewport.scrollLeft || 0) / (window.innerWidth || 360))));
-      if (idx !== activePane) { activePane = idx; syncTabs(); }
-    });
-  }, { passive: true });
-  el.missedPill.addEventListener("click", () => { histFilter = "missed"; syncHistFilterChips(); renderHistory(); setPane(1); });
-  el.simToggle.addEventListener("click", () => {
-    db.simSlot = db.simSlot === 1 ? 2 : 1;
-    saveData(); applyTheme(); showToast(`active dialing: SIM ${db.simSlot}`);
-  });
-
-  /* ==================== KEYPAD + T9 + TAP-TO-PASTE + SPEED DIAL LONG-PRESS ==================== */
-  function renderDialWithCaret() {
-    const pos = Math.max(0, Math.min(cursorPos, dialed.length));
-    const left = escHtml(dialed.slice(0, pos));
-    const right = escHtml(dialed.slice(pos));
-    el.dialNumber.innerHTML = `${left}<span class="dial-caret" aria-hidden="true"></span>${right}`;
-  }
-
-  function updateDialDisplay() {
-    cursorPos = Math.max(0, Math.min(cursorPos, dialed.length));
-    if (!dialed) {
-      el.dialNumber.innerHTML = `<span class="dial-caret" aria-hidden="true"></span>enter number`;
-      el.dialNumber.classList.add("is-empty");
-    } else {
-      renderDialWithCaret();
-      el.dialNumber.classList.remove("is-empty");
-      el.dialNumber.scrollLeft = el.dialNumber.scrollWidth;
-    }
-    renderSmartStrip();
-    renderT9();
-  }
-
-  function renderSmartStrip() {
-    if (!el.smartStrip) return;
-    el.smartStrip.innerHTML = "";
-    const items = [
-      { lbl: "redial last", num: (db.history[0] && db.history[0].phone) || "", direct: true },
-      { lbl: "voicemail", num: db.voicemail || "*86", direct: true },
-      { lbl: "paste", num: "__PASTE__", direct: false }
-    ];
-    items.forEach((it) => {
-      if (it.direct && !it.num) return;
-      const c = document.createElement("button");
-      c.type = "button";
-      c.className = "smart-chip metro-tilt";
-      c.innerHTML = it.direct ? `<span>${escHtml(it.lbl)}</span><b>${escHtml(it.num)}</b>` : `<b>paste</b><span>clipboard</span>`;
-      c.addEventListener("click", async () => {
-        if (!it.direct) {
-          try {
-            const clip = cleanPhone(await navigator.clipboard.readText());
-            if (clip) { dialed = clip; cursorPos = dialed.length; updateDialDisplay(); showToast("pasted"); }
-          } catch (_) { showToast("clipboard unavailable"); }
-          return;
-        }
-        haptic(false);
-        placeCall(it.num);
-      });
-      el.smartStrip.appendChild(c);
-    });
-  }
-
-  let dialCopyTimer = null, dialCopied = false;
-  el.dialNumber.addEventListener("pointerdown", () => {
-    dialCopied = false;
-    if (!dialed) return;
-    dialCopyTimer = setTimeout(() => {
-      dialCopied = true;
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(dialed).catch(() => {});
-      haptic(false);
-      showToast(`copied ${dialed}`);
-    }, 480);
-  });
-  el.dialNumber.addEventListener("pointerup", () => clearTimeout(dialCopyTimer));
-  el.dialNumber.addEventListener("pointercancel", () => clearTimeout(dialCopyTimer));
-  el.dialNumber.addEventListener("click", (e) => {
-    if (dialCopied) { dialCopied = false; return; }
-    if (!dialed) return;
-    const rect = el.dialNumber.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
-    cursorPos = Math.round(ratio * dialed.length);
-    renderDialWithCaret();
-  });
-
-  function renderT9() {
-    el.t9Matches.innerHTML = "";
-    const q = dialed.replace(/\D/g, "");
-    if (!q) return;
-    const frag = document.createDocumentFragment();
-    let count = 0;
-    for (let i = 0; i < t9Index.length && count < 6; i++) {
-      const c = t9Index[i];
-      if (c.digits.includes(q) || c.t9.includes(q)) {
-        const chip = document.createElement("div");
-        chip.className = "t9-chip metro-tilt";
-        chip.innerHTML = `<span>${escHtml(c.name)}</span><b>${escHtml(c.phone)}</b>`;
-        chip.addEventListener("click", () => { haptic(true); openActionSheet(c.name, c.phone); });
-        frag.appendChild(chip);
-        count++;
-      }
-    }
-    if (count === 0 && q.length >= 4) {
-      const addChip = document.createElement("div");
-      addChip.className = "t9-chip is-add metro-tilt";
-      addChip.textContent = "+ save new contact";
-      addChip.addEventListener("click", () => saveNumberFlow(dialed, ""));
-      frag.appendChild(addChip);
-    }
-    el.t9Matches.appendChild(frag);
-  }
-
-  let keyHoldTimer = null, keyHeld = false;
-  el.kpGrid.addEventListener("pointerdown", (e) => {
-    const btn = e.target.closest(".kp-key[data-k]");
-    if (!btn) return;
-    const k = btn.dataset.k;
-    playDtmfTone(k);
-    keyHeld = false;
-    if (k === "0") {
-      keyHoldTimer = setTimeout(() => { keyHeld = true; dialed = dialed.slice(0, cursorPos) + "+" + dialed.slice(cursorPos); cursorPos++; haptic(false); updateDialDisplay(); }, 420);
-    } else if (k === "1") {
-      keyHoldTimer = setTimeout(() => { keyHeld = true; haptic(false); placeCall(db.voicemail || "*86", "Voicemail"); }, 550);
-    } else if (/^[2-9]$/.test(k)) {
-      keyHoldTimer = setTimeout(() => {
-        const target = db.speedDial && db.speedDial[Number(k) - 2];
-        if (target) { keyHeld = true; haptic(false); openActionSheet(target.name, target.phone); }
-      }, 520);
-    }
-  });
-  el.kpGrid.addEventListener("pointerup", () => clearTimeout(keyHoldTimer));
-  el.kpGrid.addEventListener("pointercancel", () => clearTimeout(keyHoldTimer));
-  el.kpGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest(".kp-key[data-k]");
-    if (!btn) return;
-    if (keyHeld) { keyHeld = false; return; }
-    haptic(true); dialed = dialed.slice(0, cursorPos) + btn.dataset.k + dialed.slice(cursorPos); cursorPos++; updateDialDisplay();
-  });
-
-  let bkspTimer = null;
-  el.dialBksp.addEventListener("pointerdown", () => { bkspTimer = setTimeout(() => { dialed = ""; haptic(false); updateDialDisplay(); }, 450); });
-  el.dialBksp.addEventListener("pointerup", () => clearTimeout(bkspTimer));
-  el.dialBksp.addEventListener("pointercancel", () => clearTimeout(bkspTimer));
-  el.dialBksp.addEventListener("click", () => { if (!cursorPos) return; haptic(true); dialed = dialed.slice(0, cursorPos - 1) + dialed.slice(cursorPos); cursorPos--; updateDialDisplay(); });
-
-  el.kpCallBtn.addEventListener("click", () => {
-    haptic(false);
-    if (!dialed && db.history.length) { dialed = db.history[0].phone; updateDialDisplay(); return; }
-    placeCall(dialed);
-  });
-  el.kpWaBtn.addEventListener("click", () => {
-    if (!dialed) { showToast("enter a number first"); return; }
-    window.open(`https://wa.me/${waPhone(dialed)}`, "_blank");
-  });
-  el.kpSaveBtn.addEventListener("click", () => saveNumberFlow(dialed, ""));
-
-  /* ==================== SMART GROUPED HISTORY (ZERO SWIPE COLLISION!) ==================== */
-  function syncHistFilterChips() {
-    el.histFilters.querySelectorAll(".hf-chip[data-filter]").forEach((b) => b.classList.toggle("is-on", b.dataset.filter === histFilter));
-  }
-  el.histFilters.addEventListener("click", (e) => {
-    const btn = e.target.closest(".hf-chip[data-filter]");
-    if (!btn) return;
-    haptic(true); histFilter = btn.dataset.filter; syncHistFilterChips(); renderHistory();
-  });
-  el.hfRefresh.addEventListener("click", () => syncCallLogs(true));
-  let histHoldTimer = null, histLongCalled = false;
-  el.historyList.addEventListener("pointerdown", (e) => {
-    const row = e.target.closest(".hist-item");
-    if (!row) return;
-    histLongCalled = false;
-    const hn = row.dataset.hn || "", hp = row.dataset.hp || "";
-    histHoldTimer = setTimeout(() => {
-      histLongCalled = true;
-      haptic(false);
-      showToast(`calling ${hn || hp}...`);
-      placeCall(hp, hn);
-    }, 460);
-  }, { passive: true });
-  el.historyList.addEventListener("pointerup", () => clearTimeout(histHoldTimer), { passive: true });
-  el.historyList.addEventListener("pointercancel", () => clearTimeout(histHoldTimer), { passive: true });
-  el.historyList.addEventListener("click", (e) => {
-    if (histLongCalled) { histLongCalled = false; return; }
-    const row = e.target.closest(".hist-item");
-    if (!row) return;
-    haptic(true);
-    openActionSheet(row.dataset.hn || "", row.dataset.hp || "");
-  });
-  let searchDebounce = null;
-  el.histSearch.addEventListener("input", (e) => {
-    histQuery = (e.target.value || "").trim().toLowerCase();
-    clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(renderHistory, 120);
-  });
-
-  function updateCallInsights() {
-    const total = db.history.length;
-    const missed = db.history.filter((h) => h.type === "missed").length;
-    const totalSec = db.history.reduce((acc, h) => acc + Number(h.duration || 0), 0);
-    el.stTotal.textContent = String(total);
-    el.stMissed.textContent = String(missed);
-    el.stMins.textContent = totalSec >= 3600 ? `${(totalSec / 3600).toFixed(1)}h` : `${Math.round(totalSec / 60)}m`;
   }
 
   function renderHistory() {
-    updateCallInsights();
-    const missedTotal = db.history.filter((h) => h.type === "missed").length;
-    el.missedCount.textContent = String(missedTotal);
-    el.missedPill.classList.toggle("has-missed", missedTotal > 0);
-
-    el.historyList.innerHTML = "";
-    const filtered = db.history.filter((h) => {
-      if (histFilter !== "all" && h.type !== histFilter) return false;
-      if (histQuery && !((h.name || "") + " " + (h.phone || "")).toLowerCase().includes(histQuery)) return false;
-      return true;
-    });
-
-    const grouped = [];
-    filtered.slice(0, 100).forEach((h) => {
-      const grpDay = dateGroupLabel(h.ts);
-      const prev = grouped[grouped.length - 1];
-      if (prev && prev._day === grpDay && tail10(prev.phone) === tail10(h.phone) && prev.type === h.type) {
-        prev._count++;
-      } else {
-        grouped.push({ ...h, _day: grpDay, _count: 1 });
-      }
-    });
-
-    if (!grouped.length) {
-      el.historyList.innerHTML = `<div style="color:var(--fg-sub);font-size:15px;padding:18px 0;">no matching calls.</div>`;
+    const wrap = document.getElementById('historyList');
+    if (!historyData.length) {
+      wrap.innerHTML = '<div style="color:#777; font-size:18px; font-weight:300; padding-top:20px;">Calls you make or receive will appear here. Tap keypad to call someone.</div>';
       return;
     }
-    const frag = document.createDocumentFragment();
-    let lastDay = "";
-    grouped.forEach((h) => {
-      if (h._day !== lastDay) {
-        lastDay = h._day;
-        const dh = document.createElement("div");
-        dh.className = "hist-date-hdr";
-        dh.textContent = h._day;
-        frag.appendChild(dh);
-      }
-      const isMissed = h.type === "missed";
-      const arrow = h.type === "missed" ? "↙" : h.type === "incoming" ? "↙" : "↗";
-      const dur = fmtDur(h.duration);
-      const t10 = tail10(h.phone);
-      const note = db.notes && db.notes[t10] ? `<div class="hist-note-line">📝 ${escHtml(db.notes[t10])}</div>` : "";
-      const tags = (isBlocked(h.phone) ? `<span class="hist-tag">BLOCKED</span>` : "") + (isSpam(h.phone) ? `<span class="hist-tag">SPAM</span>` : "");
-      const cnt = h._count > 1 ? `<span class="hist-count">(${h._count})</span>` : "";
-
-      const row = document.createElement("div");
-      row.className = "hist-item metro-tilt";
-      row.dataset.hn = h.name || "";
-      row.dataset.hp = h.phone || "";
-      row.innerHTML = `
-        <div class="hist-avatar" style="background:${colorForName(h.name || h.phone)};">
-          ${escHtml(getInitials(h.name || h.phone))}
-          <span class="hist-badge ${escHtml(h.type)}">${arrow}</span>
+    wrap.innerHTML = historyData.map(item => {
+      const arrow = item.type === 'outgoing' ? '↗' : (item.type === 'missed' ? '↙ missed' : '↙');
+      return `
+        <div class="hist-row" data-id="${item.id}">
+          <div class="hist-left" onclick="placeCall('${item.number}', '${escapeHtml(item.name)}')" oncontextmenu="openCtx(${item.id}); return false;">
+            <div class="hist-name ${item.type === 'missed' ? 'missed' : ''}">${escapeHtml(item.name || item.number)}</div>
+            <div class="hist-meta">
+              <span>${arrow}</span>
+              <span>${item.number}</span>
+              <span>• ${item.time}</span>
+            </div>
+          </div>
+          <button class="hist-call-btn" onclick="placeCall('${item.number}', '${escapeHtml(item.name)}')">✆</button>
         </div>
-        <div class="hist-meta">
-          <div class="hist-name${isMissed ? " is-missed" : ""}">${escHtml(h.name || h.phone)}${cnt}${tags}</div>
-          <div class="hist-sub">${escHtml(h.type)}${dur ? " • " + escHtml(dur) : ""} • ${escHtml(h.phone)}</div>
-          ${note}
-        </div>
-        <div class="hist-time">${escHtml(fmtTimeShort(h.ts))}</div>
       `;
+    }).join('');
 
-      frag.appendChild(row);
-    });
-    el.historyList.appendChild(frag);
-  }
-
-  function renderFrequentStrip() {
-    const counts = new Map();
-    db.history.forEach((h) => {
-      const k = tail10(h.phone);
-      if (!k) return;
-      const prev = counts.get(k) || { name: h.name || h.phone, phone: h.phone, n: 0 };
-      prev.n++;
-      counts.set(k, prev);
-    });
-    const top = Array.from(counts.values()).sort((a, b) => b.n - a.n).slice(0, 4);
-    if (!top.length) { el.freqSlot.innerHTML = ""; return; }
-    el.freqSlot.innerHTML = `<div class="freq-lbl">frequently called</div><div class="freq-strip"></div>`;
-    const strip = el.freqSlot.querySelector(".freq-strip");
-    top.forEach((t) => {
-      const p = document.createElement("div");
-      p.className = "freq-pill metro-tilt";
-      p.innerHTML = `<div class="freq-av" style="background:${colorForName(t.name)};">${escHtml(getInitials(t.name))}</div><span style="font-size:13.5px;">${escHtml(t.name)}</span>`;
-      p.addEventListener("click", () => { haptic(true); openActionSheet(t.name, t.phone); });
-      strip.appendChild(p);
+    // Long press support for mobile
+    wrap.querySelectorAll('.hist-left').forEach(el => {
+      let pressTimer;
+      const id = Number(el.parentElement.getAttribute('data-id'));
+      el.addEventListener('touchstart', () => {
+        pressTimer = setTimeout(() => openCtx(id), 520);
+      }, { passive: true });
+      el.addEventListener('touchend', () => clearTimeout(pressTimer));
+      el.addEventListener('touchmove', () => clearTimeout(pressTimer));
     });
   }
 
-  function renderSpeedDial() {
-    el.speedGrid.innerHTML = "";
-    const list = db.speedDial || [];
-    if (!list.length) {
-      el.speedGrid.innerHTML = `<div style="color:var(--fg-sub);font-size:15px;grid-column:1/-1;">tap any call in history to add to speed dial.</div>`;
+  function renderSpeed() {
+    const grid = document.getElementById('speedGrid');
+    grid.innerHTML = speedData.map(c => `
+      <div class="speed-tile" onclick="placeCall('${c.number}', '${escapeHtml(c.name)}')">
+        <div class="speed-name">${escapeHtml(c.name)}</div>
+        <div class="speed-num">${c.number}</div>
+      </div>
+    `).join('');
+  }
+
+  function insertDigit(d) {
+    const inp = document.getElementById('dialInput');
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, start) + d + inp.value.slice(end);
+    const pos = start + d.length;
+    inp.setSelectionRange(pos, pos);
+    inp.focus();
+  }
+
+  function backspaceAtCursor() {
+    const inp = document.getElementById('dialInput');
+    const start = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    if (start !== end) {
+      inp.value = inp.value.slice(0, start) + inp.value.slice(end);
+      inp.setSelectionRange(start, start);
+    } else if (start > 0) {
+      inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
+      inp.setSelectionRange(start - 1, start - 1);
+    }
+    inp.focus();
+  }
+
+  function clearDial() {
+    const inp = document.getElementById('dialInput');
+    inp.value = '';
+    showToast('Cleared');
+  }
+
+  function saveCurrentNumber() {
+    const num = document.getElementById('dialInput').value.trim();
+    if (!num) { showToast('Enter a number first'); return; }
+    const name = prompt('Contact name for ' + num + ':');
+    if (name && name.trim()) {
+      speedData.unshift({ name: name.trim(), number: num });
+      saveState();
+      renderSpeed();
+      showToast('Saved to speed dial');
+    }
+  }
+
+  function placeCall(num, name) {
+    const clean = String(num || '').trim();
+    if (!clean) { showToast('Enter a number'); return; }
+
+    // Log call
+    historyData.unshift({
+      id: Date.now(),
+      name: name || clean,
+      number: clean,
+      type: 'outgoing',
+      time: 'Just now'
+    });
+    saveState();
+    renderHistory();
+
+    // Native Capacitor bridge if present
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall) {
+      window.Capacitor.Plugins.DirectCall.call({ phone: clean, name: name || clean });
       return;
     }
-    list.forEach((s, idx) => {
-      const tile = document.createElement("div");
-      tile.className = "speed-tile metro-tilt";
-      tile.style.background = colorForName(s.name);
-      const keyBadge = idx < 8 ? `<span class="speed-slot-badge">#${idx + 2}</span>` : "";
-      tile.innerHTML = `${keyBadge}<div class="speed-ini">${escHtml(getInitials(s.name))}</div><div class="speed-scrim"></div><div class="speed-info"><div class="speed-name">${escHtml(s.name)}</div><div class="speed-num">${escHtml(s.phone)}</div></div>`;
-      tile.addEventListener("click", () => { haptic(true); openActionSheet(s.name, s.phone); });
-      el.speedGrid.appendChild(tile);
-    });
-  }
 
-  /* ==================== NATIVE SYNC CALLS ==================== */
-  async function syncCallLogs(showMsg) {
-    el.appbar.classList.remove("is-expanded");
-    try {
-      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
-      if (!capCall || !capCall.getCallLogs) { if (showMsg) showToast("works inside installed APK"); return; }
-      const res = await capCall.getCallLogs({ limit: 100 });
-      if (res && Array.isArray(res.logs) && res.logs.length) {
-        db.history = res.logs.map((l, i) => ({
-          id: "log_" + (l.date || i),
-          name: l.name || findContactName(l.number) || l.number,
-          phone: l.number || "",
-          type: l.type || "outgoing",
-          duration: Number(l.duration || 0),
-          ts: Number(l.date || Date.now())
-        }));
-        saveData(); renderHistory(); renderFrequentStrip();
-        if (showMsg) showToast(`synced ${db.history.length} call logs`);
-      } else if (showMsg) {
-        showToast("allow Call Log permission & try again");
-      }
-      if (capCall.popInCallNotes) {
-        const nr = await capCall.popInCallNotes();
-        if (nr && nr.notesJson) {
-          const parsed = JSON.parse(nr.notesJson);
-          if (!db.notes) db.notes = {};
-          Object.assign(db.notes, parsed);
-          saveData(); renderHistory();
-        }
-      }
-    } catch (_) { if (showMsg) showToast("call log permission needed"); }
-  }
-
-  async function syncContacts() {
-    el.appbar.classList.remove("is-expanded");
-    const capC = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Contacts;
-    if (!capC) { showToast("works inside installed APK"); return; }
-    showToast("syncing contacts for T9...");
-    try {
-      if (capC.requestPermissions) await capC.requestPermissions();
-      const res = await capC.getContacts({ projection: { name: true, phones: true } });
-      const mapped = (res.contacts || [])
-        .map((c, i) => ({
-          id: "dev_" + (c.contactId || i),
-          name: (c.name && c.name.display) || "",
-          phone: (c.phones && c.phones[0] && c.phones[0].number) || ""
-        }))
-        .filter((c) => c.name && c.phone);
-      if (mapped.length) {
-        db.contacts = mapped; rebuildContactIndex(); saveData();
-        showToast(`synced ${mapped.length} contacts for T9`);
-      }
-    } catch (_) { showToast("contacts permission denied"); }
-  }
-
-  async function requestDefaultDialer() {
-    el.appbar.classList.remove("is-expanded");
-    try {
-      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
-      if (capCall && capCall.requestDefaultDialer) { await capCall.requestDefaultDialer(); return; }
-    } catch (_) {}
-    showToast("works inside installed APK");
-  }
-
-  async function requestNotifPerm() {
-    try {
-      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
-      if (capCall && capCall.requestNotificationPermission) { await capCall.requestNotificationPermission(); showToast("call notifications enabled"); return; }
-    } catch (_) {}
-    showToast("works inside installed APK");
-  }
-
-  /* ==================== SETTINGS & BOTTOM PILL ==================== */
-  function openSettings() {
-    settingsOpen = true;
-    el.appbar.classList.remove("is-expanded");
-    el.phoneScreen.classList.add("is-behind");
-    el.settingsPage.classList.add("is-open");
-    try { history.pushState({ wp: "settings" }, ""); } catch (_) {}
-  }
-  function closeSettings() {
-    settingsOpen = false;
-    el.settingsPage.classList.remove("is-open");
-    el.phoneScreen.classList.remove("is-behind");
-  }
-
-  el.sDefaultDialer.addEventListener("click", requestDefaultDialer);
-  el.sNotifPerm.addEventListener("click", requestNotifPerm);
-  el.sSyncLogs.addEventListener("click", () => syncCallLogs(true));
-  el.sSyncContacts.addEventListener("click", syncContacts);
-  el.sAddSpeed.addEventListener("click", () => {
-    const name = prompt("Name for Speed Dial:");
-    if (!name || !name.trim()) return;
-    const phone = prompt(`Phone number for ${name.trim()}:`);
-    if (!phone || !phone.trim()) return;
-    db.speedDial.push({ id: "s_" + Date.now(), name: name.trim(), phone: phone.trim() });
-    saveData(); renderSpeedDial(); showToast("added to speed dial");
-  });
-  el.sQuickReplies.addEventListener("click", () => {
-    const cur = (db.quickReplies || ["Call you back", "Busy right now"]).join(" | ");
-    const val = prompt("Separate quick-reply messages with | :", cur);
-    if (val && val.trim()) {
-      db.quickReplies = val.split("|").map((s) => s.trim()).filter(Boolean).slice(0, 2);
-      saveData(); syncPrefsToNative(); showToast("quick replies updated");
+    // Fallback tel: / browser preview
+    if (/Android/i.test(navigator.userAgent) && !window.Capacitor) {
+      window.location.href = 'tel:' + clean;
+      return;
     }
-  });
-  el.sVoicemail.addEventListener("click", () => {
-    const val = prompt("Voicemail number (for long-press 1):", db.voicemail || "*86");
-    if (val && val.trim()) { db.voicemail = val.trim(); saveData(); showToast(`voicemail set to ${db.voicemail}`); }
-  });
-  el.sViewBlocked.addEventListener("click", () => {
-    if (!db.blocked || !db.blocked.length) { showToast("no blocked numbers"); return; }
-    if (confirm(`Blocked (${db.blocked.length}):\n${db.blocked.join("\n")}\n\nClear all?`)) {
-      db.blocked = []; saveData(); syncPrefsToNative(); renderHistory(); showToast("cleared blocked list");
-    }
-  });
-
-  el.thGlass.addEventListener("click", () => { db.theme = "glass"; saveData(); applyTheme(); });
-  el.thDark.addEventListener("click", () => { db.theme = "dark"; saveData(); applyTheme(); });
-  el.thLight.addEventListener("click", () => { db.theme = "light"; saveData(); applyTheme(); });
-  el.avSquare.addEventListener("click", () => { db.avatarStyle = "square"; saveData(); applyTheme(); });
-  el.avSquircle.addEventListener("click", () => { db.avatarStyle = "squircle"; saveData(); applyTheme(); });
-  el.avCircle.addEventListener("click", () => { db.avatarStyle = "circle"; saveData(); applyTheme(); });
-  el.dtmfOn.addEventListener("click", () => { db.dtmfTone = true; saveData(); applyTheme(); playDtmfTone("5"); });
-  el.dtmfOff.addEventListener("click", () => { db.dtmfTone = false; saveData(); applyTheme(); });
-  el.flipOn.addEventListener("click", () => { db.flipSilence = true; saveData(); applyTheme(); syncPrefsToNative(); });
-  el.flipOff.addEventListener("click", () => { db.flipSilence = false; saveData(); applyTheme(); syncPrefsToNative(); });
-  el.vibOff.addEventListener("click", () => { db.haptics = false; saveData(); applyTheme(); });
-  el.vibOn.addEventListener("click", () => { db.haptics = true; saveData(); applyTheme(); haptic(true); });
-
-  el.sBackup.addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = "wp75-phone-backup.json"; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1200);
-    showToast("phone backup exported");
-  });
-  el.sRestore.addEventListener("click", () => el.restoreFile.click());
-  el.restoreFile.addEventListener("change", async (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    try {
-      Object.assign(db, JSON.parse(await f.text()));
-      rebuildContactIndex(); saveData(); applyTheme(); syncPrefsToNative(); renderHistory(); renderSpeedDial(); renderFrequentStrip(); renderReminder();
-      showToast("backup restored");
-    } catch (_) { showToast("invalid backup file"); }
-    e.target.value = "";
-  });
-
-  el.abKeypad.addEventListener("click", () => { el.appbar.classList.remove("is-expanded"); setPane(0); });
-  el.abHistory.addEventListener("click", () => { el.appbar.classList.remove("is-expanded"); setPane(1); });
-  el.abMore.addEventListener("click", (e) => { e.stopPropagation(); el.appbar.classList.toggle("is-expanded"); });
-  document.addEventListener("click", (e) => { if (el.appbar.classList.contains("is-expanded") && !e.target.closest("#wp-appbar")) el.appbar.classList.remove("is-expanded"); });
-  el.mDefaultDialer.addEventListener("click", requestDefaultDialer);
-  el.mSyncLogs.addEventListener("click", () => syncCallLogs(true));
-  el.mSync.addEventListener("click", syncContacts);
-  el.mOpenPeople.addEventListener("click", () => { el.appbar.classList.remove("is-expanded"); window.location.href = "wppeople://open"; });
-  el.mSettings.addEventListener("click", openSettings);
-
-  /* ==================== DEEP LINK FROM PEOPLE HUB ==================== */
-  function handleIncomingUrl(urlStr) {
-    if (!urlStr) return;
-    try {
-      const u = new URL(urlStr);
-      const num = u.searchParams.get("num") || u.searchParams.get("number") || "";
-      const name = u.searchParams.get("name") || "";
-      if (num) {
-        dialed = cleanPhone(num);
-        updateDialDisplay();
-        setPane(0);
-        setTimeout(() => placeCall(dialed, name), 120);
-      }
-    } catch (_) {}
+    openPreviewCall(clean, name || clean);
   }
 
-  function handleBack() {
-    if (el.actionSheet.classList.contains("is-open")) { closeActionSheet(); return true; }
-    if (el.appbar.classList.contains("is-expanded")) { el.appbar.classList.remove("is-expanded"); return true; }
-    if (settingsOpen) { closeSettings(); return true; }
-    return false;
+  function openPreviewCall(num, name) {
+    document.getElementById('icName').textContent = name;
+    document.getElementById('icNum').textContent = num;
+    document.getElementById('icStatus').textContent = 'dialing...';
+    document.getElementById('incallOverlay').classList.add('open');
+    callSeconds = 0;
+    clearInterval(callTimer);
+    setTimeout(() => {
+      callTimer = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('icStatus').textContent = m + ':' + s;
+      }, 1000);
+    }, 1200);
   }
-  window.addEventListener("popstate", () => handleBack());
 
-  (function bindCapacitorApp() {
-    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-    if (!capApp) return;
-    if (capApp.addListener) {
-      capApp.addListener("backButton", () => { if (!handleBack() && capApp.minimizeApp) capApp.minimizeApp().catch(() => {}); });
-      capApp.addListener("appUrlOpen", (ev) => { if (ev && ev.url) handleIncomingUrl(ev.url); });
-      capApp.addListener("appStateChange", (st) => { if (st && st.isActive) syncCallLogs(false); });
-    }
-    if (capApp.getLaunchUrl) {
-      capApp.getLaunchUrl().then((res) => { if (res && res.url) handleIncomingUrl(res.url); }).catch(() => {});
-    }
-  })();
+  function endPreviewCall() {
+    clearInterval(callTimer);
+    document.getElementById('incallOverlay').classList.remove('open');
+  }
 
-  rebuildContactIndex();
-  applyTheme();
-  updateDialDisplay();
-  requestAnimationFrame(() => { el.panoViewport.scrollLeft = window.innerWidth; });
-  renderHistory();
-  renderSpeedDial();
-  renderFrequentStrip();
-  renderReminder();
+  function openCtx(id) {
+    const item = historyData.find(x => x.id === id);
+    if (!item) return;
+    activeCtx = item;
+    document.getElementById('ctxName').textContent = item.name || item.number;
+    document.getElementById('ctxNum').textContent = item.number;
+    document.getElementById('ctxModal').classList.add('open');
+  }
 
-  (async function hydrate() {
-    const loaded = await idbLoad();
-    if (loaded) {
-      db = loaded;
-      rebuildContactIndex();
-      applyTheme();
+  function closeCtx() {
+    document.getElementById('ctxModal').classList.remove('open');
+    activeCtx = null;
+  }
+
+  function ctxAction(act) {
+    if (!activeCtx) return;
+    const item = activeCtx;
+    closeCtx();
+    if (act === 'call') placeCall(item.number, item.name);
+    else if (act === 'copy') {
+      navigator.clipboard?.writeText(item.number);
+      showToast('Copied ' + item.number);
+    } else if (act === 'speed') {
+      speedData.unshift({ name: item.name || item.number, number: item.number });
+      saveState();
+      renderSpeed();
+      showToast('Added to speed dial');
+    } else if (act === 'delete') {
+      historyData = historyData.filter(x => x.id !== item.id);
+      saveState();
       renderHistory();
-      renderSpeedDial();
-      renderFrequentStrip();
-      renderReminder();
-      syncPrefsToNative();
+      showToast('Deleted');
     }
-    syncCallLogs(false);
-  })();
-})();
+  }
+
+  function toggleMenu() {
+    document.getElementById('abMenu').classList.toggle('open');
+  }
+
+  function setAccent(hex, el) {
+    document.documentElement.style.setProperty('--accent', hex);
+    localStorage.setItem('wp81_accent', hex);
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    showToast('Accent updated');
+  }
+
+  function clearHistory() {
+    historyData = [];
+    saveState();
+    renderHistory();
+    toggleMenu();
+    showToast('History cleared');
+  }
+
+  function syncNativeCallLog() {
+    toggleMenu();
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall?.getCallLog) {
+      window.Capacitor.Plugins.DirectCall.getCallLog().then(res => {
+        if (res && Array.isArray(res.calls) && res.calls.length) {
+          historyData = res.calls;
+          saveState();
+          renderHistory();
+          showToast('Synced ' + res.calls.length + ' calls');
+        }
+      }).catch(() => showToast('Permission denied'));
+    } else {
+      showToast('Real call log syncs inside Android APK');
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // Swipe between history / speed dial / keypad
+  let sx = 0, sy = 0;
+  const content = document.getElementById('wpContent');
+  content.addEventListener('touchstart', e => {
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  content.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 45) return;
+    const order = ['history', 'speed', 'keypad'];
+    const cur = order.findIndex(v => document.getElementById('view' + v[0].toUpperCase() + v.slice(1)).classList.contains('active'));
+    if (dx < 0 && cur < order.length - 1) switchView(order[cur + 1]);
+    if (dx > 0 && cur > 0) switchView(order[cur - 1]);
+  }, { passive: true });
+
+  renderHistory();
+  renderSpeed();
 </script>
 </body>
 </html>
