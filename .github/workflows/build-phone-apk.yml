@@ -33,21 +33,81 @@ jobs:
             npx cap add android
           fi
 
-      - name: Install DirectCall Native Plugin
+      - name: Install Native DirectCall & InCallService Files
         run: |
           mkdir -p android/app/src/main/java/com/suraj/wpphone
           cp native/DirectCallPlugin.java android/app/src/main/java/com/suraj/wpphone/DirectCallPlugin.java
           cp native/MainActivity.java android/app/src/main/java/com/suraj/wpphone/MainActivity.java
+          cp native/WpInCallService.java android/app/src/main/java/com/suraj/wpphone/WpInCallService.java
+          cp native/WpInCallActivity.java android/app/src/main/java/com/suraj/wpphone/WpInCallActivity.java
 
-      - name: Add CALL_PHONE, READ_CONTACTS & wpphone:// Deep Link to AndroidManifest
+      - name: Configure Default Phone App & InCallService in AndroidManifest
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "android.permission.CALL_PHONE" "$MANIFEST"; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.CALL_PHONE" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <application|' "$MANIFEST"
-          fi
-          if ! grep -q 'android:scheme="wpphone"' "$MANIFEST"; then
-            sed -i 's|</activity>|    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="wpphone" />\n            </intent-filter>\n        </activity>|' "$MANIFEST"
-          fi
+          python3 - << 'EOF'
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          perms = '''    <uses-permission android:name="android.permission.CALL_PHONE" />
+              <uses-permission android:name="android.permission.READ_CONTACTS" />
+              <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+              <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+          '''
+          if "android.permission.CALL_PHONE" not in xml:
+              xml = xml.replace("<application", perms + "\n    <application", 1)
+
+          dial_filters = '''            <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="wpphone" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.DIAL" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.DIAL" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:scheme="tel" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="tel" />
+                      </intent-filter>
+                  </activity>'''
+          if 'android:scheme="wpphone"' not in xml:
+              xml = xml.replace("</activity>", dial_filters, 1)
+
+          incall_block = '''
+                  <activity
+                      android:name=".WpInCallActivity"
+                      android:exported="false"
+                      android:launchMode="singleTop"
+                      android:showWhenLocked="true"
+                      android:turnScreenOn="true"
+                      android:theme="@style/Theme.AppCompat.NoActionBar" />
+
+                  <service
+                      android:name=".WpInCallService"
+                      android:permission="android.permission.BIND_INCALL_SERVICE"
+                      android:exported="true">
+                      <meta-data
+                          android:name="android.telecom.IN_CALL_SERVICE_UI"
+                          android:value="true" />
+                      <intent-filter>
+                          <action android:name="android.telecom.InCallService" />
+                      </intent-filter>
+                  </service>
+              </application>'''
+          if "WpInCallService" not in xml:
+              xml = xml.replace("</application>", incall_block, 1)
+
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(xml)
+          EOF
 
       - name: Generate Android App Icons (if assets/icon.png exists)
         run: |
