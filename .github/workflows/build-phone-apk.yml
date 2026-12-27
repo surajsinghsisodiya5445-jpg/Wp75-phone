@@ -1,1 +1,72 @@
+name: Build Phone APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Add Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Install DirectCall Native Plugin
+        run: |
+          mkdir -p android/app/src/main/java/com/suraj/wpphone
+          cp native/DirectCallPlugin.java android/app/src/main/java/com/suraj/wpphone/DirectCallPlugin.java
+          cp native/MainActivity.java android/app/src/main/java/com/suraj/wpphone/MainActivity.java
+
+      - name: Add CALL_PHONE, READ_CONTACTS & wpphone:// Deep Link to AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.CALL_PHONE" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.CALL_PHONE" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <application|' "$MANIFEST"
+          fi
+          if ! grep -q 'android:scheme="wpphone"' "$MANIFEST"; then
+            sed -i 's|</activity>|    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="wpphone" />\n            </intent-filter>\n        </activity>|' "$MANIFEST"
+          fi
+
+      - name: Generate Android App Icons (if assets/icon.png exists)
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#1BA1E2' --iconBackgroundColorDark '#1BA1E2'
+          fi
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phone-WP75-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
 
