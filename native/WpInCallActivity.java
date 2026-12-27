@@ -1,10 +1,7 @@
 package com.suraj.wpphone;
 
 import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -20,6 +17,7 @@ import android.os.Looper;
 import android.provider.ContactsContract;
 import android.telecom.Call;
 import android.telecom.CallAudioState;
+import android.telecom.InCallService;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -31,6 +29,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,28 +56,14 @@ public class WpInCallActivity extends Activity {
     private String currentName = "";
     private String quickNote = "";
 
-    private final Runnable timerTick = new Runnable() {
+    private final Runnable syncLoop = new Runnable() {
         @Override
         public void run() {
-            Call call = WpInCallService.currentCall;
-            if (call != null && call.getState() == Call.STATE_ACTIVE) {
-                if (callStartMs == 0L) callStartMs = System.currentTimeMillis();
-                long sec = Math.max(0L, (System.currentTimeMillis() - callStartMs) / 1000L);
-                tvStatus.setText(String.format(Locale.US, "%02d:%02d", sec / 60L, sec % 60L));
+            Call call = getCurrentCallSafe();
+            if (call != null) {
+                bindCall(call);
             }
-            mainHandler.postDelayed(this, 1000L);
-        }
-    };
-
-    private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            Call call = WpInCallService.currentCall;
-            if (call == null) {
-                finish();
-                return;
-            }
-            bindCall(call);
+            mainHandler.postDelayed(this, 800L);
         }
     };
 
@@ -87,7 +73,7 @@ public class WpInCallActivity extends Activity {
         unlockForCallScreen();
         setContentView(buildUi());
 
-        Call call = WpInCallService.currentCall;
+        Call call = getCurrentCallSafe();
         if (call != null) {
             bindCall(call);
         } else {
@@ -96,33 +82,13 @@ public class WpInCallActivity extends Activity {
             applyIdentity(name, num, "calling...");
             loadContactPhotoAsync(num);
         }
-        mainHandler.post(timerTick);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        IntentFilter filter = new IntentFilter(WpInCallService.ACTION_CALL_STATE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(stateReceiver, filter, RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(stateReceiver, filter);
-        }
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        try {
-            unregisterReceiver(stateReceiver);
-        } catch (Exception ignored) {
-        }
+        mainHandler.post(syncLoop);
     }
 
     @Override
     protected void onDestroy() {
         setTorch(false);
-        mainHandler.removeCallbacks(timerTick);
+        mainHandler.removeCallbacks(syncLoop);
         ioPool.shutdownNow();
         super.onDestroy();
     }
@@ -214,8 +180,7 @@ public class WpInCallActivity extends Activity {
         noteLp.topMargin = dp(14);
         content.addView(tvNoteBanner, noteLp);
 
-        View spacer = new View(this);
-        content.addView(spacer, new LinearLayout.LayoutParams(
+        content.addView(new View(this), new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ));
 
@@ -225,9 +190,8 @@ public class WpInCallActivity extends Activity {
 
         TextView btnDecline = makeGlassButton("decline", "#B8FF1726", "#66FFFFFF", dp(14));
         btnDecline.setOnClickListener(v -> {
-            if (WpInCallService.currentCall != null) {
-                WpInCallService.currentCall.reject(false, null);
-            }
+            Call c = getCurrentCallSafe();
+            if (c != null) c.reject(false, null);
             finish();
         });
         LinearLayout.LayoutParams decLp = new LinearLayout.LayoutParams(0, dp(62), 1f);
@@ -236,9 +200,8 @@ public class WpInCallActivity extends Activity {
 
         TextView btnAnswer = makeGlassButton("answer", "#CC16A34A", "#66FFFFFF", dp(14));
         btnAnswer.setOnClickListener(v -> {
-            if (WpInCallService.currentCall != null) {
-                WpInCallService.currentCall.answer(0);
-            }
+            Call c = getCurrentCallSafe();
+            if (c != null) c.answer(0);
         });
         incomingBar.addView(btnAnswer, new LinearLayout.LayoutParams(0, dp(62), 1f));
         content.addView(incomingBar);
@@ -282,9 +245,8 @@ public class WpInCallActivity extends Activity {
 
         btnEnd = makeGlassButton("end call", "#E6FF1726", "#55FFFFFF", dp(14));
         btnEnd.setOnClickListener(v -> {
-            if (WpInCallService.currentCall != null) {
-                WpInCallService.currentCall.disconnect();
-            }
+            Call c = getCurrentCallSafe();
+            if (c != null) c.disconnect();
             finish();
         });
         bottomBar.addView(btnEnd, new LinearLayout.LayoutParams(0, dp(60), 2f));
@@ -298,19 +260,15 @@ public class WpInCallActivity extends Activity {
     private void wireActions() {
         btnMute.setOnClickListener(v -> {
             isMuted = !isMuted;
-            if (WpInCallService.instance != null) {
-                WpInCallService.instance.setMuted(isMuted);
-            }
+            invokeServiceVoid("setMuted", new Class<?>[]{boolean.class}, new Object[]{isMuted});
             styleToggle(btnMute, isMuted);
         });
 
         btnSpeaker.setOnClickListener(v -> {
             isSpeaker = !isSpeaker;
-            if (WpInCallService.instance != null) {
-                WpInCallService.instance.setAudioRoute(
-                    isSpeaker ? CallAudioState.ROUTE_SPEAKER : CallAudioState.ROUTE_EARPIECE
-                );
-            } else {
+            int route = isSpeaker ? CallAudioState.ROUTE_SPEAKER : CallAudioState.ROUTE_EARPIECE;
+            boolean ok = invokeServiceVoid("setAudioRoute", new Class<?>[]{int.class}, new Object[]{route});
+            if (!ok) {
                 AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                 if (am != null) am.setSpeakerphoneOn(isSpeaker);
             }
@@ -318,7 +276,7 @@ public class WpInCallActivity extends Activity {
         });
 
         btnHold.setOnClickListener(v -> {
-            Call c = WpInCallService.currentCall;
+            Call c = getCurrentCallSafe();
             if (c == null) return;
             isHeld = !isHeld;
             if (isHeld) c.hold(); else c.unhold();
@@ -326,7 +284,7 @@ public class WpInCallActivity extends Activity {
         });
 
         btnKeypad.setOnClickListener(v ->
-            Toast.makeText(this, "Use hardware/dialer keypad for DTMF", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Dialer keypad se DTMF use karein", Toast.LENGTH_SHORT).show()
         );
 
         btnAddCall.setOnClickListener(v -> {
@@ -352,6 +310,35 @@ public class WpInCallActivity extends Activity {
         });
     }
 
+    private Call getCurrentCallSafe() {
+        try {
+            Class<?> svcClass = Class.forName("com.suraj.wpphone.WpInCallService");
+            Field f = svcClass.getDeclaredField("currentCall");
+            f.setAccessible(true);
+            Object val = f.get(null);
+            if (val instanceof Call) return (Call) val;
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private boolean invokeServiceVoid(String methodName, Class<?>[] types, Object[] args) {
+        try {
+            Class<?> svcClass = Class.forName("com.suraj.wpphone.WpInCallService");
+            Field f = svcClass.getDeclaredField("instance");
+            f.setAccessible(true);
+            Object svc = f.get(null);
+            if (svc instanceof InCallService) {
+                Method m = InCallService.class.getDeclaredMethod(methodName, types);
+                m.setAccessible(true);
+                m.invoke(svc, args);
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
     private void bindCall(Call call) {
         String num = call.getDetails() != null && call.getDetails().getHandle() != null
             ? call.getDetails().getHandle().getSchemeSpecificPart()
@@ -364,14 +351,25 @@ public class WpInCallActivity extends Activity {
             incomingBar.setVisibility(View.VISIBLE);
             activeGrid.setVisibility(View.GONE);
             applyIdentity(caller, num, "incoming...");
+        } else if (state == Call.STATE_ACTIVE) {
+            tvKicker.setText("WINDOWS PHONE");
+            incomingBar.setVisibility(View.GONE);
+            activeGrid.setVisibility(View.VISIBLE);
+            if (callStartMs == 0L) callStartMs = System.currentTimeMillis();
+            long sec = Math.max(0L, (System.currentTimeMillis() - callStartMs) / 1000L);
+            applyIdentity(caller, num, String.format(Locale.US, "%02d:%02d", sec / 60L, sec % 60L));
+        } else if (state == Call.STATE_DISCONNECTED) {
+            finish();
+            return;
         } else {
             tvKicker.setText("WINDOWS PHONE");
             incomingBar.setVisibility(View.GONE);
             activeGrid.setVisibility(View.VISIBLE);
-            String st = state == Call.STATE_HOLDING ? "on hold" : (state == Call.STATE_ACTIVE ? "connected" : "dialing...");
-            applyIdentity(caller, num, st);
+            applyIdentity(caller, num, state == Call.STATE_HOLDING ? "on hold" : "dialing...");
         }
-        loadContactPhotoAsync(num);
+        if (num != null && !num.equals(currentNumber)) {
+            loadContactPhotoAsync(num);
+        }
     }
 
     private void applyIdentity(String name, String number, String status) {
