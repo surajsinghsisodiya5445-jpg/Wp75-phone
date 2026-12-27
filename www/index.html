@@ -7,16 +7,16 @@
 <style>
   :root {
     --bg: #000000;
-    --surface: #1A1A1A;
-    --tile: #1F1F1F;
-    --tile-press: #333333;
+    --surface: #141414;
+    --tile: #1C1C1C;
+    --tile-press: #2E2E2E;
     --text: #FFFFFF;
-    --muted: #999999;
-    --border: #333333;
+    --muted: #8E8E8E;
     --accent: #1BA1E2;
     --red: #E51400;
     --green: #008A00;
-    --font-light: "Segoe UI", "Segoe WP Light", "Roboto", system-ui, -apple-system, sans-serif;
+    --ease-wp: cubic-bezier(0.1, 0.9, 0.2, 1);
+    --font: "Segoe UI", "Segoe WP Light", "Roboto", system-ui, -apple-system, sans-serif;
   }
 
   * {
@@ -33,76 +33,137 @@
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: var(--font-light);
+    font-family: var(--font);
     overflow: hidden;
+    touch-action: pan-y;
   }
 
   input {
     user-select: text;
     -webkit-user-select: text;
-    font-family: var(--font-light);
+    font-family: var(--font);
   }
 
   .app {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    width: 100%;
+    height: 100dvh;
+    width: 100vw;
     background: var(--bg);
-    padding-top: env(safe-area-inset-top);
+    padding-top: max(12px, env(safe-area-inset-top));
+    position: relative;
+    overflow: hidden;
   }
 
-  /* Pivot Header */
+  /* Authentic WP8.1 Giant Bleed Pivot Header */
   .wp-header {
-    padding: 10px 18px 0 18px;
+    padding: 6px 0 10px 18px;
     flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 10;
   }
   .wp-kicker {
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--text);
     margin-bottom: 2px;
+    opacity: 0.92;
   }
-  .wp-pivot-bar {
+  .pivot-header-track {
     display: flex;
-    gap: 24px;
-    overflow: hidden;
+    align-items: baseline;
+    gap: 28px;
     white-space: nowrap;
-    margin-bottom: 10px;
+    will-change: transform;
+    transition: transform 0.62s var(--ease-wp);
+  }
+  .pivot-header-track.dragging {
+    transition: none;
   }
   .wp-pivot-title {
-    font-size: 46px;
+    font-size: 62px;
     font-weight: 200;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    color: #555555;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    color: #464646;
     cursor: pointer;
-    transition: color 0.15s ease;
+    flex-shrink: 0;
+    transition: color 0.35s var(--ease-wp), transform 0.62s var(--ease-wp);
   }
   .wp-pivot-title.active {
     color: var(--text);
   }
+  .wp-pivot-title:active {
+    opacity: 0.7;
+  }
 
-  /* Main Content Area */
-  .wp-content {
+  /* Thin subtle swipe indicator line */
+  .pivot-indicator-bar {
+    height: 2px;
+    margin: 12px 18px 0 0;
+    background: #1A1A1A;
+    position: relative;
+    overflow: hidden;
+  }
+  .pivot-indicator-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 33.3333%;
+    background: var(--accent);
+    transition: transform 0.55s var(--ease-wp);
+    will-change: transform;
+  }
+  .pivot-indicator-fill.dragging {
+    transition: none;
+  }
+
+  /* Horizontal Full-Screen Swipe Viewport */
+  .pivot-viewport {
     flex: 1;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+  .pivot-track {
+    display: flex;
+    width: 300%;
+    height: 100%;
+    will-change: transform;
+    transition: transform 0.56s var(--ease-wp);
+  }
+  .pivot-track.dragging {
+    transition: none;
+  }
+  .pane {
+    width: 33.3333%;
+    height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 0 18px 18px 18px;
+    padding: 4px 18px calc(68px + env(safe-area-inset-bottom)) 18px;
     -webkit-overflow-scrolling: touch;
   }
-  .wp-content::-webkit-scrollbar {
+  .pane::-webkit-scrollbar {
     display: none;
   }
 
-  .view {
-    display: none;
-    height: 100%;
+  /* WP8.1 Turnstile / Stagger Slide-In Animation */
+  @keyframes wpSlideIn {
+    0% {
+      opacity: 0;
+      transform: translate3d(26px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
-  .view.active {
-    display: block;
+  .pane.active-anim .anim-item {
+    animation: wpSlideIn 0.52s var(--ease-wp) both;
   }
 
   /* History List */
@@ -110,12 +171,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px solid #1A1A1A;
+    padding: 13px 0;
+    border-bottom: 1px solid #181818;
     cursor: pointer;
+    transition: transform 0.14s var(--ease-wp), background 0.14s ease;
+    transform-origin: left center;
   }
   .hist-row:active {
-    background: #111111;
+    background: #101010;
+    transform: scale(0.982);
   }
   .hist-left {
     display: flex;
@@ -125,7 +189,7 @@
     flex: 1;
   }
   .hist-name {
-    font-size: 23px;
+    font-size: 24px;
     font-weight: 300;
     color: var(--text);
     white-space: nowrap;
@@ -155,60 +219,64 @@
     font-size: 18px;
     flex-shrink: 0;
     margin-left: 12px;
+    transition: background 0.15s ease, transform 0.14s ease;
   }
   .hist-call-btn:active {
     background: var(--accent);
     border-color: var(--accent) !important;
+    transform: scale(0.92);
   }
 
-  /* Speed Dial Grid */
+  /* Speed Dial 3D Tilt Metro Tiles */
   .speed-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
-    padding-top: 6px;
+    padding-top: 8px;
+    perspective: 700px;
   }
   .speed-tile {
     background: var(--accent);
     padding: 14px;
-    min-height: 112px;
+    min-height: 120px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     cursor: pointer;
-    position: relative;
+    transition: transform 0.18s var(--ease-wp), opacity 0.18s ease;
+    transform-style: preserve-3d;
   }
   .speed-tile:nth-child(even) {
-    background: #1F1F1F;
+    background: #1B1B1B;
   }
   .speed-tile:active {
-    opacity: 0.78;
-    transform: scale(0.985);
+    transform: scale(0.955) rotateX(4deg);
+    opacity: 0.85;
   }
   .speed-name {
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 300;
     color: #FFFFFF;
   }
   .speed-num {
     font-size: 12px;
-    color: rgba(255,255,255,0.8);
+    color: rgba(255,255,255,0.78);
     margin-top: 2px;
   }
 
-  /* WP8.1 Keypad */
+  /* Full-Screen WP8.1 Keypad */
   .keypad-wrap {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     height: 100%;
-    padding-bottom: 4px;
+    padding-bottom: 12px;
   }
   .dial-display {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 4px 18px 4px;
+    padding: 12px 2px 20px 2px;
     gap: 8px;
   }
   .dial-input {
@@ -217,7 +285,7 @@
     border: none;
     outline: none;
     color: var(--text);
-    font-size: 38px;
+    font-size: 40px;
     font-weight: 200;
     letter-spacing: 0.02em;
     caret-color: var(--accent);
@@ -236,37 +304,44 @@
   }
   .dial-back:active {
     color: var(--accent);
+    transform: scale(0.9);
   }
   .pad-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
+    perspective: 600px;
   }
   .pad-key {
     background: var(--tile);
-    height: 62px;
+    height: 68px;
     display: flex;
     align-items: baseline;
     justify-content: center;
-    padding-top: 10px;
+    padding-top: 14px;
     gap: 6px;
     cursor: pointer;
     border: none;
     color: var(--text);
+    transition: background 0.1s ease, transform 0.12s var(--ease-wp);
   }
   .pad-key:active {
-    background: var(--tile-press);
+    background: var(--accent);
+    transform: scale(0.96);
   }
   .pad-num {
-    font-size: 32px;
+    font-size: 34px;
     font-weight: 300;
     line-height: 1;
   }
   .pad-sub {
     font-size: 11px;
     font-weight: 600;
-    color: #A0A0A0;
+    color: #9A9A9A;
     letter-spacing: 0.06em;
+  }
+  .pad-key:active .pad-sub {
+    color: #FFFFFF;
   }
   .pad-actions {
     display: grid;
@@ -275,117 +350,99 @@
     margin-top: 6px;
   }
   .btn-call {
-    height: 56px;
+    height: 58px;
     background: var(--accent);
     color: #FFFFFF;
     border: none;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 300;
     text-transform: lowercase;
     cursor: pointer;
+    transition: transform 0.12s var(--ease-wp), opacity 0.12s ease;
   }
   .btn-call:active {
-    opacity: 0.85;
+    transform: scale(0.97);
+    opacity: 0.88;
   }
   .btn-save {
-    height: 56px;
+    height: 58px;
     background: var(--tile);
     color: #FFFFFF;
     border: none;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 300;
     text-transform: lowercase;
     cursor: pointer;
   }
   .btn-save:active {
     background: var(--tile-press);
+    transform: scale(0.97);
   }
 
-  /* Bottom WP8.1 Application Bar */
-  .wp-appbar {
-    background: #1F1F1F;
-    padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) 14px;
-    flex-shrink: 0;
-    position: relative;
-    z-index: 20;
-  }
-  .appbar-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 26px;
-    position: relative;
-  }
-  .ab-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    background: transparent;
-    border: none;
-    color: var(--text);
-    cursor: pointer;
-  }
-  .ab-circle {
-    width: 40px;
-    height: 40px;
-    border: 2px solid var(--text) !important;
-    border-radius: 50% !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-  }
-  .ab-btn.active .ab-circle {
-    background: var(--accent);
-    border-color: var(--accent) !important;
-  }
-  .ab-label {
-    font-size: 10px;
-    text-transform: lowercase;
-    color: #CCCCCC;
-  }
-  .ab-dots {
-    position: absolute;
-    right: 4px;
-    top: 4px;
-    background: transparent;
-    border: none;
-    color: var(--text);
-    font-size: 20px;
+  /* Minimal Floating Menu Trigger (No clunky bottom icons!) */
+  .dots-fab {
+    position: fixed;
+    right: 14px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    background: rgba(28, 28, 28, 0.88);
+    border: 1px solid #333333;
+    color: #FFFFFF;
+    font-size: 18px;
     letter-spacing: 2px;
-    padding: 6px;
+    padding: 8px 14px;
+    z-index: 40;
     cursor: pointer;
   }
+  .dots-fab:active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
 
-  /* Expandable Drawer */
-  .ab-menu {
+  /* Slide-Up App Menu Drawer */
+  .drawer-bg {
     display: none;
-    padding: 10px 4px 12px 4px;
-    border-bottom: 1px solid #333333;
-    margin-bottom: 8px;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 90;
+    align-items: flex-end;
   }
-  .ab-menu.open {
-    display: block;
+  .drawer-bg.open {
+    display: flex;
   }
-  .ab-menu-item {
-    padding: 11px 6px;
-    font-size: 19px;
+  .drawer-box {
+    width: 100%;
+    background: #1A1A1A;
+    padding: 16px 20px calc(22px + env(safe-area-inset-bottom)) 20px;
+    border-top: 2px solid var(--accent);
+    animation: drawerUp 0.28s var(--ease-wp);
+  }
+  @keyframes drawerUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .drawer-item {
+    padding: 13px 0;
+    font-size: 20px;
     font-weight: 300;
     color: var(--text);
     cursor: pointer;
+    border-bottom: 1px solid #2A2A2A;
   }
-  .ab-menu-item:active {
+  .drawer-item:last-child {
+    border-bottom: none;
+  }
+  .drawer-item:active {
     color: var(--accent);
   }
   .swatch-row {
     display: flex;
-    gap: 10px;
-    padding: 8px 6px;
+    gap: 12px;
+    padding: 10px 0 4px 0;
   }
   .swatch {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     cursor: pointer;
     border: 2px solid transparent;
   }
@@ -401,32 +458,32 @@
     background: rgba(0,0,0,0.82);
     z-index: 100;
     align-items: flex-end;
-    justify-content: center;
   }
   .modal-bg.open {
     display: flex;
   }
   .modal-box {
     width: 100%;
-    background: #1F1F1F;
+    background: #1A1A1A;
     padding: 18px 20px calc(22px + env(safe-area-inset-bottom)) 20px;
     border-top: 2px solid var(--accent);
+    animation: drawerUp 0.28s var(--ease-wp);
   }
   .modal-title {
     font-size: 26px;
     font-weight: 300;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
   .modal-sub {
     font-size: 14px;
     color: var(--muted);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .modal-item {
     padding: 13px 0;
     font-size: 19px;
     font-weight: 300;
-    border-bottom: 1px solid #2E2E2E;
+    border-bottom: 1px solid #2A2A2A;
     cursor: pointer;
   }
   .modal-item:last-child {
@@ -436,7 +493,7 @@
     color: var(--accent);
   }
 
-  /* In-Call Fallback Overlay (Browser Preview) */
+  /* In-Call Preview Overlay */
   .incall-overlay {
     display: none;
     position: fixed;
@@ -444,10 +501,11 @@
     background: #000000;
     z-index: 200;
     flex-direction: column;
-    padding: 52px 18px calc(28px + env(safe-area-inset-bottom)) 18px;
+    padding: 56px 18px calc(28px + env(safe-area-inset-bottom)) 18px;
   }
   .incall-overlay.open {
     display: flex;
+    animation: wpSlideIn 0.36s var(--ease-wp);
   }
   .ic-kicker {
     font-size: 12px;
@@ -457,9 +515,9 @@
     text-transform: uppercase;
   }
   .ic-name {
-    font-size: 52px;
+    font-size: 54px;
     font-weight: 200;
-    line-height: 1.08;
+    line-height: 1.05;
     margin-top: 6px;
   }
   .ic-num {
@@ -472,9 +530,7 @@
     color: var(--accent);
     margin-top: 4px;
   }
-  .ic-spacer {
-    flex: 1;
-  }
+  .ic-spacer { flex: 1; }
   .ic-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -490,9 +546,7 @@
     text-transform: lowercase;
     cursor: pointer;
   }
-  .ic-tile.on {
-    background: var(--accent);
-  }
+  .ic-tile.on { background: var(--accent); }
   .ic-end {
     margin-top: 8px;
     width: 100%;
@@ -506,108 +560,108 @@
     cursor: pointer;
   }
 
+  /* Bottom Toast (Never covers PHONE header!) */
   .toast {
     position: fixed;
-    top: 18px;
-    left: 18px;
-    right: 18px;
+    left: 14px;
+    right: 76px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     background: var(--accent);
     color: #FFFFFF;
-    padding: 12px 16px;
+    padding: 10px 14px;
     font-size: 14px;
+    font-weight: 400;
     z-index: 300;
-    display: none;
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.28s var(--ease-wp);
   }
   .toast.show {
-    display: block;
+    opacity: 1;
+    transform: translateY(0);
   }
 </style>
 </head>
 <body>
 
+<div class="app">
+  <!-- Giant WP8.1 Bleed Pivot Header -->
+  <div class="wp-header">
+    <div class="wp-kicker">PHONE</div>
+    <div class="pivot-header-track" id="headerTrack">
+      <div class="wp-pivot-title active" data-idx="0" onclick="goToPage(0)">history</div>
+      <div class="wp-pivot-title" data-idx="1" onclick="goToPage(1)">speed dial</div>
+      <div class="wp-pivot-title" data-idx="2" onclick="goToPage(2)">keypad</div>
+    </div>
+    <div class="pivot-indicator-bar">
+      <div class="pivot-indicator-fill" id="indFill"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Horizontal Swipe Pages -->
+  <div class="pivot-viewport" id="viewport">
+    <div class="pivot-track" id="track">
+      <!-- Page 0: History -->
+      <section class="pane active-anim" id="pane0">
+        <div id="historyList"></div>
+      </section>
+
+      <!-- Page 1: Speed Dial -->
+      <section class="pane" id="pane1">
+        <div class="speed-grid" id="speedGrid"></div>
+      </section>
+
+      <!-- Page 2: Keypad -->
+      <section class="pane" id="pane2">
+        <div class="keypad-wrap">
+          <div class="dial-display">
+            <input type="tel" class="dial-input" id="dialInput" inputmode="none" placeholder="" aria-label="Phone number">
+            <button class="dial-back" onclick="backspaceAtCursor()" oncontextmenu="clearDial(); return false;">⌫</button>
+          </div>
+          <div class="pad-grid">
+            <button class="pad-key" onclick="insertDigit('1')"><span class="pad-num">1</span><span class="pad-sub">&nbsp;</span></button>
+            <button class="pad-key" onclick="insertDigit('2')"><span class="pad-num">2</span><span class="pad-sub">ABC</span></button>
+            <button class="pad-key" onclick="insertDigit('3')"><span class="pad-num">3</span><span class="pad-sub">DEF</span></button>
+            <button class="pad-key" onclick="insertDigit('4')"><span class="pad-num">4</span><span class="pad-sub">GHI</span></button>
+            <button class="pad-key" onclick="insertDigit('5')"><span class="pad-num">5</span><span class="pad-sub">JKL</span></button>
+            <button class="pad-key" onclick="insertDigit('6')"><span class="pad-num">6</span><span class="pad-sub">MNO</span></button>
+            <button class="pad-key" onclick="insertDigit('7')"><span class="pad-num">7</span><span class="pad-sub">PQRS</span></button>
+            <button class="pad-key" onclick="insertDigit('8')"><span class="pad-num">8</span><span class="pad-sub">TUV</span></button>
+            <button class="pad-key" onclick="insertDigit('9')"><span class="pad-num">9</span><span class="pad-sub">WXYZ</span></button>
+            <button class="pad-key" onclick="insertDigit('*')"><span class="pad-num">*</span><span class="pad-sub"></span></button>
+            <button class="pad-key" onclick="insertDigit('0')"><span class="pad-num">0</span><span class="pad-sub">+</span></button>
+            <button class="pad-key" onclick="insertDigit('#')"><span class="pad-num">#</span><span class="pad-sub"></span></button>
+          </div>
+          <div class="pad-actions">
+            <button class="btn-call" onclick="placeCall(document.getElementById('dialInput').value)">call</button>
+            <button class="btn-save" onclick="saveCurrentNumber()">save</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Subtle Floating Menu Button -->
+<button class="dots-fab" onclick="toggleDrawer()">•••</button>
+
+<!-- Bottom Toast -->
 <div class="toast" id="toast"></div>
 
-<div class="app">
-  <!-- Header -->
-  <div class="wp-header" id="wpHeader">
-    <div class="wp-kicker">PHONE</div>
-    <div class="wp-pivot-bar">
-      <div class="wp-pivot-title active" id="tabHistory" onclick="switchView('history')">history</div>
-      <div class="wp-pivot-title" id="tabSpeed" onclick="switchView('speed')">speed dial</div>
-      <div class="wp-pivot-title" id="tabKeypad" onclick="switchView('keypad')">keypad</div>
-    </div>
-  </div>
-
-  <!-- Main Content -->
-  <div class="wp-content" id="wpContent">
-    <!-- History View -->
-    <div class="view active" id="viewHistory">
-      <div id="historyList"></div>
-    </div>
-
-    <!-- Speed Dial View -->
-    <div class="view" id="viewSpeed">
-      <div class="speed-grid" id="speedGrid"></div>
-    </div>
-
-    <!-- Keypad View -->
-    <div class="view" id="viewKeypad">
-      <div class="keypad-wrap">
-        <div class="dial-display">
-          <input type="tel" class="dial-input" id="dialInput" inputmode="none" placeholder="" aria-label="Phone number">
-          <button class="dial-back" id="btnBack" onclick="backspaceAtCursor()" oncontextmenu="clearDial(); return false;">⌫</button>
-        </div>
-        <div class="pad-grid">
-          <button class="pad-key" onclick="insertDigit('1')"><span class="pad-num">1</span><span class="pad-sub"> </span></button>
-          <button class="pad-key" onclick="insertDigit('2')"><span class="pad-num">2</span><span class="pad-sub">ABC</span></button>
-          <button class="pad-key" onclick="insertDigit('3')"><span class="pad-num">3</span><span class="pad-sub">DEF</span></button>
-          <button class="pad-key" onclick="insertDigit('4')"><span class="pad-num">4</span><span class="pad-sub">GHI</span></button>
-          <button class="pad-key" onclick="insertDigit('5')"><span class="pad-num">5</span><span class="pad-sub">JKL</span></button>
-          <button class="pad-key" onclick="insertDigit('6')"><span class="pad-num">6</span><span class="pad-sub">MNO</span></button>
-          <button class="pad-key" onclick="insertDigit('7')"><span class="pad-num">7</span><span class="pad-sub">PQRS</span></button>
-          <button class="pad-key" onclick="insertDigit('8')"><span class="pad-num">8</span><span class="pad-sub">TUV</span></button>
-          <button class="pad-key" onclick="insertDigit('9')"><span class="pad-num">9</span><span class="pad-sub">WXYZ</span></button>
-          <button class="pad-key" onclick="insertDigit('*')"><span class="pad-num">*</span><span class="pad-sub"></span></button>
-          <button class="pad-key" onclick="insertDigit('0')"><span class="pad-num">0</span><span class="pad-sub">+</span></button>
-          <button class="pad-key" onclick="insertDigit('#')"><span class="pad-num">#</span><span class="pad-sub"></span></button>
-        </div>
-        <div class="pad-actions">
-          <button class="btn-call" onclick="placeCall(document.getElementById('dialInput').value)">call</button>
-          <button class="btn-save" onclick="saveCurrentNumber()">save</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- WP8.1 Bottom App Bar -->
-  <div class="wp-appbar">
-    <div class="ab-menu" id="abMenu">
-      <div class="ab-menu-item" onclick="syncNativeCallLog()">sync real call log</div>
-      <div class="ab-menu-item" onclick="clearHistory()">clear call history</div>
-      <div class="ab-menu-item" style="font-size:13px; color:#999; padding-bottom:2px;">accent colour</div>
-      <div class="swatch-row">
-        <div class="swatch" style="background:#1BA1E2" onclick="setAccent('#1BA1E2', this)"></div>
-        <div class="swatch" style="background:#E51400" onclick="setAccent('#E51400', this)"></div>
-        <div class="swatch" style="background:#008A00" onclick="setAccent('#008A00', this)"></div>
-        <div class="swatch" style="background:#0050EF" onclick="setAccent('#0050EF', this)"></div>
-        <div class="swatch" style="background:#D80073" onclick="setAccent('#D80073', this)"></div>
-        <div class="swatch" style="background:#F0A30A" onclick="setAccent('#F0A30A', this)"></div>
-      </div>
-    </div>
-    <div class="appbar-row">
-      <button class="ab-btn active" id="navHistory" onclick="switchView('history')">
-        <div class="ab-circle">◷</div>
-        <div class="ab-label">history</div>
-      </button>
-      <button class="ab-btn" id="navKeypad" onclick="switchView('keypad')">
-        <div class="ab-circle">▦</div>
-        <div class="ab-label">keypad</div>
-      </button>
-      <button class="ab-btn" id="navSpeed" onclick="switchView('speed')">
-        <div class="ab-circle">★</div>
-        <div class="ab-label">speed dial</div>
-      </button>
-      <button class="ab-dots" onclick="toggleMenu()">•••</button>
+<!-- Menu Drawer -->
+<div class="drawer-bg" id="drawerBg" onclick="if(event.target===this) toggleDrawer()">
+  <div class="drawer-box">
+    <div class="drawer-item" onclick="syncNativeCallLog()">sync real call log</div>
+    <div class="drawer-item" onclick="clearHistory()">clear call history</div>
+    <div class="drawer-item" style="font-size:13px; color:#999; border:none; padding-bottom:0;">accent colour</div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#1BA1E2" onclick="setAccent('#1BA1E2', this)"></div>
+      <div class="swatch" style="background:#E51400" onclick="setAccent('#E51400', this)"></div>
+      <div class="swatch" style="background:#008A00" onclick="setAccent('#008A00', this)"></div>
+      <div class="swatch" style="background:#0050EF" onclick="setAccent('#0050EF', this)"></div>
+      <div class="swatch" style="background:#D80073" onclick="setAccent('#D80073', this)"></div>
+      <div class="swatch" style="background:#F0A30A" onclick="setAccent('#F0A30A', this)"></div>
     </div>
   </div>
 </div>
@@ -626,7 +680,7 @@
 
 <!-- In-Call Preview Overlay -->
 <div class="incall-overlay" id="incallOverlay">
-  <div class="ic-kicker" id="icKicker">LUMIA PHONE</div>
+  <div class="ic-kicker">LUMIA PHONE</div>
   <div class="ic-name" id="icName">Unknown</div>
   <div class="ic-num" id="icNum"></div>
   <div class="ic-status" id="icStatus">dialing...</div>
@@ -649,7 +703,6 @@
     { id: 3, name: "Manish", number: "9811223344", type: "incoming", time: "Yesterday 18:40" },
     { id: 4, name: "New Star Waves", number: "9999001122", type: "outgoing", time: "Dec 24 14:15" }
   ];
-
   const defaultSpeed = [
     { name: "Papa Ji", number: "9313139292" },
     { name: "Pinki", number: "8287744022" },
@@ -660,17 +713,25 @@
   let historyData = JSON.parse(localStorage.getItem('wp81_history') || 'null') || defaultHistory;
   let speedData = JSON.parse(localStorage.getItem('wp81_speed') || 'null') || defaultSpeed;
   let savedAccent = localStorage.getItem('wp81_accent') || '#1BA1E2';
+  let currentPage = 0;
   let activeCtx = null;
   let callTimer = null;
   let callSeconds = 0;
 
   document.documentElement.style.setProperty('--accent', savedAccent);
 
+  const track = document.getElementById('track');
+  const headerTrack = document.getElementById('headerTrack');
+  const indFill = document.getElementById('indFill');
+  const viewport = document.getElementById('viewport');
+  const titles = Array.from(document.querySelectorAll('.wp-pivot-title'));
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2100);
   }
 
   function saveState() {
@@ -678,37 +739,102 @@
     localStorage.setItem('wp81_speed', JSON.stringify(speedData));
   }
 
-  function switchView(v) {
-    document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.wp-pivot-title').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.ab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById('abMenu').classList.remove('open');
-
-    if (v === 'history') {
-      document.getElementById('viewHistory').classList.add('active');
-      document.getElementById('tabHistory').classList.add('active');
-      document.getElementById('navHistory').classList.add('active');
-    } else if (v === 'speed') {
-      document.getElementById('viewSpeed').classList.add('active');
-      document.getElementById('tabSpeed').classList.add('active');
-      document.getElementById('navSpeed').classList.add('active');
-    } else {
-      document.getElementById('viewKeypad').classList.add('active');
-      document.getElementById('tabKeypad').classList.add('active');
-      document.getElementById('navKeypad').classList.add('active');
-    }
+  // Exact WP8.1 Parallax Header Offset (glides smoothly to the active giant word)
+  function getHeaderOffset(idx) {
+    const el = titles[idx];
+    return el ? el.offsetLeft : 0;
   }
+
+  function updatePivotTransforms(pageFloat, isDragging) {
+    track.classList.toggle('dragging', isDragging);
+    headerTrack.classList.toggle('dragging', isDragging);
+    indFill.classList.toggle('dragging', isDragging);
+
+    // Move pages (each pane is 33.3333% of track)
+    track.style.transform = `translate3d(${-pageFloat * 33.3333}%, 0, 0)`;
+
+    // Move indicator line
+    indFill.style.transform = `translate3d(${pageFloat * 100}%, 0, 0)`;
+
+    // Interpolate giant header parallax between floor & ceil title
+    const i0 = Math.max(0, Math.min(2, Math.floor(pageFloat)));
+    const i1 = Math.max(0, Math.min(2, Math.ceil(pageFloat)));
+    const frac = pageFloat - i0;
+    const x0 = getHeaderOffset(i0);
+    const x1 = getHeaderOffset(i1);
+    const headerX = x0 + (x1 - x0) * frac;
+    headerTrack.style.transform = `translate3d(${-headerX}px, 0, 0)`;
+  }
+
+  function goToPage(idx) {
+    currentPage = Math.max(0, Math.min(2, idx));
+    titles.forEach((t, i) => t.classList.toggle('active', i === currentPage));
+    updatePivotTransforms(currentPage, false);
+
+    // Trigger subtle WP8.1 stagger slide-in on the active page
+    [0, 1, 2].forEach(i => {
+      const p = document.getElementById('pane' + i);
+      p.classList.remove('active-anim');
+      if (i === currentPage) {
+        void p.offsetWidth;
+        p.classList.add('active-anim');
+      }
+    });
+  }
+
+  // Real-time Finger Drag Swipe with Momentum
+  let dragStartX = 0, dragStartY = 0, isDragging = false, lockAxis = null, lastDx = 0;
+  viewport.addEventListener('touchstart', e => {
+    dragStartX = e.touches[0].clientX;
+    dragStartY = e.touches[0].clientY;
+    isDragging = true;
+    lockAxis = null;
+    lastDx = 0;
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    const dx = e.touches[0].clientX - dragStartX;
+    const dy = e.touches[0].clientY - dragStartY;
+    if (!lockAxis) {
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+        lockAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+    }
+    if (lockAxis === 'x') {
+      lastDx = dx;
+      const w = viewport.clientWidth || 1;
+      let target = currentPage - dx / w;
+      // Soft edge resistance
+      if (target < 0) target = target * 0.25;
+      if (target > 2) target = 2 + (target - 2) * 0.25;
+      updatePivotTransforms(target, true);
+    }
+  }, { passive: true });
+
+  viewport.addEventListener('touchend', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (lockAxis === 'x') {
+      const w = viewport.clientWidth || 1;
+      const threshold = w * 0.16;
+      if (lastDx < -threshold && currentPage < 2) goToPage(currentPage + 1);
+      else if (lastDx > threshold && currentPage > 0) goToPage(currentPage - 1);
+      else goToPage(currentPage);
+    }
+  }, { passive: true });
 
   function renderHistory() {
     const wrap = document.getElementById('historyList');
     if (!historyData.length) {
-      wrap.innerHTML = '<div style="color:#777; font-size:18px; font-weight:300; padding-top:20px;">Calls you make or receive will appear here. Tap keypad to call someone.</div>';
+      wrap.innerHTML = '<div style="color:#777; font-size:19px; font-weight:300; padding-top:24px;">Calls you make or receive will appear here. Swipe left for keypad.</div>';
       return;
     }
-    wrap.innerHTML = historyData.map(item => {
+    wrap.innerHTML = historyData.map((item, idx) => {
       const arrow = item.type === 'outgoing' ? '↗' : (item.type === 'missed' ? '↙ missed' : '↙');
+      const delay = Math.min(idx * 40, 280);
       return `
-        <div class="hist-row" data-id="${item.id}">
+        <div class="hist-row anim-item" style="animation-delay:${delay}ms" data-id="${item.id}">
           <div class="hist-left" onclick="placeCall('${item.number}', '${escapeHtml(item.name)}')" oncontextmenu="openCtx(${item.id}); return false;">
             <div class="hist-name ${item.type === 'missed' ? 'missed' : ''}">${escapeHtml(item.name || item.number)}</div>
             <div class="hist-meta">
@@ -722,7 +848,6 @@
       `;
     }).join('');
 
-    // Long press support for mobile
     wrap.querySelectorAll('.hist-left').forEach(el => {
       let pressTimer;
       const id = Number(el.parentElement.getAttribute('data-id'));
@@ -736,8 +861,8 @@
 
   function renderSpeed() {
     const grid = document.getElementById('speedGrid');
-    grid.innerHTML = speedData.map(c => `
-      <div class="speed-tile" onclick="placeCall('${c.number}', '${escapeHtml(c.name)}')">
+    grid.innerHTML = speedData.map((c, idx) => `
+      <div class="speed-tile anim-item" style="animation-delay:${Math.min(idx * 45, 270)}ms" onclick="placeCall('${c.number}', '${escapeHtml(c.name)}')">
         <div class="speed-name">${escapeHtml(c.name)}</div>
         <div class="speed-num">${c.number}</div>
       </div>
@@ -769,8 +894,7 @@
   }
 
   function clearDial() {
-    const inp = document.getElementById('dialInput');
-    inp.value = '';
+    document.getElementById('dialInput').value = '';
     showToast('Cleared');
   }
 
@@ -789,8 +913,6 @@
   function placeCall(num, name) {
     const clean = String(num || '').trim();
     if (!clean) { showToast('Enter a number'); return; }
-
-    // Log call
     historyData.unshift({
       id: Date.now(),
       name: name || clean,
@@ -801,13 +923,10 @@
     saveState();
     renderHistory();
 
-    // Native Capacitor bridge if present
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall) {
       window.Capacitor.Plugins.DirectCall.call({ phone: clean, name: name || clean });
       return;
     }
-
-    // Fallback tel: / browser preview
     if (/Android/i.test(navigator.userAgent) && !window.Capacitor) {
       window.location.href = 'tel:' + clean;
       return;
@@ -872,8 +991,8 @@
     }
   }
 
-  function toggleMenu() {
-    document.getElementById('abMenu').classList.toggle('open');
+  function toggleDrawer() {
+    document.getElementById('drawerBg').classList.toggle('open');
   }
 
   function setAccent(hex, el) {
@@ -881,6 +1000,7 @@
     localStorage.setItem('wp81_accent', hex);
     document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
     el.classList.add('active');
+    toggleDrawer();
     showToast('Accent updated');
   }
 
@@ -888,12 +1008,12 @@
     historyData = [];
     saveState();
     renderHistory();
-    toggleMenu();
+    toggleDrawer();
     showToast('History cleared');
   }
 
   function syncNativeCallLog() {
-    toggleMenu();
+    toggleDrawer();
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall?.getCallLog) {
       window.Capacitor.Plugins.DirectCall.getCallLog().then(res => {
         if (res && Array.isArray(res.calls) && res.calls.length) {
@@ -912,25 +1032,10 @@
     return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
-  // Swipe between history / speed dial / keypad
-  let sx = 0, sy = 0;
-  const content = document.getElementById('wpContent');
-  content.addEventListener('touchstart', e => {
-    sx = e.touches[0].clientX;
-    sy = e.touches[0].clientY;
-  }, { passive: true });
-  content.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - sx;
-    const dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) < 60 || Math.abs(dy) > 45) return;
-    const order = ['history', 'speed', 'keypad'];
-    const cur = order.findIndex(v => document.getElementById('view' + v[0].toUpperCase() + v.slice(1)).classList.contains('active'));
-    if (dx < 0 && cur < order.length - 1) switchView(order[cur + 1]);
-    if (dx > 0 && cur > 0) switchView(order[cur - 1]);
-  }, { passive: true });
-
   renderHistory();
   renderSpeed();
+  window.addEventListener('resize', () => updatePivotTransforms(currentPage, false));
+  requestAnimationFrame(() => updatePivotTransforms(0, false));
 </script>
 </body>
 </html>
