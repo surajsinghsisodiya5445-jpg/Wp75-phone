@@ -1,0 +1,9 @@
+{
+  "appId": "com.suraj.wpphone",
+  "appName": "Phone",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#05070c"
+  }
+}
