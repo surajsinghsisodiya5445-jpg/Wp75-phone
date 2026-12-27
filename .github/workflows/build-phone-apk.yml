@@ -33,75 +33,86 @@ jobs:
             npx cap add android
           fi
 
-      - name: Install Native DirectCall & InCallService Files
+      - name: Install Native DirectCall, Receiver & InCallService Files
         run: |
           mkdir -p android/app/src/main/java/com/suraj/wpphone
           cp native/DirectCallPlugin.java android/app/src/main/java/com/suraj/wpphone/DirectCallPlugin.java
           cp native/MainActivity.java android/app/src/main/java/com/suraj/wpphone/MainActivity.java
+          cp native/WpCallActionReceiver.java android/app/src/main/java/com/suraj/wpphone/WpCallActionReceiver.java
           cp native/WpInCallService.java android/app/src/main/java/com/suraj/wpphone/WpInCallService.java
           cp native/WpInCallActivity.java android/app/src/main/java/com/suraj/wpphone/WpInCallActivity.java
 
-      - name: Configure Default Phone App & InCallService in AndroidManifest
+      - name: Configure Default Phone App, Notifications & InCallService in AndroidManifest
         run: |
           python3 - << 'EOF'
           p = "android/app/src/main/AndroidManifest.xml"
           with open(p, "r", encoding="utf-8") as f:
               xml = f.read()
 
-          perms = '''    <uses-permission android:name="android.permission.CALL_PHONE" />
-              <uses-permission android:name="android.permission.READ_CONTACTS" />
-              <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-              <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
-          '''
+          perms = (
+              '    <uses-permission android:name="android.permission.CALL_PHONE" />\n'
+              '    <uses-permission android:name="android.permission.READ_CONTACTS" />\n'
+              '    <uses-permission android:name="android.permission.READ_CALL_LOG" />\n'
+              '    <uses-permission android:name="android.permission.READ_PHONE_STATE" />\n'
+              '    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />\n'
+              '    <uses-permission android:name="android.permission.WAKE_LOCK" />\n'
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
+              '    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n'
+          )
           if "android.permission.CALL_PHONE" not in xml:
               xml = xml.replace("<application", perms + "\n    <application", 1)
 
-          dial_filters = '''            <intent-filter>
-                          <action android:name="android.intent.action.VIEW" />
-                          <category android:name="android.intent.category.DEFAULT" />
-                          <category android:name="android.intent.category.BROWSABLE" />
-                          <data android:scheme="wpphone" />
-                      </intent-filter>
-                      <intent-filter>
-                          <action android:name="android.intent.action.DIAL" />
-                          <category android:name="android.intent.category.DEFAULT" />
-                      </intent-filter>
-                      <intent-filter>
-                          <action android:name="android.intent.action.DIAL" />
-                          <category android:name="android.intent.category.DEFAULT" />
-                          <data android:scheme="tel" />
-                      </intent-filter>
-                      <intent-filter>
-                          <action android:name="android.intent.action.VIEW" />
-                          <category android:name="android.intent.category.DEFAULT" />
-                          <category android:name="android.intent.category.BROWSABLE" />
-                          <data android:scheme="tel" />
-                      </intent-filter>
-                  </activity>'''
+          dial_filters = (
+              '            <intent-filter>\n'
+              '                <action android:name="android.intent.action.VIEW" />\n'
+              '                <category android:name="android.intent.category.DEFAULT" />\n'
+              '                <category android:name="android.intent.category.BROWSABLE" />\n'
+              '                <data android:scheme="wpphone" />\n'
+              '            </intent-filter>\n'
+              '            <intent-filter>\n'
+              '                <action android:name="android.intent.action.DIAL" />\n'
+              '                <category android:name="android.intent.category.DEFAULT" />\n'
+              '            </intent-filter>\n'
+              '            <intent-filter>\n'
+              '                <action android:name="android.intent.action.DIAL" />\n'
+              '                <category android:name="android.intent.category.DEFAULT" />\n'
+              '                <data android:scheme="tel" />\n'
+              '            </intent-filter>\n'
+              '            <intent-filter>\n'
+              '                <action android:name="android.intent.action.VIEW" />\n'
+              '                <category android:name="android.intent.category.DEFAULT" />\n'
+              '                <category android:name="android.intent.category.BROWSABLE" />\n'
+              '                <data android:scheme="tel" />\n'
+              '            </intent-filter>\n'
+              '        </activity>'
+          )
           if 'android:scheme="wpphone"' not in xml:
               xml = xml.replace("</activity>", dial_filters, 1)
 
-          incall_block = '''
-                  <activity
-                      android:name=".WpInCallActivity"
-                      android:exported="false"
-                      android:launchMode="singleTop"
-                      android:showWhenLocked="true"
-                      android:turnScreenOn="true"
-                      android:theme="@style/Theme.AppCompat.NoActionBar" />
-
-                  <service
-                      android:name=".WpInCallService"
-                      android:permission="android.permission.BIND_INCALL_SERVICE"
-                      android:exported="true">
-                      <meta-data
-                          android:name="android.telecom.IN_CALL_SERVICE_UI"
-                          android:value="true" />
-                      <intent-filter>
-                          <action android:name="android.telecom.InCallService" />
-                      </intent-filter>
-                  </service>
-              </application>'''
+          incall_block = (
+              '\n        <activity\n'
+              '            android:name=".WpInCallActivity"\n'
+              '            android:exported="false"\n'
+              '            android:launchMode="singleTop"\n'
+              '            android:showWhenLocked="true"\n'
+              '            android:turnScreenOn="true"\n'
+              '            android:theme="@style/Theme.AppCompat.NoActionBar" />\n\n'
+              '        <receiver\n'
+              '            android:name=".WpCallActionReceiver"\n'
+              '            android:exported="false" />\n\n'
+              '        <service\n'
+              '            android:name=".WpInCallService"\n'
+              '            android:permission="android.permission.BIND_INCALL_SERVICE"\n'
+              '            android:exported="true">\n'
+              '            <meta-data\n'
+              '                android:name="android.telecom.IN_CALL_SERVICE_UI"\n'
+              '                android:value="true" />\n'
+              '            <intent-filter>\n'
+              '                <action android:name="android.telecom.InCallService" />\n'
+              '            </intent-filter>\n'
+              '        </service>\n'
+              '    </application>'
+          )
           if "WpInCallService" not in xml:
               xml = xml.replace("</application>", incall_block, 1)
 
@@ -112,7 +123,7 @@ jobs:
       - name: Generate Android App Icons (if assets/icon.png exists)
         run: |
           if [ -f "assets/icon.png" ]; then
-            npx capacitor-assets generate --android --iconBackgroundColor '#1BA1E2' --iconBackgroundColorDark '#1BA1E2'
+            npx capacitor-assets generate --android --iconBackgroundColor '#FF1726' --iconBackgroundColorDark '#FF1726'
           fi
 
       - name: Sync Capacitor
