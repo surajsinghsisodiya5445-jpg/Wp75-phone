@@ -47,7 +47,7 @@ import java.util.concurrent.Executors;
 
 public class WpInCallActivity extends AppCompatActivity implements WpInCallService.CallStateListener, SensorEventListener {
     private TextView tvName, tvNumber, tvStatus, tvDtmf, tvAvatar, tvHdBadge;
-    private ImageView ivPhoto;
+    private ImageView ivPhoto, bgPhoto;
     private FrameLayout avatarBox;
     private LinearLayout incomingBox, activeControls, dtmfBox, multiCallRow;
     private Button btnMute, btnAudio, btnHold, btnKeypad, btnAddCall, btnTorch, btnNote, btnSwap, btnMerge, btnEnd;
@@ -109,6 +109,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
         setContentView(buildMetroUI());
         WpInCallService.listener = this;
         if (WpInCallService.currentCall != null) {
+            loadCallerInfo(WpInCallService.currentCall);
             updateUI(WpInCallService.currentCall, WpInCallService.currentCall.getState());
         }
     }
@@ -143,7 +144,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
         GradientDrawable d = new GradientDrawable();
         d.setColor(Color.parseColor(hex));
         d.setCornerRadius(dp(radiusDp));
-        if (withBorder) d.setStroke(dp(1), Color.parseColor("#22FFFFFF"));
+        if (withBorder) d.setStroke(dp(1), Color.parseColor("#44FFFFFF"));
         return d;
     }
 
@@ -167,7 +168,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
             if (cm != null && cm.getCameraIdList().length > 0) {
                 torchOn = !torchOn;
                 cm.setTorchMode(cm.getCameraIdList()[0], torchOn);
-                btnTorch.setBackground(tileBg(torchOn ? "#1BA1E2" : "#141D2B", 18, !torchOn));
+                btnTorch.setBackground(tileBg(torchOn ? "#1BA1E2" : "#38162234", 18, !torchOn));
             }
         } catch (Exception ignored) {}
     }
@@ -199,14 +200,26 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
     }
 
     private View buildMetroUI() {
+        FrameLayout stage = new FrameLayout(this);
+        stage.setBackgroundColor(Color.parseColor("#05070C"));
+
+        bgPhoto = new ImageView(this);
+        bgPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        bgPhoto.setVisibility(View.GONE);
+        stage.addView(bgPhoto, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        View scrim = new View(this);
+        GradientDrawable scrimGrad = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.parseColor("#B8050914"), Color.parseColor("#7A05070C"), Color.parseColor("#E604060C")}
+        );
+        scrim.setBackground(scrimGrad);
+        stage.addView(scrim, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bgGrad = new GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            new int[]{Color.parseColor("#0B192E"), Color.parseColor("#05070C"), Color.parseColor("#061322")}
-        );
-        root.setBackground(bgGrad);
-        root.setPadding(dp(22), dp(46), dp(22), dp(24));
+        root.setPadding(dp(18), dp(44), dp(18), dp(24));
+        stage.addView(root, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         LinearLayout topRow = new LinearLayout(this);
         topRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -237,7 +250,10 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
         tvName.setSingleLine(true);
         tvName.setEllipsize(TextUtils.TruncateAt.END);
         tvName.setTextColor(Color.WHITE);
-        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 38);
+        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 68);
+        tvName.setLetterSpacing(-0.04f);
+        tvName.setMaxLines(1);
+        tvName.setIncludeFontPadding(false);
         tvName.setTypeface(Typeface.create("sans-serif-thin", Typeface.NORMAL));
         tvName.setPadding(0, dp(6), 0, 0);
         root.addView(tvName);
@@ -298,7 +314,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
         String[] keys = {"1","2","3","4","5","6","7","8","9","*","0","#"};
         for (int i = 0; i < keys.length; i++) {
             final char ch = keys[i].charAt(0);
-            Button kb = makeBtn(keys[i], "#141D2B", 20, true);
+            Button kb = makeBtn(keys[i], "#38162234", 20, true);
             kb.setOnClickListener(v -> {
                 WpInCallService.sendDtmf(ch);
                 dtmfBuffer.append(ch);
@@ -329,7 +345,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
         quickRow.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < Math.min(2, quickMsgs.length); i++) {
             final String qm = quickMsgs[i].trim();
-            Button qb = makeBtn(qm, "#141D2B", 12, true);
+            Button qb = makeBtn(qm, "#38162234", 12, true);
             qb.setOnClickListener(v -> WpInCallService.rejectWithMessage(qm));
             LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(0, dp(40), 1f);
             qlp.setMargins(i == 0 ? 0 : dp(6), 0, i == 0 ? dp(6) : 0, dp(10));
@@ -337,7 +353,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
         }
         incomingBox.addView(quickRow);
 
-        Button btnSilence = makeBtn("silence ringer", "#141D2B", 13, true);
+        Button btnSilence = makeBtn("silence ringer", "#38162234", 13, true);
         btnSilence.setOnClickListener(v -> WpInCallService.silenceRinger(this));
         LinearLayout.LayoutParams silLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40));
         silLp.setMargins(0, 0, 0, dp(10));
@@ -380,32 +396,32 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
 
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(3);
-        btnMute = makeBtn("mute", "#141D2B", 14, true);
-        btnAudio = makeBtn("speaker", "#141D2B", 14, true);
-        btnHold = makeBtn("hold", "#141D2B", 14, true);
-        btnKeypad = makeBtn("keypad", "#141D2B", 14, true);
-        btnAddCall = makeBtn("add call", "#141D2B", 14, true);
-        btnTorch = makeBtn("torch", "#141D2B", 14, true);
+        btnMute = makeBtn("mute", "#38162234", 14, true);
+        btnAudio = makeBtn("speaker", "#38162234", 14, true);
+        btnHold = makeBtn("hold", "#38162234", 14, true);
+        btnKeypad = makeBtn("keypad", "#38162234", 14, true);
+        btnAddCall = makeBtn("add call", "#38162234", 14, true);
+        btnTorch = makeBtn("torch", "#38162234", 14, true);
 
         btnMute.setOnClickListener(v -> {
             boolean on = WpInCallService.toggleMute();
-            btnMute.setBackground(tileBg(on ? "#1BA1E2" : "#141D2B", 18, !on));
+            btnMute.setBackground(tileBg(on ? "#1BA1E2" : "#38162234", 18, !on));
         });
         btnAudio.setOnClickListener(v -> {
             String route = WpInCallService.cycleAudioRoute();
             boolean active = !"earpiece".equals(route);
             btnAudio.setText("earpiece".equals(route) ? "speaker" : route);
-            btnAudio.setBackground(tileBg(active ? "#1BA1E2" : "#141D2B", 18, !active));
+            btnAudio.setBackground(tileBg(active ? "#1BA1E2" : "#38162234", 18, !active));
         });
         btnHold.setOnClickListener(v -> {
             boolean on = WpInCallService.toggleHold();
-            btnHold.setBackground(tileBg(on ? "#1BA1E2" : "#141D2B", 18, !on));
+            btnHold.setBackground(tileBg(on ? "#1BA1E2" : "#38162234", 18, !on));
         });
         btnKeypad.setOnClickListener(v -> {
             keypadVisible = !keypadVisible;
             dtmfBox.setVisibility(keypadVisible ? View.VISIBLE : View.GONE);
             avatarBox.setVisibility(keypadVisible ? View.GONE : View.VISIBLE);
-            btnKeypad.setBackground(tileBg(keypadVisible ? "#1BA1E2" : "#141D2B", 18, !keypadVisible));
+            btnKeypad.setBackground(tileBg(keypadVisible ? "#1BA1E2" : "#38162234", 18, !keypadVisible));
         });
         btnAddCall.setOnClickListener(v -> {
             Intent dialer = new Intent(this, MainActivity.class);
@@ -427,7 +443,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
 
         LinearLayout bottomRow = new LinearLayout(this);
         bottomRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnNote = makeBtn("note", "#141D2B", 15, true);
+        btnNote = makeBtn("note", "#38162234", 15, true);
         btnNote.setOnClickListener(v -> promptInCallNote());
         btnEnd = makeBtn("end call", "#FF453A", 18, false);
         btnEnd.setOnClickListener(v -> WpInCallService.endOrRejectCall());
@@ -441,7 +457,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
         activeControls.addView(bottomRow);
 
         root.addView(activeControls);
-        return root;
+        return stage;
     }
 
     private void loadCallerInfo(Call call) {
@@ -506,6 +522,9 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
                     ivPhoto.setImageBitmap(fPhoto);
                     ivPhoto.setVisibility(View.VISIBLE);
                     tvAvatar.setVisibility(View.GONE);
+                    if (bgPhoto != null) { bgPhoto.setImageBitmap(fPhoto); bgPhoto.setVisibility(View.VISIBLE); }
+                } else if (bgPhoto != null) {
+                    bgPhoto.setVisibility(View.GONE);
                 }
             });
         });
@@ -514,7 +533,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
     @Override
     public void onAudioStateChanged(boolean muted, int route) {
         runOnUiThread(() -> {
-            btnMute.setBackground(tileBg(muted ? "#1BA1E2" : "#141D2B", 18, !muted));
+            btnMute.setBackground(tileBg(muted ? "#1BA1E2" : "#38162234", 18, !muted));
             if (route == CallAudioState.ROUTE_BLUETOOTH) {
                 btnAudio.setText("bluetooth");
                 btnAudio.setBackground(tileBg("#1BA1E2", 18, false));
@@ -523,7 +542,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
                 btnAudio.setBackground(tileBg("#1BA1E2", 18, false));
             } else {
                 btnAudio.setText("speaker");
-                btnAudio.setBackground(tileBg("#141D2B", 18, true));
+                btnAudio.setBackground(tileBg("#38162234", 18, true));
             }
         });
     }
@@ -535,7 +554,7 @@ public class WpInCallActivity extends AppCompatActivity implements WpInCallServi
             tvHdBadge.setVisibility(isHd ? View.VISIBLE : View.GONE);
             multiCallRow.setVisibility(WpInCallService.hasSecondCall() ? View.VISIBLE : View.GONE);
             boolean onHold = (state == Call.STATE_HOLDING);
-            btnHold.setBackground(tileBg(onHold ? "#1BA1E2" : "#141D2B", 18, !onHold));
+            btnHold.setBackground(tileBg(onHold ? "#1BA1E2" : "#38162234", 18, !onHold));
 
             if (state == Call.STATE_RINGING) {
                 tvStatus.setText("incoming call...");
