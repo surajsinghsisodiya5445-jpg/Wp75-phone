@@ -6,24 +6,28 @@
 <title>Phone</title>
 <style>
   :root {
-    --bg: #000000;
-    --surface: #141414;
-    --tile: #1C1C1C;
-    --tile-press: #2E2E2E;
+    --bg: #05070B;
+    --surface: rgba(255, 255, 255, 0.06);
+    --surface-strong: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.13);
     --text: #FFFFFF;
-    --muted: #8E8E8E;
-    --accent: #1BA1E2;
-    --red: #E51400;
-    --green: #008A00;
-    --ease-wp: cubic-bezier(0.1, 0.9, 0.2, 1);
-    --font: "Segoe UI", "Segoe WP Light", "Roboto", system-ui, -apple-system, sans-serif;
+    --muted: rgba(226, 232, 240, 0.58);
+    --accent: #3B82F6;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --green: #22C55E;
+    --red: #EF4444;
+    --amber: #F59E0B;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font: "Google Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --key-size: 76px;
   }
+
+  body.compact-pad { --key-size: 66px; }
 
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    border-radius: 0 !important;
   }
 
   html, body {
@@ -35,1007 +39,1403 @@
     color: var(--text);
     font-family: var(--font);
     overflow: hidden;
-    touch-action: pan-y;
   }
 
-  input {
+  input, textarea, select {
     user-select: text;
     -webkit-user-select: text;
     font-family: var(--font);
   }
 
+  .bg-mesh {
+    position: fixed;
+    inset: -15%;
+    z-index: 0;
+    background:
+      radial-gradient(50% 42% at 12% 8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+      radial-gradient(45% 40% at 88% 18%, rgba(99, 102, 241, 0.18), transparent 70%),
+      radial-gradient(45% 40% at 50% 95%, rgba(34, 197, 94, 0.10), transparent 72%),
+      #05070B;
+    pointer-events: none;
+  }
+
   .app {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     height: 100dvh;
     width: 100vw;
-    background: var(--bg);
     padding-top: max(12px, env(safe-area-inset-top));
-    position: relative;
-    overflow: hidden;
   }
 
-  /* Authentic WP8.1 Giant Bleed Pivot Header */
-  .wp-header {
-    padding: 6px 0 10px 18px;
-    flex-shrink: 0;
-    overflow: hidden;
-    position: relative;
-    z-index: 10;
-  }
-  .wp-kicker {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--text);
-    margin-bottom: 2px;
-    opacity: 0.92;
-  }
-  .pivot-header-track {
-    display: flex;
-    align-items: baseline;
-    gap: 28px;
-    white-space: nowrap;
-    will-change: transform;
-    transition: transform 0.62s var(--ease-wp);
-  }
-  .pivot-header-track.dragging {
-    transition: none;
-  }
-  .wp-pivot-title {
-    font-size: 62px;
-    font-weight: 200;
-    letter-spacing: -0.04em;
-    line-height: 0.98;
-    color: #464646;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: color 0.35s var(--ease-wp), transform 0.62s var(--ease-wp);
-  }
-  .wp-pivot-title.active {
-    color: var(--text);
-  }
-  .wp-pivot-title:active {
-    opacity: 0.7;
-  }
-
-  /* Thin subtle swipe indicator line */
-  .pivot-indicator-bar {
-    height: 2px;
-    margin: 12px 18px 0 0;
-    background: #1A1A1A;
-    position: relative;
-    overflow: hidden;
-  }
-  .pivot-indicator-fill {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 33.3333%;
-    background: var(--accent);
-    transition: transform 0.55s var(--ease-wp);
-    will-change: transform;
-  }
-  .pivot-indicator-fill.dragging {
-    transition: none;
-  }
-
-  /* Horizontal Full-Screen Swipe Viewport */
-  .pivot-viewport {
-    flex: 1;
-    width: 100%;
-    overflow: hidden;
-    position: relative;
-  }
-  .pivot-track {
-    display: flex;
-    width: 300%;
-    height: 100%;
-    will-change: transform;
-    transition: transform 0.56s var(--ease-wp);
-  }
-  .pivot-track.dragging {
-    transition: none;
-  }
-  .pane {
-    width: 33.3333%;
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 4px 18px calc(68px + env(safe-area-inset-bottom)) 18px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .pane::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* WP8.1 Turnstile / Stagger Slide-In Animation */
-  @keyframes wpSlideIn {
-    0% {
-      opacity: 0;
-      transform: translate3d(26px, 0, 0);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-  .pane.active-anim .anim-item {
-    animation: wpSlideIn 0.52s var(--ease-wp) both;
-  }
-
-  /* History List */
-  .hist-row {
+  /* Header */
+  .top-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 13px 0;
-    border-bottom: 1px solid #181818;
-    cursor: pointer;
-    transition: transform 0.14s var(--ease-wp), background 0.14s ease;
-    transform-origin: left center;
+    padding: 6px 20px 8px 20px;
+    flex-shrink: 0;
   }
-  .hist-row:active {
-    background: #101010;
-    transform: scale(0.982);
+  .top-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
-  .hist-left {
+  .top-actions {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-    flex: 1;
+    gap: 8px;
   }
-  .hist-name {
-    font-size: 24px;
-    font-weight: 300;
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
     color: var(--text);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s var(--ease), background 0.15s ease;
+  }
+  .icon-btn:active { transform: scale(0.9); background: var(--surface-strong); }
+
+  /* Search / Filter Bar */
+  .sub-bar {
+    padding: 0 18px 10px 18px;
+    flex-shrink: 0;
+  }
+  .search-input {
+    width: 100%;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0 16px;
+    font-size: 14px;
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--muted); }
+
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 8px;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  /* Main Stage */
+  .stage {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 16px calc(92px + env(safe-area-inset-bottom)) 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stage::-webkit-scrollbar { display: none; }
+
+  .view { display: none; min-height: 100%; }
+  .view.active { display: block; animation: viewIn 0.24s var(--ease); }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards & Lists */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .row:last-child { border-bottom: none; }
+  .row:active { background: rgba(255,255,255,0.09); }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .row-mid { flex: 1; min-width: 0; }
+  .row-name {
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .row-name.missed { color: var(--red); }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    color: #FFFFFF;
+  }
+  .badge.spam { background: rgba(239,68,68,0.22); color: #FCA5A5; }
+  .row-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .hist-name.missed {
-    color: var(--accent);
-  }
-  .hist-meta {
-    font-size: 13px;
-    color: var(--muted);
+  .row-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
   }
-  .hist-call-btn {
-    width: 44px;
-    height: 44px;
-    border: 2px solid var(--text) !important;
-    border-radius: 50% !important;
+  .mini-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    font-size: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    color: var(--text);
-    font-size: 18px;
-    flex-shrink: 0;
-    margin-left: 12px;
-    transition: background 0.15s ease, transform 0.14s ease;
+    cursor: pointer;
   }
-  .hist-call-btn:active {
-    background: var(--accent);
-    border-color: var(--accent) !important;
-    transform: scale(0.92);
-  }
+  .mini-btn:active { background: var(--accent-soft); border-color: var(--accent); }
 
-  /* Speed Dial 3D Tilt Metro Tiles */
-  .speed-grid {
+  /* Favorites Grid */
+  .fav-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    padding-top: 8px;
-    perspective: 700px;
+    gap: 10px;
   }
-  .speed-tile {
-    background: var(--accent);
+  .fav-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
     padding: 14px;
-    min-height: 120px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    gap: 8px;
     cursor: pointer;
-    transition: transform 0.18s var(--ease-wp), opacity 0.18s ease;
-    transform-style: preserve-3d;
+    position: relative;
   }
-  .speed-tile:nth-child(even) {
-    background: #1B1B1B;
-  }
-  .speed-tile:active {
-    transform: scale(0.955) rotateX(4deg);
-    opacity: 0.85;
-  }
-  .speed-name {
-    font-size: 21px;
-    font-weight: 300;
+  .fav-card:active { background: var(--surface-strong); }
+  .fav-name { font-size: 16px; font-weight: 600; }
+  .fav-num { font-size: 12px; color: var(--muted); margin-top: -5px; }
+  .fav-rm {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: var(--red);
     color: #FFFFFF;
+    font-size: 14px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
   }
-  .speed-num {
-    font-size: 12px;
-    color: rgba(255,255,255,0.78);
-    margin-top: 2px;
-  }
+  .editing .fav-rm { display: flex; }
 
-  /* Full-Screen WP8.1 Keypad */
+  /* Emergency Strip */
+  .emerg-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .emerg-btn {
+    border: 1px solid rgba(239,68,68,0.35);
+    background: rgba(239,68,68,0.12);
+    color: #FECACA;
+    border-radius: 14px;
+    padding: 9px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .emerg-btn span { display: block; font-size: 10px; font-weight: 500; opacity: 0.8; }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .stat-val { font-size: 19px; font-weight: 700; }
+  .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Keypad */
   .keypad-wrap {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    height: 100%;
-    padding-bottom: 12px;
+    align-items: center;
+    min-height: calc(100dvh - 165px);
+    padding-bottom: 6px;
   }
-  .dial-display {
+  .match-strip {
+    width: 100%;
+    max-width: 320px;
+    min-height: 44px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px 2px 20px 2px;
+    justify-content: center;
     gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .match-pill {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dial-box {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 14px;
   }
   .dial-input {
     width: 100%;
     background: transparent;
     border: none;
     outline: none;
-    color: var(--text);
-    font-size: 40px;
-    font-weight: 200;
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 36px;
+    font-weight: 400;
     letter-spacing: 0.02em;
-    caret-color: var(--accent);
+    font-variant-numeric: tabular-nums;
   }
-  .dial-back {
-    background: transparent;
+  .dial-input::placeholder { color: rgba(255,255,255,0.22); font-size: 18px; }
+  .quick-links {
+    display: flex;
+    gap: 14px;
+    margin-top: 6px;
+    min-height: 22px;
+  }
+  .q-link {
     border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  .pad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, var(--key-size));
+    gap: 12px 20px;
+    justify-content: center;
+  }
+  .key {
+    width: var(--key-size);
+    height: var(--key-size);
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
     color: var(--text);
-    font-size: 26px;
-    width: 48px;
-    height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.08s var(--ease), background 0.1s ease;
+  }
+  .key:active { transform: scale(0.92); background: var(--surface-strong); }
+  .key-num { font-size: 30px; font-weight: 400; line-height: 1; }
+  .key-sub { font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); margin-top: 2px; }
+
+  .call-row {
+    display: grid;
+    grid-template-columns: var(--key-size) var(--key-size) var(--key-size);
+    gap: 12px 20px;
+    margin-top: 14px;
+    align-items: center;
+    justify-items: center;
+  }
+  .sim-toggle {
+    grid-column: 1;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-call {
+    grid-column: 2;
+    width: var(--key-size);
+    height: var(--key-size);
+    border-radius: 50%;
+    border: none;
+    background: var(--green);
+    box-shadow: 0 10px 26px rgba(34, 197, 94, 0.34);
+    color: #FFFFFF;
+    font-size: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-  }
-  .dial-back:active {
-    color: var(--accent);
-    transform: scale(0.9);
-  }
-  .pad-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    perspective: 600px;
-  }
-  .pad-key {
-    background: var(--tile);
-    height: 68px;
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    padding-top: 14px;
-    gap: 6px;
     cursor: pointer;
+    transition: transform 0.1s var(--ease);
+  }
+  .btn-call:active { transform: scale(0.91); }
+  .btn-del {
+    grid-column: 3;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
     border: none;
-    color: var(--text);
-    transition: background 0.1s ease, transform 0.12s var(--ease-wp);
-  }
-  .pad-key:active {
-    background: var(--accent);
-    transform: scale(0.96);
-  }
-  .pad-num {
-    font-size: 34px;
-    font-weight: 300;
-    line-height: 1;
-  }
-  .pad-sub {
-    font-size: 11px;
-    font-weight: 600;
-    color: #9A9A9A;
-    letter-spacing: 0.06em;
-  }
-  .pad-key:active .pad-sub {
-    color: #FFFFFF;
-  }
-  .pad-actions {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 6px;
-    margin-top: 6px;
-  }
-  .btn-call {
-    height: 58px;
-    background: var(--accent);
-    color: #FFFFFF;
-    border: none;
-    font-size: 21px;
-    font-weight: 300;
-    text-transform: lowercase;
-    cursor: pointer;
-    transition: transform 0.12s var(--ease-wp), opacity 0.12s ease;
-  }
-  .btn-call:active {
-    transform: scale(0.97);
-    opacity: 0.88;
-  }
-  .btn-save {
-    height: 58px;
-    background: var(--tile);
-    color: #FFFFFF;
-    border: none;
-    font-size: 17px;
-    font-weight: 300;
-    text-transform: lowercase;
+    background: transparent;
+    color: var(--muted);
+    font-size: 22px;
     cursor: pointer;
   }
-  .btn-save:active {
-    background: var(--tile-press);
-    transform: scale(0.97);
-  }
+  .btn-del:active { color: #FFFFFF; transform: scale(0.88); }
 
-  /* Minimal Floating Menu Trigger (No clunky bottom icons!) */
-  .dots-fab {
+  /* Android Ongoing Call Floating Bar (Replaces Dynamic Island) */
+  .ongoing-bar {
+    display: none;
     position: fixed;
+    left: 14px;
     right: 14px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    background: rgba(28, 28, 28, 0.88);
-    border: 1px solid #333333;
-    color: #FFFFFF;
-    font-size: 18px;
-    letter-spacing: 2px;
-    padding: 8px 14px;
-    z-index: 40;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    background: #14532D;
+    border: 1px solid rgba(34,197,94,0.45);
+    border-radius: 16px;
+    padding: 10px 14px;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
     cursor: pointer;
   }
-  .dots-fab:active {
-    background: var(--accent);
-    border-color: var(--accent);
+  .ongoing-bar.active { display: flex; }
+  .og-info { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+  .og-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ADE80; }
+  .og-end {
+    border: none;
+    background: var(--red);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
   }
 
-  /* Slide-Up App Menu Drawer */
-  .drawer-bg {
+  /* Android Material Bottom Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(11, 14, 21, 0.92);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 50;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-ico {
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .nav-btn.active { color: #FFFFFF; }
+  .nav-btn.active .nav-ico {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Modals / Bottom Sheets */
+  .sheet-bg {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    z-index: 90;
+    background: rgba(0,0,0,0.72);
+    z-index: 150;
     align-items: flex-end;
   }
-  .drawer-bg.open {
-    display: flex;
-  }
-  .drawer-box {
+  .sheet-bg.open { display: flex; }
+  .sheet {
     width: 100%;
-    background: #1A1A1A;
-    padding: 16px 20px calc(22px + env(safe-area-inset-bottom)) 20px;
-    border-top: 2px solid var(--accent);
-    animation: drawerUp 0.28s var(--ease-wp);
+    max-height: 88dvh;
+    overflow-y: auto;
+    background: #111622;
+    border-top: 1px solid var(--border);
+    border-radius: 26px 26px 0 0;
+    padding: 18px 20px max(24px, env(safe-area-inset-bottom)) 20px;
+    animation: sheetUp 0.26s var(--ease);
   }
-  @keyframes drawerUp {
+  @keyframes sheetUp {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
   }
-  .drawer-item {
-    padding: 13px 0;
-    font-size: 20px;
-    font-weight: 300;
-    color: var(--text);
-    cursor: pointer;
-    border-bottom: 1px solid #2A2A2A;
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.22);
+    margin: 0 auto 14px auto;
   }
-  .drawer-item:last-child {
-    border-bottom: none;
-  }
-  .drawer-item:active {
-    color: var(--accent);
-  }
-  .swatch-row {
-    display: flex;
-    gap: 12px;
-    padding: 10px 0 4px 0;
-  }
-  .swatch {
-    width: 30px;
-    height: 30px;
-    cursor: pointer;
-    border: 2px solid transparent;
-  }
-  .swatch.active {
-    border-color: #FFFFFF;
-  }
-
-  /* Context Modal */
-  .modal-bg {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.82);
-    z-index: 100;
-    align-items: flex-end;
-  }
-  .modal-bg.open {
-    display: flex;
-  }
-  .modal-box {
+  .sheet-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .field {
     width: 100%;
-    background: #1A1A1A;
-    padding: 18px 20px calc(22px + env(safe-area-inset-bottom)) 20px;
-    border-top: 2px solid var(--accent);
-    animation: drawerUp 0.28s var(--ease-wp);
-  }
-  .modal-title {
-    font-size: 26px;
-    font-weight: 300;
-    margin-bottom: 2px;
-  }
-  .modal-sub {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 11px 14px;
     font-size: 14px;
-    color: var(--muted);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    outline: none;
   }
-  .modal-item {
-    padding: 13px 0;
-    font-size: 19px;
-    font-weight: 300;
-    border-bottom: 1px solid #2A2A2A;
-    cursor: pointer;
-  }
-  .modal-item:last-child {
-    border-bottom: none;
-  }
-  .modal-item:active {
-    color: var(--accent);
-  }
-
-  /* In-Call Preview Overlay */
-  .incall-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: #000000;
-    z-index: 200;
-    flex-direction: column;
-    padding: 56px 18px calc(28px + env(safe-area-inset-bottom)) 18px;
-  }
-  .incall-overlay.open {
-    display: flex;
-    animation: wpSlideIn 0.36s var(--ease-wp);
-  }
-  .ic-kicker {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--accent);
-    text-transform: uppercase;
-  }
-  .ic-name {
-    font-size: 54px;
-    font-weight: 200;
-    line-height: 1.05;
-    margin-top: 6px;
-  }
-  .ic-num {
-    font-size: 18px;
-    color: #CCCCCC;
-    margin-top: 6px;
-  }
-  .ic-status {
-    font-size: 16px;
-    color: var(--accent);
-    margin-top: 4px;
-  }
-  .ic-spacer { flex: 1; }
-  .ic-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .ic-tile {
-    background: #1A1A1A;
-    color: #FFFFFF;
-    border: none;
-    height: 54px;
-    font-size: 15px;
-    font-weight: 300;
-    text-transform: lowercase;
-    cursor: pointer;
-  }
-  .ic-tile.on { background: var(--accent); }
-  .ic-end {
-    margin-top: 8px;
+  .btn-primary {
     width: 100%;
-    height: 58px;
-    background: var(--red);
-    color: #FFFFFF;
+    height: 44px;
+    border-radius: 14px;
     border: none;
-    font-size: 19px;
-    font-weight: 300;
-    text-transform: lowercase;
-    cursor: pointer;
-  }
-
-  /* Bottom Toast (Never covers PHONE header!) */
-  .toast {
-    position: fixed;
-    left: 14px;
-    right: 76px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
     background: var(--accent);
     color: #FFFFFF;
-    padding: 10px 14px;
-    font-size: 14px;
-    font-weight: 400;
-    z-index: 300;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .act-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 4px;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .act-tile span { font-size: 18px; }
+
+  /* Settings */
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .set-row:last-child { border-bottom: none; }
+  .set-lbl { font-size: 15px; font-weight: 500; }
+  .set-sub { font-size: 12px; color: var(--muted); }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; padding: 12px 14px; }
+  .swatch { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+  .swatch.active { border-color: #FFFFFF; transform: scale(1.1); }
+  .toggle {
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.2s var(--ease);
+  }
+  .toggle.on::after { transform: translateX(18px); }
+
+  /* Android Full-Screen In-Call Overlay */
+  .incall {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    flex-direction: column;
+    align-items: center;
+    padding: max(28px, env(safe-area-inset-top)) 22px max(30px, env(safe-area-inset-bottom)) 22px;
+    background:
+      radial-gradient(80% 50% at 50% 15%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 72%),
+      #060911;
+  }
+  .incall.open { display: flex; animation: viewIn 0.24s var(--ease); }
+  .ic-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ic-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ic-name { font-size: 36px; font-weight: 700; margin-top: 22px; text-align: center; }
+  .ic-num { font-size: 15px; color: var(--muted); margin-top: 4px; }
+  .ic-status { font-size: 15px; color: var(--green); font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .ic-avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+    margin: auto 0;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+  .ic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 86px);
+    gap: 14px 18px;
+    margin-bottom: 24px;
+  }
+  .ic-btn {
+    height: 70px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .ic-btn span { font-size: 20px; }
+  .ic-btn.on { background: var(--accent); border-color: var(--accent); }
+  .ic-end {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: none;
+    background: var(--red);
+    color: #FFFFFF;
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: #1E293B;
+    border: 1px solid var(--border);
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
     opacity: 0;
-    transform: translateY(16px);
     pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.28s var(--ease-wp);
+    transition: opacity 0.2s ease, transform 0.22s var(--ease);
+    z-index: 300;
   }
-  .toast.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .alpha-hdr { font-size: 12px; font-weight: 700; color: var(--accent); padding: 10px 6px 4px 6px; }
+  .section-lbl { font-size: 12px; font-weight: 700; color: var(--muted); padding: 8px 4px 6px 4px; text-transform: uppercase; letter-spacing: 0.08em; }
 </style>
 </head>
 <body>
-
-<div class="app">
-  <!-- Giant WP8.1 Bleed Pivot Header -->
-  <div class="wp-header">
-    <div class="wp-kicker">PHONE</div>
-    <div class="pivot-header-track" id="headerTrack">
-      <div class="wp-pivot-title active" data-idx="0" onclick="goToPage(0)">history</div>
-      <div class="wp-pivot-title" data-idx="1" onclick="goToPage(1)">speed dial</div>
-      <div class="wp-pivot-title" data-idx="2" onclick="goToPage(2)">keypad</div>
-    </div>
-    <div class="pivot-indicator-bar">
-      <div class="pivot-indicator-fill" id="indFill"></div>
-    </div>
-  </div>
-
-  <!-- Full-Screen Horizontal Swipe Pages -->
-  <div class="pivot-viewport" id="viewport">
-    <div class="pivot-track" id="track">
-      <!-- Page 0: History -->
-      <section class="pane active-anim" id="pane0">
-        <div id="historyList"></div>
-      </section>
-
-      <!-- Page 1: Speed Dial -->
-      <section class="pane" id="pane1">
-        <div class="speed-grid" id="speedGrid"></div>
-      </section>
-
-      <!-- Page 2: Keypad -->
-      <section class="pane" id="pane2">
-        <div class="keypad-wrap">
-          <div class="dial-display">
-            <input type="tel" class="dial-input" id="dialInput" inputmode="none" placeholder="" aria-label="Phone number">
-            <button class="dial-back" onclick="backspaceAtCursor()" oncontextmenu="clearDial(); return false;">⌫</button>
-          </div>
-          <div class="pad-grid">
-            <button class="pad-key" onclick="insertDigit('1')"><span class="pad-num">1</span><span class="pad-sub">&nbsp;</span></button>
-            <button class="pad-key" onclick="insertDigit('2')"><span class="pad-num">2</span><span class="pad-sub">ABC</span></button>
-            <button class="pad-key" onclick="insertDigit('3')"><span class="pad-num">3</span><span class="pad-sub">DEF</span></button>
-            <button class="pad-key" onclick="insertDigit('4')"><span class="pad-num">4</span><span class="pad-sub">GHI</span></button>
-            <button class="pad-key" onclick="insertDigit('5')"><span class="pad-num">5</span><span class="pad-sub">JKL</span></button>
-            <button class="pad-key" onclick="insertDigit('6')"><span class="pad-num">6</span><span class="pad-sub">MNO</span></button>
-            <button class="pad-key" onclick="insertDigit('7')"><span class="pad-num">7</span><span class="pad-sub">PQRS</span></button>
-            <button class="pad-key" onclick="insertDigit('8')"><span class="pad-num">8</span><span class="pad-sub">TUV</span></button>
-            <button class="pad-key" onclick="insertDigit('9')"><span class="pad-num">9</span><span class="pad-sub">WXYZ</span></button>
-            <button class="pad-key" onclick="insertDigit('*')"><span class="pad-num">*</span><span class="pad-sub"></span></button>
-            <button class="pad-key" onclick="insertDigit('0')"><span class="pad-num">0</span><span class="pad-sub">+</span></button>
-            <button class="pad-key" onclick="insertDigit('#')"><span class="pad-num">#</span><span class="pad-sub"></span></button>
-          </div>
-          <div class="pad-actions">
-            <button class="btn-call" onclick="placeCall(document.getElementById('dialInput').value)">call</button>
-            <button class="btn-save" onclick="saveCurrentNumber()">save</button>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-</div>
-
-<!-- Subtle Floating Menu Button -->
-<button class="dots-fab" onclick="toggleDrawer()">•••</button>
-
-<!-- Bottom Toast -->
+<div class="bg-mesh"></div>
 <div class="toast" id="toast"></div>
 
-<!-- Menu Drawer -->
-<div class="drawer-bg" id="drawerBg" onclick="if(event.target===this) toggleDrawer()">
-  <div class="drawer-box">
-    <div class="drawer-item" onclick="syncNativeCallLog()">sync real call log</div>
-    <div class="drawer-item" onclick="clearHistory()">clear call history</div>
-    <div class="drawer-item" style="font-size:13px; color:#999; border:none; padding-bottom:0;">accent colour</div>
-    <div class="swatch-row">
-      <div class="swatch" style="background:#1BA1E2" onclick="setAccent('#1BA1E2', this)"></div>
-      <div class="swatch" style="background:#E51400" onclick="setAccent('#E51400', this)"></div>
-      <div class="swatch" style="background:#008A00" onclick="setAccent('#008A00', this)"></div>
-      <div class="swatch" style="background:#0050EF" onclick="setAccent('#0050EF', this)"></div>
-      <div class="swatch" style="background:#D80073" onclick="setAccent('#D80073', this)"></div>
-      <div class="swatch" style="background:#F0A30A" onclick="setAccent('#F0A30A', this)"></div>
+<div class="app">
+  <div class="top-bar">
+    <div class="top-title" id="topTitle">Keypad</div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnAddContact" style="display:none;" onclick="openContactForm()" title="Add Contact">＋</button>
+      <button class="icon-btn" id="btnEditFav" style="display:none;" onclick="toggleEditFav()" title="Edit Favorites">✎</button>
+      <button class="icon-btn" onclick="syncNativeCallLog()" title="Sync Call Log">↻</button>
+    </div>
+  </div>
+
+  <!-- Sub-bar for Recents / Contacts -->
+  <div class="sub-bar" id="subBar" style="display:none;">
+    <input type="search" class="search-input" id="searchInput" placeholder="Search..." oninput="onSearch()">
+    <div class="chip-row" id="recentChips" style="display:none;">
+      <button class="chip active" onclick="setRecentFilter('all', this)">All</button>
+      <button class="chip" onclick="setRecentFilter('missed', this)">Missed</button>
+      <button class="chip" onclick="setRecentFilter('incoming', this)">Incoming</button>
+      <button class="chip" onclick="setRecentFilter('outgoing', this)">Outgoing</button>
+      <button class="chip" onclick="clearHistory()">Clear all</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- 0: Keypad -->
+    <div class="view active" id="viewKeypad">
+      <div class="keypad-wrap">
+        <div class="match-strip" id="matchStrip"></div>
+        <div class="dial-box">
+          <input type="tel" class="dial-input" id="dialInput" readonly placeholder="Enter number">
+          <div class="quick-links" id="quickLinks"></div>
+        </div>
+        <div class="pad-grid">
+          <button class="key" onclick="addDigit('1')"><span class="key-num">1</span><span class="key-sub">VM</span></button>
+          <button class="key" onclick="addDigit('2')"><span class="key-num">2</span><span class="key-sub">ABC</span></button>
+          <button class="key" onclick="addDigit('3')"><span class="key-num">3</span><span class="key-sub">DEF</span></button>
+          <button class="key" onclick="addDigit('4')"><span class="key-num">4</span><span class="key-sub">GHI</span></button>
+          <button class="key" onclick="addDigit('5')"><span class="key-num">5</span><span class="key-sub">JKL</span></button>
+          <button class="key" onclick="addDigit('6')"><span class="key-num">6</span><span class="key-sub">MNO</span></button>
+          <button class="key" onclick="addDigit('7')"><span class="key-num">7</span><span class="key-sub">PQRS</span></button>
+          <button class="key" onclick="addDigit('8')"><span class="key-num">8</span><span class="key-sub">TUV</span></button>
+          <button class="key" onclick="addDigit('9')"><span class="key-num">9</span><span class="key-sub">WXYZ</span></button>
+          <button class="key" onclick="addDigit('*')"><span class="key-num">*</span><span class="key-sub">&nbsp;</span></button>
+          <button class="key" onclick="addDigit('0')" oncontextmenu="addDigit('+'); return false;"><span class="key-num">0</span><span class="key-sub">+</span></button>
+          <button class="key" onclick="addDigit('#')"><span class="key-num">#</span><span class="key-sub">&nbsp;</span></button>
+        </div>
+        <div class="call-row">
+          <button class="sim-toggle" id="simBtn" onclick="toggleSim()">SIM 1</button>
+          <button class="btn-call" onclick="callFromKeypad()">✆</button>
+          <button class="btn-del" id="btnDel" onclick="delDigit()" oncontextmenu="clearDial(); return false;">⌫</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1: Recents -->
+    <div class="view" id="viewRecents">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card" id="recentsList"></div>
+    </div>
+
+    <!-- 2: Contacts -->
+    <div class="view" id="viewContacts">
+      <div id="contactsList"></div>
+    </div>
+
+    <!-- 3: Favorites -->
+    <div class="view" id="viewFavs">
+      <div class="section-lbl">Emergency</div>
+      <div class="emerg-row">
+        <button class="emerg-btn" onclick="placeCall('112','Emergency')">112<span>All</span></button>
+        <button class="emerg-btn" onclick="placeCall('100','Police')">100<span>Police</span></button>
+        <button class="emerg-btn" onclick="placeCall('108','Ambulance')">108<span>Medical</span></button>
+        <button class="emerg-btn" onclick="placeCall('101','Fire')">101<span>Fire</span></button>
+      </div>
+      <div class="section-lbl">Speed Dial</div>
+      <div class="fav-grid" id="favGrid"></div>
+    </div>
+
+    <!-- 4: Settings -->
+    <div class="view" id="viewSettings">
+      <div class="section-lbl">Appearance</div>
+      <div class="card">
+        <div class="swatches" id="accentSwatches"></div>
+        <div class="set-row">
+          <div><div class="set-lbl">Compact keypad</div><div class="set-sub">Smaller keys for one-hand use</div></div>
+          <div class="toggle" id="tglCompact" onclick="toggleSetting('compact')"></div>
+        </div>
+      </div>
+      <div class="section-lbl">Calling & Feedback</div>
+      <div class="card">
+        <div class="set-row">
+          <div><div class="set-lbl">Dial pad tones</div><div class="set-sub">Play DTMF sound on tap</div></div>
+          <div class="toggle" id="tglTone" onclick="toggleSetting('tone')"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-lbl">Haptic vibration</div><div class="set-sub">Subtle buzz on key press</div></div>
+          <div class="toggle" id="tglHaptic" onclick="toggleSetting('haptic')"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-lbl">Confirm before calling</div><div class="set-sub">Prevent accidental dials</div></div>
+          <div class="toggle" id="tglConfirm" onclick="toggleSetting('confirm')"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-lbl">Auto-format Indian numbers</div><div class="set-sub">Show spaces like +91 93131 39292</div></div>
+          <div class="toggle" id="tglFormat" onclick="toggleSetting('format')"></div>
+        </div>
+      </div>
+      <div class="section-lbl">Blocked Numbers</div>
+      <div class="card" id="blockedList"></div>
+      <div class="section-lbl">Backup & Data</div>
+      <div class="card">
+        <div class="set-row" onclick="exportBackup()" style="cursor:pointer;">
+          <div><div class="set-lbl">Export backup (JSON)</div><div class="set-sub">Save contacts, history & settings</div></div>
+          <span>⬇</span>
+        </div>
+        <div class="set-row" onclick="document.getElementById('importFile').click()" style="cursor:pointer;">
+          <div><div class="set-lbl">Import backup (JSON)</div><div class="set-sub">Restore saved data</div></div>
+          <span>⬆</span>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Context Menu -->
-<div class="modal-bg" id="ctxModal" onclick="if(event.target===this) closeCtx()">
-  <div class="modal-box">
-    <div class="modal-title" id="ctxName">Contact</div>
-    <div class="modal-sub" id="ctxNum"></div>
-    <div class="modal-item" onclick="ctxAction('call')">call</div>
-    <div class="modal-item" onclick="ctxAction('copy')">copy number</div>
-    <div class="modal-item" onclick="ctxAction('speed')">add to speed dial</div>
-    <div class="modal-item" onclick="ctxAction('delete')" style="color:#FF4D4D;">delete entry</div>
+<!-- Android Ongoing Call Bar -->
+<div class="ongoing-bar" id="ongoingBar" onclick="expandCall()">
+  <div class="og-info">
+    <div class="og-dot"></div>
+    <span id="ogName">Call</span>
+    <span id="ogTime" style="color:#86EFAC; font-variant-numeric:tabular-nums;">00:00</span>
+  </div>
+  <button class="og-end" onclick="event.stopPropagation(); endCall()">End</button>
+</div>
+
+<!-- Android Material Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="navKeypad" onclick="switchTab('keypad')"><div class="nav-ico">▦</div>Keypad</button>
+  <button class="nav-btn" id="navRecents" onclick="switchTab('recents')"><div class="nav-ico">◷</div>Recents</button>
+  <button class="nav-btn" id="navContacts" onclick="switchTab('contacts')"><div class="nav-ico">●</div>Contacts</button>
+  <button class="nav-btn" id="navFavs" onclick="switchTab('favs')"><div class="nav-ico">★</div>Favorites</button>
+  <button class="nav-btn" id="navSettings" onclick="switchTab('settings')"><div class="nav-ico">⚙</div>Settings</button>
+</nav>
+
+<!-- Contact Details Sheet -->
+<div class="sheet-bg" id="detailSheet" onclick="if(event.target===this) closeSheet('detailSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div class="avatar" id="dtAvatar" style="width:58px; height:58px; font-size:22px;"></div>
+      <div style="flex:1; min-width:0;">
+        <div class="sheet-title" id="dtName" style="margin:0;"></div>
+        <div id="dtNum" style="font-size:14px; color:var(--muted);"></div>
+        <div id="dtNote" style="font-size:12.5px; color:var(--accent); margin-top:2px;"></div>
+      </div>
+    </div>
+    <div class="btn-grid">
+      <button class="act-tile" onclick="dtAction('call')"><span>✆</span>Call</button>
+      <button class="act-tile" onclick="dtAction('wa')"><span>💬</span>WhatsApp</button>
+      <button class="act-tile" onclick="dtAction('sms')"><span>✉</span>SMS</button>
+      <button class="act-tile" onclick="dtAction('copy')"><span>⧉</span>Copy</button>
+      <button class="act-tile" onclick="dtAction('fav')"><span>★</span>Favorite</button>
+      <button class="act-tile" onclick="dtAction('edit')"><span>✎</span>Edit</button>
+      <button class="act-tile" onclick="dtAction('block')"><span>⊘</span>Block</button>
+      <button class="act-tile" onclick="dtAction('delete')" style="color:#FCA5A5;"><span>🗑</span>Delete</button>
+    </div>
   </div>
 </div>
 
-<!-- In-Call Preview Overlay -->
-<div class="incall-overlay" id="incallOverlay">
-  <div class="ic-kicker">LUMIA PHONE</div>
+<!-- Add/Edit Contact Sheet -->
+<div class="sheet-bg" id="formSheet" onclick="if(event.target===this) closeSheet('formSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="formTitle">New Contact</div>
+    <input class="field" id="fName" placeholder="Name">
+    <input class="field" id="fNum" type="tel" placeholder="Phone number">
+    <select class="field" id="fLabel">
+      <option value="Mobile">Mobile</option>
+      <option value="Work">Work</option>
+      <option value="Home">Home</option>
+    </select>
+    <input class="field" id="fNote" placeholder="Quick note (optional)">
+    <button class="btn-primary" onclick="saveContactForm()">Save Contact</button>
+  </div>
+</div>
+
+<!-- Full-Screen Android In-Call Screen -->
+<div class="incall" id="incallOverlay">
+  <div class="ic-top">
+    <button class="ic-pill" onclick="minimizeCall()">⌄ Minimize</button>
+    <div class="ic-pill" id="icSimTag">SIM 1</div>
+  </div>
   <div class="ic-name" id="icName">Unknown</div>
   <div class="ic-num" id="icNum"></div>
-  <div class="ic-status" id="icStatus">dialing...</div>
-  <div class="ic-spacer"></div>
+  <div class="ic-status" id="icStatus">Dialing...</div>
+  <div class="ic-avatar" id="icAvatar">?</div>
   <div class="ic-grid">
-    <button class="ic-tile" onclick="this.classList.toggle('on')">mute</button>
-    <button class="ic-tile" onclick="this.classList.toggle('on')">speaker</button>
-    <button class="ic-tile" onclick="this.classList.toggle('on')">hold</button>
-    <button class="ic-tile" onclick="this.classList.toggle('on')">keypad</button>
-    <button class="ic-tile" onclick="this.classList.toggle('on')">add call</button>
-    <button class="ic-tile" onclick="this.classList.toggle('on')">bluetooth</button>
+    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><span>🎙</span>Mute</button>
+    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><span>▦</span>Keypad</button>
+    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><span>🔊</span>Speaker</button>
+    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><span>⏸</span>Hold</button>
+    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><span>＋</span>Add</button>
+    <button class="ic-btn" onclick="addCallNote()"><span>✎</span>Note</button>
   </div>
-  <button class="ic-end" onclick="endPreviewCall()">end call</button>
+  <button class="ic-end" onclick="endCall()">✕</button>
 </div>
 
 <script>
+  const ACCENTS = ["#3B82F6", "#10B981", "#EF4444", "#F59E0B", "#8B5CF6", "#06B6D4"];
+  const AV_GRADS = [
+    "linear-gradient(135deg,#2563EB,#4F46E5)",
+    "linear-gradient(135deg,#059669,#0284C7)",
+    "linear-gradient(135deg,#DC2626,#EA580C)",
+    "linear-gradient(135deg,#7C3AED,#DB2777)",
+    "linear-gradient(135deg,#D97706,#CA8A04)"
+  ];
+
+  const defaultContacts = [
+    { name: "Papa Ji", number: "9313139292", label: "Mobile", note: "" },
+    { name: "Pinki", number: "8287744022", label: "Mobile", note: "" },
+    { name: "Manish", number: "9811223344", label: "Work", note: "3 jumbo packs" },
+    { name: "New Star Waves", number: "9999001122", label: "Work", note: "Tank Road" },
+    { name: "Maa", number: "9810001122", label: "Home", note: "" },
+    { name: "Tanu", number: "9871122334", label: "Mobile", note: "" }
+  ];
   const defaultHistory = [
-    { id: 1, name: "Papa Ji", number: "9313139292", type: "outgoing", time: "Today 09:05" },
-    { id: 2, name: "Pinki", number: "8287744022", type: "missed", time: "Yesterday 21:01" },
-    { id: 3, name: "Manish", number: "9811223344", type: "incoming", time: "Yesterday 18:40" },
-    { id: 4, name: "New Star Waves", number: "9999001122", type: "outgoing", time: "Dec 24 14:15" }
-  ];
-  const defaultSpeed = [
-    { name: "Papa Ji", number: "9313139292" },
-    { name: "Pinki", number: "8287744022" },
-    { name: "Manish", number: "9811223344" },
-    { name: "New Star Waves", number: "9999001122" }
+    { id: 1, name: "Papa Ji", number: "9313139292", type: "outgoing", time: "09:05" },
+    { id: 2, name: "Pinki", number: "8287744022", type: "missed", time: "Yesterday" },
+    { id: 3, name: "Manish", number: "9811223344", type: "incoming", time: "Yesterday" },
+    { id: 4, name: "New Star Waves", number: "9999001122", type: "outgoing", time: "Mon" }
   ];
 
-  let historyData = JSON.parse(localStorage.getItem('wp81_history') || 'null') || defaultHistory;
-  let speedData = JSON.parse(localStorage.getItem('wp81_speed') || 'null') || defaultSpeed;
-  let savedAccent = localStorage.getItem('wp81_accent') || '#1BA1E2';
-  let currentPage = 0;
-  let activeCtx = null;
+  let contacts = JSON.parse(localStorage.getItem('ap_contacts') || 'null') || defaultContacts;
+  let history = JSON.parse(localStorage.getItem('ap_history') || 'null') || defaultHistory;
+  let favs = JSON.parse(localStorage.getItem('ap_favs') || 'null') || defaultContacts.slice(0, 4).map(c => c.number);
+  let blocked = JSON.parse(localStorage.getItem('ap_blocked') || '[]');
+  let settings = JSON.parse(localStorage.getItem('ap_settings') || 'null') || {
+    accent: "#3B82F6", tone: true, haptic: true, confirm: false, format: true, compact: false, sim: 1
+  };
+
+  let curTab = 'keypad';
+  let recentFilter = 'all';
+  let dialNum = '';
+  let editingFav = false;
+  let activeContact = null;
+  let editingOldNum = null;
   let callTimer = null;
-  let callSeconds = 0;
+  let callSec = 0;
+  let audioCtx = null;
 
-  document.documentElement.style.setProperty('--accent', savedAccent);
+  function saveAll() {
+    localStorage.setItem('ap_contacts', JSON.stringify(contacts));
+    localStorage.setItem('ap_history', JSON.stringify(history));
+    localStorage.setItem('ap_favs', JSON.stringify(favs));
+    localStorage.setItem('ap_blocked', JSON.stringify(blocked));
+    localStorage.setItem('ap_settings', JSON.stringify(settings));
+  }
 
-  const track = document.getElementById('track');
-  const headerTrack = document.getElementById('headerTrack');
-  const indFill = document.getElementById('indFill');
-  const viewport = document.getElementById('viewport');
-  const titles = Array.from(document.querySelectorAll('.wp-pivot-title'));
+  function applySettings() {
+    document.documentElement.style.setProperty('--accent', settings.accent);
+    document.documentElement.style.setProperty('--accent-soft', settings.accent + '2E');
+    document.body.classList.toggle('compact-pad', !!settings.compact);
+    document.getElementById('simBtn').textContent = 'SIM ' + settings.sim;
+    ['Compact','Tone','Haptic','Confirm','Format'].forEach(k => {
+      const el = document.getElementById('tgl' + k);
+      if (el) el.classList.toggle('on', !!settings[k.toLowerCase()]);
+    });
+    document.getElementById('accentSwatches').innerHTML = ACCENTS.map(c =>
+      `<div class="swatch ${settings.accent===c?'active':''}" style="background:${c}" onclick="setAccent('${c}')"></div>`
+    ).join('');
+  }
 
+  function toggleSetting(k) {
+    settings[k] = !settings[k];
+    saveAll();
+    applySettings();
+    buzz();
+  }
+  function setAccent(c) {
+    settings.accent = c;
+    saveAll();
+    applySettings();
+    showToast('Theme updated');
+  }
+  function toggleSim() {
+    settings.sim = settings.sim === 1 ? 2 : 1;
+    saveAll();
+    applySettings();
+    showToast('Calling via SIM ' + settings.sim);
+  }
+
+  function buzz() {
+    if (settings.haptic && navigator.vibrate) { try { navigator.vibrate(10); } catch(e) {} }
+  }
+  function playTone(d) {
+    if (!settings.tone) return;
+    try {
+      const fMap = {
+        '1':[697,1209],'2':[697,1336],'3':[697,1477],
+        '4':[770,1209],'5':[770,1336],'6':[770,1477],
+        '7':[852,1209],'8':[852,1336],'9':[852,1477],
+        '*':[941,1209],'0':[941,1336],'#':[941,1477]
+      };
+      const f = fMap[d]; if (!f) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.03, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      g.connect(audioCtx.destination);
+      f.forEach(hz => {
+        const o = audioCtx.createOscillator();
+        o.type = 'sine'; o.frequency.setValueAtTime(hz, now);
+        o.connect(g); o.start(now); o.stop(now + 0.08);
+      });
+    } catch(e) {}
+  }
+
+  function fmtNum(n) {
+    if (!settings.format) return n;
+    const s = String(n || '').replace(/\s+/g, '');
+    if (/^\d{10}$/.test(s)) return s.slice(0,5) + ' ' + s.slice(5);
+    if (/^\+91\d{10}$/.test(s)) return '+91 ' + s.slice(3,8) + ' ' + s.slice(8);
+    return n;
+  }
+  function initials(name) {
+    const p = String(name || '?').trim().split(/\s+/);
+    return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+  }
+  function gradFor(name) {
+    let h = 0; const s = String(name || '');
+    for (let i=0;i<s.length;i++) h = s.charCodeAt(i) + ((h<<5)-h);
+    return AV_GRADS[Math.abs(h) % AV_GRADS.length];
+  }
+  function esc(s) {
+    return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
   function showToast(msg) {
     const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 2100);
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2100);
   }
 
-  function saveState() {
-    localStorage.setItem('wp81_history', JSON.stringify(historyData));
-    localStorage.setItem('wp81_speed', JSON.stringify(speedData));
+  function switchTab(tab) {
+    buzz();
+    curTab = tab;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view' + tab[0].toUpperCase() + tab.slice(1)).classList.add('active');
+    document.getElementById('nav' + tab[0].toUpperCase() + tab.slice(1)).classList.add('active');
+
+    const titles = { keypad:'Keypad', recents:'Recents', contacts:'Contacts', favs:'Favorites', settings:'Settings' };
+    document.getElementById('topTitle').textContent = titles[tab];
+    document.getElementById('subBar').style.display = (tab==='recents'||tab==='contacts') ? 'block' : 'none';
+    document.getElementById('recentChips').style.display = tab==='recents' ? 'flex' : 'none';
+    document.getElementById('btnAddContact').style.display = tab==='contacts' ? 'flex' : 'none';
+    document.getElementById('btnEditFav').style.display = tab==='favs' ? 'flex' : 'none';
+    document.getElementById('searchInput').value = '';
+    if (tab==='recents') renderRecents();
+    if (tab==='contacts') renderContacts();
+    if (tab==='favs') renderFavs();
+    if (tab==='settings') renderBlocked();
   }
 
-  // Exact WP8.1 Parallax Header Offset (glides smoothly to the active giant word)
-  function getHeaderOffset(idx) {
-    const el = titles[idx];
-    return el ? el.offsetLeft : 0;
+  function onSearch() {
+    if (curTab === 'recents') renderRecents();
+    if (curTab === 'contacts') renderContacts();
   }
 
-  function updatePivotTransforms(pageFloat, isDragging) {
-    track.classList.toggle('dragging', isDragging);
-    headerTrack.classList.toggle('dragging', isDragging);
-    indFill.classList.toggle('dragging', isDragging);
-
-    // Move pages (each pane is 33.3333% of track)
-    track.style.transform = `translate3d(${-pageFloat * 33.3333}%, 0, 0)`;
-
-    // Move indicator line
-    indFill.style.transform = `translate3d(${pageFloat * 100}%, 0, 0)`;
-
-    // Interpolate giant header parallax between floor & ceil title
-    const i0 = Math.max(0, Math.min(2, Math.floor(pageFloat)));
-    const i1 = Math.max(0, Math.min(2, Math.ceil(pageFloat)));
-    const frac = pageFloat - i0;
-    const x0 = getHeaderOffset(i0);
-    const x1 = getHeaderOffset(i1);
-    const headerX = x0 + (x1 - x0) * frac;
-    headerTrack.style.transform = `translate3d(${-headerX}px, 0, 0)`;
-  }
-
-  function goToPage(idx) {
-    currentPage = Math.max(0, Math.min(2, idx));
-    titles.forEach((t, i) => t.classList.toggle('active', i === currentPage));
-    updatePivotTransforms(currentPage, false);
-
-    // Trigger subtle WP8.1 stagger slide-in on the active page
-    [0, 1, 2].forEach(i => {
-      const p = document.getElementById('pane' + i);
-      p.classList.remove('active-anim');
-      if (i === currentPage) {
-        void p.offsetWidth;
-        p.classList.add('active-anim');
-      }
-    });
-  }
-
-  // Real-time Finger Drag Swipe with Momentum
-  let dragStartX = 0, dragStartY = 0, isDragging = false, lockAxis = null, lastDx = 0;
-  viewport.addEventListener('touchstart', e => {
-    dragStartX = e.touches[0].clientX;
-    dragStartY = e.touches[0].clientY;
-    isDragging = true;
-    lockAxis = null;
-    lastDx = 0;
-  }, { passive: true });
-
-  viewport.addEventListener('touchmove', e => {
-    if (!isDragging) return;
-    const dx = e.touches[0].clientX - dragStartX;
-    const dy = e.touches[0].clientY - dragStartY;
-    if (!lockAxis) {
-      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-        lockAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      }
-    }
-    if (lockAxis === 'x') {
-      lastDx = dx;
-      const w = viewport.clientWidth || 1;
-      let target = currentPage - dx / w;
-      // Soft edge resistance
-      if (target < 0) target = target * 0.25;
-      if (target > 2) target = 2 + (target - 2) * 0.25;
-      updatePivotTransforms(target, true);
-    }
-  }, { passive: true });
-
-  viewport.addEventListener('touchend', () => {
-    if (!isDragging) return;
-    isDragging = false;
-    if (lockAxis === 'x') {
-      const w = viewport.clientWidth || 1;
-      const threshold = w * 0.16;
-      if (lastDx < -threshold && currentPage < 2) goToPage(currentPage + 1);
-      else if (lastDx > threshold && currentPage > 0) goToPage(currentPage - 1);
-      else goToPage(currentPage);
-    }
-  }, { passive: true });
-
-  function renderHistory() {
-    const wrap = document.getElementById('historyList');
-    if (!historyData.length) {
-      wrap.innerHTML = '<div style="color:#777; font-size:19px; font-weight:300; padding-top:24px;">Calls you make or receive will appear here. Swipe left for keypad.</div>';
+  /* Keypad Logic */
+  function syncDial() {
+    document.getElementById('dialInput').value = fmtNum(dialNum);
+    const ms = document.getElementById('matchStrip');
+    const ql = document.getElementById('quickLinks');
+    if (!dialNum) {
+      ms.innerHTML = '';
+      ql.innerHTML = `<button class="q-link" onclick="pasteNumber()">Paste number</button>`;
       return;
     }
-    wrap.innerHTML = historyData.map((item, idx) => {
-      const arrow = item.type === 'outgoing' ? '↗' : (item.type === 'missed' ? '↙ missed' : '↙');
-      const delay = Math.min(idx * 40, 280);
+    const clean = dialNum.replace(/\D/g, '');
+    const hits = contacts.filter(c => c.number.includes(clean) || c.name.toLowerCase().includes(dialNum.toLowerCase())).slice(0, 3);
+    ms.innerHTML = hits.map(h => `<button class="match-pill" onclick="placeCall('${h.number}','${esc(h.name)}')">${esc(h.name)}</button>`).join('');
+    ql.innerHTML = `
+      <button class="q-link" onclick="openContactForm('${clean}')">Save</button>
+      <button class="q-link" onclick="openWA('${clean}')">WhatsApp</button>
+      <button class="q-link" onclick="window.location.href='sms:${clean}'">SMS</button>
+    `;
+  }
+  function addDigit(d) { buzz(); playTone(d); dialNum += d; syncDial(); }
+  function delDigit() { buzz(); dialNum = dialNum.slice(0, -1); syncDial(); }
+  function clearDial() { buzz(); dialNum = ''; syncDial(); showToast('Cleared'); }
+  async function pasteNumber() {
+    try {
+      const txt = await navigator.clipboard.readText();
+      const num = txt.replace(/[^\d+*#]/g, '');
+      if (num) { dialNum = num; syncDial(); showToast('Pasted'); }
+      else showToast('No number in clipboard');
+    } catch(e) { showToast('Clipboard permission needed'); }
+  }
+  function callFromKeypad() {
+    if (!dialNum) {
+      if (history.length) { dialNum = history[0].number; syncDial(); showToast('Loaded last number'); }
+      else showToast('Enter a number');
+      return;
+    }
+    const clean = dialNum.replace(/\s+/g, '');
+    const hit = contacts.find(c => c.number === clean);
+    placeCall(clean, hit ? hit.name : clean);
+  }
+
+  /* Recents with Grouping & Stats */
+  function setRecentFilter(f, el) {
+    recentFilter = f;
+    document.querySelectorAll('#recentChips .chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderRecents();
+  }
+  function renderRecents() {
+    const q = (document.getElementById('searchInput').value || '').toLowerCase();
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-box"><div class="stat-val">${history.length}</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--red)">${history.filter(x=>x.type==='missed').length}</div><div class="stat-lbl">Missed</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--green)">${history.filter(x=>x.type==='incoming').length}</div><div class="stat-lbl">Incoming</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--accent)">${history.filter(x=>x.type==='outgoing').length}</div><div class="stat-lbl">Outgoing</div></div>
+    `;
+    let list = history.filter(x => (recentFilter==='all' || x.type===recentFilter) && ((x.name||'').toLowerCase().includes(q) || x.number.includes(q)));
+    const el = document.getElementById('recentsList');
+    if (!list.length) { el.innerHTML = '<div style="padding:24px; text-align:center; color:var(--muted);">No calls</div>'; return; }
+    // Group consecutive duplicates
+    const grouped = [];
+    list.forEach(item => {
+      const prev = grouped[grouped.length - 1];
+      if (prev && prev.number === item.number && prev.type === item.type) prev.count++;
+      else grouped.push({ ...item, count: 1 });
+    });
+    el.innerHTML = grouped.map(item => {
+      const isBlk = blocked.includes(item.number);
       return `
-        <div class="hist-row anim-item" style="animation-delay:${delay}ms" data-id="${item.id}">
-          <div class="hist-left" onclick="placeCall('${item.number}', '${escapeHtml(item.name)}')" oncontextmenu="openCtx(${item.id}); return false;">
-            <div class="hist-name ${item.type === 'missed' ? 'missed' : ''}">${escapeHtml(item.name || item.number)}</div>
-            <div class="hist-meta">
-              <span>${arrow}</span>
-              <span>${item.number}</span>
-              <span>• ${item.time}</span>
+        <div class="row" onclick="placeCall('${item.number}','${esc(item.name)}')">
+          <div class="avatar" style="background:${gradFor(item.name||item.number)}">${esc(initials(item.name||item.number))}</div>
+          <div class="row-mid">
+            <div class="row-name ${item.type==='missed'?'missed':''}">
+              ${esc(item.name||fmtNum(item.number))}
+              ${item.count>1 ? `<span class="badge">${item.count}</span>` : ''}
+              ${isBlk ? `<span class="badge spam">Blocked</span>` : ''}
             </div>
+            <div class="row-sub">${item.type==='outgoing'?'↗':item.type==='missed'?'↙ Missed':'↙'} ${fmtNum(item.number)} • ${esc(item.time)}</div>
           </div>
-          <button class="hist-call-btn" onclick="placeCall('${item.number}', '${escapeHtml(item.name)}')">✆</button>
-        </div>
-      `;
+          <div class="row-right">
+            <button class="mini-btn" onclick="event.stopPropagation(); openDetail('${item.number}','${esc(item.name)}')">i</button>
+          </div>
+        </div>`;
     }).join('');
-
-    wrap.querySelectorAll('.hist-left').forEach(el => {
-      let pressTimer;
-      const id = Number(el.parentElement.getAttribute('data-id'));
-      el.addEventListener('touchstart', () => {
-        pressTimer = setTimeout(() => openCtx(id), 520);
-      }, { passive: true });
-      el.addEventListener('touchend', () => clearTimeout(pressTimer));
-      el.addEventListener('touchmove', () => clearTimeout(pressTimer));
-    });
   }
-
-  function renderSpeed() {
-    const grid = document.getElementById('speedGrid');
-    grid.innerHTML = speedData.map((c, idx) => `
-      <div class="speed-tile anim-item" style="animation-delay:${Math.min(idx * 45, 270)}ms" onclick="placeCall('${c.number}', '${escapeHtml(c.name)}')">
-        <div class="speed-name">${escapeHtml(c.name)}</div>
-        <div class="speed-num">${c.number}</div>
-      </div>
-    `).join('');
-  }
-
-  function insertDigit(d) {
-    const inp = document.getElementById('dialInput');
-    const start = inp.selectionStart ?? inp.value.length;
-    const end = inp.selectionEnd ?? inp.value.length;
-    inp.value = inp.value.slice(0, start) + d + inp.value.slice(end);
-    const pos = start + d.length;
-    inp.setSelectionRange(pos, pos);
-    inp.focus();
-  }
-
-  function backspaceAtCursor() {
-    const inp = document.getElementById('dialInput');
-    const start = inp.selectionStart ?? inp.value.length;
-    const end = inp.selectionEnd ?? inp.value.length;
-    if (start !== end) {
-      inp.value = inp.value.slice(0, start) + inp.value.slice(end);
-      inp.setSelectionRange(start, start);
-    } else if (start > 0) {
-      inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
-      inp.setSelectionRange(start - 1, start - 1);
-    }
-    inp.focus();
-  }
-
-  function clearDial() {
-    document.getElementById('dialInput').value = '';
-    showToast('Cleared');
-  }
-
-  function saveCurrentNumber() {
-    const num = document.getElementById('dialInput').value.trim();
-    if (!num) { showToast('Enter a number first'); return; }
-    const name = prompt('Contact name for ' + num + ':');
-    if (name && name.trim()) {
-      speedData.unshift({ name: name.trim(), number: num });
-      saveState();
-      renderSpeed();
-      showToast('Saved to speed dial');
+  function clearHistory() {
+    if (!history.length) return;
+    if (confirm('Clear all call history?')) {
+      history = []; saveAll(); renderRecents(); showToast('History cleared');
     }
   }
 
+  /* Contacts */
+  function renderContacts() {
+    const q = (document.getElementById('searchInput').value || '').toLowerCase();
+    const list = contacts.filter(c => c.name.toLowerCase().includes(q) || c.number.includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+    const el = document.getElementById('contactsList');
+    if (!list.length) { el.innerHTML = '<div style="padding:24px; text-align:center; color:var(--muted);">No contacts found</div>'; return; }
+    const groups = {};
+    list.forEach(c => { const k = (c.name[0]||'#').toUpperCase(); (groups[k]=groups[k]||[]).push(c); });
+    el.innerHTML = Object.keys(groups).sort().map(k => `
+      <div class="alpha-hdr">${k}</div>
+      <div class="card">
+        ${groups[k].map(c => `
+          <div class="row" onclick="openDetail('${c.number}','${esc(c.name)}')">
+            <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
+            <div class="row-mid">
+              <div class="row-name">${esc(c.name)} ${blocked.includes(c.number)?'<span class="badge spam">Blocked</span>':''}</div>
+              <div class="row-sub">${fmtNum(c.number)} • ${esc(c.label||'Mobile')} ${c.note?'• '+esc(c.note):''}</div>
+            </div>
+            <div class="row-right">
+              <button class="mini-btn" onclick="event.stopPropagation(); placeCall('${c.number}','${esc(c.name)}')">✆</button>
+            </div>
+          </div>`).join('')}
+      </div>`).join('');
+  }
+
+  /* Favorites */
+  function toggleEditFav() {
+    editingFav = !editingFav;
+    document.getElementById('favGrid').classList.toggle('editing', editingFav);
+    document.getElementById('btnEditFav').textContent = editingFav ? '✓' : '✎';
+  }
+  function renderFavs() {
+    const el = document.getElementById('favGrid');
+    if (!favs.length) { el.innerHTML = '<div style="grid-column:1/-1; padding:20px; text-align:center; color:var(--muted);">No speed dial contacts</div>'; return; }
+    el.innerHTML = favs.map(num => {
+      const c = contacts.find(x => x.number === num) || { name: num, number: num };
+      return `
+        <div class="fav-card" onclick="placeCall('${c.number}','${esc(c.name)}')">
+          <button class="fav-rm" onclick="event.stopPropagation(); removeFav('${c.number}')">−</button>
+          <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
+          <div class="fav-name">${esc(c.name)}</div>
+          <div class="fav-num">${fmtNum(c.number)}</div>
+        </div>`;
+    }).join('');
+  }
+  function removeFav(num) {
+    favs = favs.filter(x => x !== num); saveAll(); renderFavs(); showToast('Removed from speed dial');
+  }
+
+  /* Blocked List */
+  function renderBlocked() {
+    const el = document.getElementById('blockedList');
+    if (!blocked.length) { el.innerHTML = '<div class="set-row"><div class="set-sub">No blocked numbers</div></div>'; return; }
+    el.innerHTML = blocked.map(n => `
+      <div class="set-row">
+        <div class="set-lbl">${fmtNum(n)}</div>
+        <button class="chip" onclick="toggleBlock('${n}')">Unblock</button>
+      </div>`).join('');
+  }
+  function toggleBlock(num) {
+    if (blocked.includes(num)) { blocked = blocked.filter(x => x !== num); showToast('Unblocked'); }
+    else { blocked.push(num); showToast('Number blocked'); }
+    saveAll(); renderBlocked(); renderContacts(); renderRecents();
+  }
+
+  /* Contact Detail & Form Sheets */
+  function openDetail(num, fallbackName) {
+    const c = contacts.find(x => x.number === num) || { name: fallbackName || num, number: num, label: 'Mobile', note: '' };
+    activeContact = c;
+    document.getElementById('dtAvatar').textContent = initials(c.name);
+    document.getElementById('dtAvatar').style.background = gradFor(c.name);
+    document.getElementById('dtName').textContent = c.name;
+    document.getElementById('dtNum').textContent = fmtNum(c.number) + ' • ' + (c.label || 'Mobile');
+    document.getElementById('dtNote').textContent = c.note || '';
+    document.getElementById('detailSheet').classList.add('open');
+  }
+  function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+  function dtAction(act) {
+    const c = activeContact; if (!c) return;
+    closeSheet('detailSheet');
+    if (act==='call') placeCall(c.number, c.name);
+    else if (act==='wa') openWA(c.number);
+    else if (act==='sms') window.location.href = 'sms:' + c.number;
+    else if (act==='copy') { navigator.clipboard?.writeText(c.number); showToast('Copied'); }
+    else if (act==='fav') {
+      if (!favs.includes(c.number)) { favs.unshift(c.number); saveAll(); renderFavs(); showToast('Added to Favorites'); }
+      else showToast('Already in Favorites');
+    } else if (act==='edit') openContactForm(c.number, c);
+    else if (act==='block') toggleBlock(c.number);
+    else if (act==='delete') {
+      contacts = contacts.filter(x => x.number !== c.number);
+      favs = favs.filter(x => x !== c.number);
+      saveAll(); renderContacts(); renderFavs(); showToast('Deleted');
+    }
+  }
+  function openContactForm(num='', existing=null) {
+    editingOldNum = existing ? existing.number : null;
+    document.getElementById('formTitle').textContent = existing ? 'Edit Contact' : 'New Contact';
+    document.getElementById('fName').value = existing ? existing.name : '';
+    document.getElementById('fNum').value = existing ? existing.number : num;
+    document.getElementById('fLabel').value = existing ? (existing.label || 'Mobile') : 'Mobile';
+    document.getElementById('fNote').value = existing ? (existing.note || '') : '';
+    document.getElementById('formSheet').classList.add('open');
+  }
+  function saveContactForm() {
+    const name = document.getElementById('fName').value.trim();
+    const num = document.getElementById('fNum').value.replace(/\s+/g, '');
+    const label = document.getElementById('fLabel').value;
+    const note = document.getElementById('fNote').value.trim();
+    if (!name || !num) { showToast('Name and number required'); return; }
+    if (editingOldNum) contacts = contacts.filter(c => c.number !== editingOldNum);
+    contacts = contacts.filter(c => c.number !== num);
+    contacts.push({ name, number: num, label, note });
+    saveAll(); closeSheet('formSheet'); renderContacts(); renderFavs(); syncDial();
+    showToast(editingOldNum ? 'Contact updated' : 'Contact saved');
+  }
+  function openWA(num) {
+    let n = String(num || '').replace(/\D/g, '');
+    if (n.length === 10) n = '91' + n;
+    window.open('https://wa.me/' + n, '_blank');
+  }
+
+  /* Call Logic */
   function placeCall(num, name) {
-    const clean = String(num || '').trim();
-    if (!clean) { showToast('Enter a number'); return; }
-    historyData.unshift({
-      id: Date.now(),
-      name: name || clean,
-      number: clean,
-      type: 'outgoing',
-      time: 'Just now'
-    });
-    saveState();
-    renderHistory();
+    const clean = String(num || '').replace(/\s+/g, '');
+    if (!clean) return;
+    if (settings.confirm && !confirm('Call ' + (name || clean) + '?')) return;
+    buzz();
+    history.unshift({ id: Date.now(), name: name || clean, number: clean, type: 'outgoing', time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) });
+    saveAll();
+    if (curTab === 'recents') renderRecents();
 
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall) {
-      window.Capacitor.Plugins.DirectCall.call({ phone: clean, name: name || clean });
-      return;
+    if (window.Capacitor?.Plugins?.DirectCall?.call) {
+      try { window.Capacitor.Plugins.DirectCall.call({ phone: clean, name: name || clean }); return; } catch(e) {}
     }
     if (/Android/i.test(navigator.userAgent) && !window.Capacitor) {
-      window.location.href = 'tel:' + clean;
-      return;
+      window.location.href = 'tel:' + encodeURIComponent(clean); return;
     }
-    openPreviewCall(clean, name || clean);
+    openCallOverlay(clean, name || clean);
   }
-
-  function openPreviewCall(num, name) {
+  function openCallOverlay(num, name) {
+    document.getElementById('icSimTag').textContent = 'SIM ' + settings.sim;
     document.getElementById('icName').textContent = name;
-    document.getElementById('icNum').textContent = num;
-    document.getElementById('icStatus').textContent = 'dialing...';
+    document.getElementById('icNum').textContent = fmtNum(num);
+    document.getElementById('icStatus').textContent = 'Dialing...';
+    document.getElementById('icAvatar').textContent = initials(name);
+    document.getElementById('icAvatar').style.background = gradFor(name);
+    document.getElementById('ogName').textContent = name;
+    document.getElementById('ongoingBar').classList.remove('active');
     document.getElementById('incallOverlay').classList.add('open');
-    callSeconds = 0;
-    clearInterval(callTimer);
+    callSec = 0; clearInterval(callTimer);
     setTimeout(() => {
       callTimer = setInterval(() => {
-        callSeconds++;
-        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-        const s = String(callSeconds % 60).padStart(2, '0');
-        document.getElementById('icStatus').textContent = m + ':' + s;
+        callSec++;
+        const fmt = String(Math.floor(callSec/60)).padStart(2,'0') + ':' + String(callSec%60).padStart(2,'0');
+        document.getElementById('icStatus').textContent = fmt;
+        document.getElementById('ogTime').textContent = fmt;
       }, 1000);
-    }, 1200);
+    }, 900);
   }
-
-  function endPreviewCall() {
+  function minimizeCall() {
+    document.getElementById('incallOverlay').classList.remove('open');
+    document.getElementById('ongoingBar').classList.add('active');
+  }
+  function expandCall() {
+    document.getElementById('ongoingBar').classList.remove('active');
+    document.getElementById('incallOverlay').classList.add('open');
+  }
+  function endCall() {
     clearInterval(callTimer);
     document.getElementById('incallOverlay').classList.remove('open');
+    document.getElementById('ongoingBar').classList.remove('active');
+  }
+  function addCallNote() {
+    const note = prompt('Quick note for this call:');
+    if (note) showToast('Note saved: ' + note);
   }
 
-  function openCtx(id) {
-    const item = historyData.find(x => x.id === id);
-    if (!item) return;
-    activeCtx = item;
-    document.getElementById('ctxName').textContent = item.name || item.number;
-    document.getElementById('ctxNum').textContent = item.number;
-    document.getElementById('ctxModal').classList.add('open');
-  }
-
-  function closeCtx() {
-    document.getElementById('ctxModal').classList.remove('open');
-    activeCtx = null;
-  }
-
-  function ctxAction(act) {
-    if (!activeCtx) return;
-    const item = activeCtx;
-    closeCtx();
-    if (act === 'call') placeCall(item.number, item.name);
-    else if (act === 'copy') {
-      navigator.clipboard?.writeText(item.number);
-      showToast('Copied ' + item.number);
-    } else if (act === 'speed') {
-      speedData.unshift({ name: item.name || item.number, number: item.number });
-      saveState();
-      renderSpeed();
-      showToast('Added to speed dial');
-    } else if (act === 'delete') {
-      historyData = historyData.filter(x => x.id !== item.id);
-      saveState();
-      renderHistory();
-      showToast('Deleted');
-    }
-  }
-
-  function toggleDrawer() {
-    document.getElementById('drawerBg').classList.toggle('open');
-  }
-
-  function setAccent(hex, el) {
-    document.documentElement.style.setProperty('--accent', hex);
-    localStorage.setItem('wp81_accent', hex);
-    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-    el.classList.add('active');
-    toggleDrawer();
-    showToast('Accent updated');
-  }
-
-  function clearHistory() {
-    historyData = [];
-    saveState();
-    renderHistory();
-    toggleDrawer();
-    showToast('History cleared');
-  }
-
+  /* Sync / Backup */
   function syncNativeCallLog() {
-    toggleDrawer();
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall?.getCallLog) {
+    if (window.Capacitor?.Plugins?.DirectCall?.getCallLog) {
       window.Capacitor.Plugins.DirectCall.getCallLog().then(res => {
         if (res && Array.isArray(res.calls) && res.calls.length) {
-          historyData = res.calls;
-          saveState();
-          renderHistory();
-          showToast('Synced ' + res.calls.length + ' calls');
+          history = res.calls; saveAll(); renderRecents(); showToast('Synced ' + res.calls.length + ' calls');
         }
       }).catch(() => showToast('Permission denied'));
-    } else {
-      showToast('Real call log syncs inside Android APK');
-    }
+    } else showToast('Real sync works inside APK');
+  }
+  function exportBackup() {
+    const data = JSON.stringify({ contacts, history, favs, blocked, settings }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'phone-backup.json';
+    a.click();
+    showToast('Backup exported');
+  }
+  function importBackup(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (d.contacts) contacts = d.contacts;
+        if (d.history) history = d.history;
+        if (d.favs) favs = d.favs;
+        if (d.blocked) blocked = d.blocked;
+        if (d.settings) settings = { ...settings, ...d.settings };
+        saveAll(); applySettings(); renderContacts(); renderRecents(); renderFavs(); renderBlocked();
+        showToast('Backup restored');
+      } catch(err) { showToast('Invalid backup file'); }
+    };
+    r.readAsText(f);
   }
 
-  function escapeHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-  }
-
-  renderHistory();
-  renderSpeed();
-  window.addEventListener('resize', () => updatePivotTransforms(currentPage, false));
-  requestAnimationFrame(() => updatePivotTransforms(0, false));
+  applySettings();
+  syncDial();
+  renderRecents();
+  renderContacts();
+  renderFavs();
+  renderBlocked();
 </script>
 </body>
 </html>
