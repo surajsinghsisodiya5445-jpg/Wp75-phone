@@ -1,1 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="glass" data-avatar="squircle">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05070c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>phone — Windows Phone 7.5 Mango</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%231BA1E2'/%3E%3Cpath d='M168 122c-16 0-30 10-36 26-10 26-14 60 10 112 24 52 72 100 124 124 52 24 86 20 112 10 16-6 26-20 26-36v-36c0-14-10-26-24-28l-56-10c-12-2-24 4-30 14l-18 24c-34-18-62-46-80-80l24-18c10-6 16-18 14-30l-10-56c-2-14-14-24-28-24h-28z' fill='%23ffffff'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --safe-top: env(safe-area-inset-top, 12px);
+    --safe-bottom: env(safe-area-inset-bottom, 10px);
+    --accent: #1BA1E2;
+    --bg: #05070c;
+    --bg-card: rgba(255, 255, 255, 0.08);
+    --fg: #ffffff;
+    --fg-sub: rgba(255, 255, 255, 0.62);
+    --fg-dim: rgba(255, 255, 255, 0.30);
+    --avatar-radius: 14px;
+    --font-metro: "Segoe WP", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+    --ease-metro: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
+  html[data-theme="dark"] {
+    --bg: #000000;
+    --bg-card: #141414;
+    --fg: #ffffff;
+    --fg-sub: rgba(255, 255, 255, 0.56);
+    --fg-dim: rgba(255, 255, 255, 0.28);
+  }
+
+  html[data-theme="light"] {
+    --bg: #f6f8fc;
+    --bg-card: rgba(15, 23, 42, 0.07);
+    --fg: #0f172a;
+    --fg-sub: rgba(15, 23, 42, 0.58);
+    --fg-dim: rgba(15, 23, 42, 0.28);
+  }
+
+  html[data-avatar="square"] { --avatar-radius: 0px; }
+  html[data-avatar="squircle"] { --avatar-radius: 14px; }
+  html[data-avatar="circle"] { --avatar-radius: 50%; }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body, #app {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-metro);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #glass-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(circle at 18% 12%, var(--accent), transparent 46%),
+      radial-gradient(circle at 86% 82%, #1BA1E2, transparent 50%);
+    transition: opacity 300ms ease;
+  }
+  html[data-theme="glass"] #glass-ambient { opacity: 0.22; }
+
+  /* ==================== MAIN SCREEN ==================== */
+  #phone-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    transform-origin: left center;
+    transition: transform 320ms var(--ease-metro), opacity 220ms ease;
+  }
+  #phone-screen.is-behind {
+    transform: perspective(900px) rotateY(-36deg) translate3d(-32px, 0, 0) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* GIANT BORDERLESS LIQUID-CHROME "phone" HEADER */
+  #pano-header {
+    padding: max(8px, var(--safe-top)) 16px 4px;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+  #pano-title {
+    font-size: clamp(76px, 22vw, 112px);
+    font-weight: 100;
+    letter-spacing: -0.048em;
+    line-height: 0.84;
+    text-transform: lowercase;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.56) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  html[data-theme="light"] #pano-title {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.48) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* WP7.5 PIVOT TABS (Instant 1-tap + smooth swipe, zero stuck scroll!) */
+  #pivot-tabs {
+    display: flex;
+    gap: 24px;
+    padding: 8px 18px 8px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #pivot-tabs::-webkit-scrollbar { display: none; }
+  .pivot-tab {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-metro);
+    font-size: 30px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+    color: var(--fg-dim);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 200ms ease, transform 180ms var(--ease-spring);
+  }
+  .pivot-tab.is-active {
+    color: var(--fg);
+  }
+  .pivot-tab:active { transform: scale(0.95); }
+
+  /* ==================== HORIZONTAL VIEWPORT (100vw CLEAN PANES, ZERO STUCK) ==================== */
+  #pano-viewport {
+    flex: 1;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+  #pano-viewport::-webkit-scrollbar { display: none; }
+  #pano-track {
+    display: flex;
+    width: 300vw;
+    height: 100%;
+  }
+  .pano-pane {
+    flex: 0 0 100vw;
+    width: 100vw;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-y: contain;
+    padding: 4px 18px calc(92px + var(--safe-bottom));
+    scrollbar-width: none;
+  }
+  .pano-pane::-webkit-scrollbar { display: none; }
+
+  .metro-tilt { transition: transform 120ms var(--ease-spring), opacity 120ms ease; }
+  .metro-tilt:active { transform: scale(0.95); opacity: 0.85; }
+
+  /* ==================== PANE 0: KEYPAD (WP7.5 DIALER) ==================== */
+  #pane-keypad {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: calc(84px + var(--safe-bottom));
+  }
+  .dial-display-wrap {
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4px 0 8px;
+  }
+  .dial-num-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #dial-number {
+    flex: 1;
+    font-size: clamp(32px, 9.5vw, 44px);
+    font-weight: 200;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    min-height: 44px;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    color: var(--fg);
+  }
+  #dial-number::-webkit-scrollbar { display: none; }
+  #dial-number.is-empty { color: var(--fg-dim); font-size: 24px; }
+  #dial-bksp {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #dial-bksp svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* T9 Smart Match Strip */
+  #t9-matches {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-height: 36px;
+    padding: 4px 0 6px;
+  }
+  #t9-matches::-webkit-scrollbar { display: none; }
+  .t9-chip {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .t9-chip b { color: var(--accent); font-weight: 600; }
+
+  /* Authentic WP7.5 Keypad Grid */
+  .kp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 6px 0 12px;
+  }
+  .kp-key {
+    height: clamp(58px, 8.2vh, 72px);
+    border: none;
+    border-radius: 14px;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-family: var(--font-metro);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    transition: transform 90ms var(--ease-spring), background 110ms ease;
+  }
+  html[data-theme="light"] .kp-key {
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  }
+  .kp-key:active {
+    transform: scale(0.93);
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .kp-digit { font-size: 29px; font-weight: 300; line-height: 1; }
+  .kp-letters { font-size: 10px; letter-spacing: 0.12em; color: var(--fg-sub); margin-top: 3px; text-transform: uppercase; }
+  .kp-key:active .kp-letters { color: rgba(255,255,255,0.85); }
+
+  .kp-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    gap: 10px;
+  }
+  .kp-act-btn {
+    height: 52px;
+    border: none;
+    border-radius: 16px;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-family: var(--font-metro);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-transform: lowercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .kp-act-btn.primary {
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 8px 22px rgba(27, 161, 226, 0.34);
+  }
+  .kp-act-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ==================== PANE 1: CALL HISTORY ==================== */
+  .hist-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    cursor: pointer;
+  }
+  .hist-call-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--avatar-radius);
+    background: var(--accent);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .hist-call-circle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .hist-meta { flex: 1; min-width: 0; }
+  .hist-name { font-size: 21px; font-weight: 300; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-sub { font-size: 12px; color: var(--fg-sub); margin-top: 2px; }
+  .hist-sub .is-missed { color: #ef4444; }
+  .hist-wa-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ==================== PANE 2: SPEED DIAL (WP7.5 LIVE TILES) ==================== */
+  .speed-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .speed-tile {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--avatar-radius);
+    background: var(--accent);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  }
+  .speed-ini { font-size: 40px; font-weight: 200; opacity: 0.92; }
+  .speed-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.68) 100%);
+    pointer-events: none;
+  }
+  .speed-info {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+  }
+  .speed-name { font-size: 15px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .speed-num { font-size: 11px; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ==================== WP7.5 CALLING SCREEN OVERLAY ==================== */
+  #calling-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: #04070d;
+    color: #ffffff;
+    padding: calc(max(24px, var(--safe-top)) + 16px) 22px calc(max(22px, var(--safe-bottom)) + 12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    pointer-events: none;
+    transform: perspective(900px) rotateY(32deg) translate3d(36px, 0, 0);
+    transform-origin: left center;
+    transition: transform 300ms var(--ease-metro), opacity 200ms ease;
+  }
+  #calling-screen.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: perspective(900px) rotateY(0deg) translate3d(0, 0, 0);
+  }
+  .call-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .call-name { font-size: clamp(36px, 11vw, 52px); font-weight: 200; line-height: 1.06; margin-top: 6px; letter-spacing: -0.025em; }
+  .call-num { font-size: 17px; font-weight: 300; color: rgba(255,255,255,0.68); margin-top: 6px; }
+  .call-status { font-size: 14px; color: var(--accent); margin-top: 10px; text-transform: lowercase; }
+  .call-avatar-big {
+    width: 126px;
+    height: 126px;
+    border-radius: var(--avatar-radius);
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 200;
+    margin: 24px auto;
+    box-shadow: 0 18px 42px rgba(27, 161, 226, 0.32);
+  }
+  .call-end-btn {
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    background: #e51400;
+    color: #ffffff;
+    font-family: var(--font-metro);
+    font-size: 18px;
+    font-weight: 500;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+
+  /* ==================== SETTINGS SUB-PAGE ==================== */
+  .sub-page {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding-top: max(12px, var(--safe-top));
+    opacity: 0;
+    pointer-events: none;
+    transform: perspective(900px) rotateY(42deg) translate3d(44px, 0, 0);
+    transform-origin: left center;
+    transition: transform 340ms var(--ease-metro), opacity 220ms ease;
+  }
+  .sub-page.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: perspective(900px) rotateY(0deg) translate3d(0, 0, 0);
+  }
+  .sub-head { padding: 4px 20px 8px; }
+  .sub-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+  .sub-title { font-size: 44px; font-weight: 200; line-height: 1.05; margin-top: 2px; }
+  .sub-scroll { flex: 1; overflow-y: auto; padding: 8px 20px calc(96px + var(--safe-bottom)); scrollbar-width: none; }
+  .sub-scroll::-webkit-scrollbar { display: none; }
+
+  .form-lbl { font-size: 12px; color: var(--fg-sub); text-transform: lowercase; margin: 14px 0 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .grp-chip {
+    padding: 7px 13px;
+    border-radius: 12px;
+    border: none;
+    background: var(--bg-card);
+    color: var(--fg);
+    font-family: var(--font-metro);
+    font-size: 13px;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .grp-chip.is-on { background: var(--accent); color: #ffffff; }
+  .metro-btn {
+    height: 42px;
+    padding: 0 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 14px;
+    color: #ffffff;
+    font-family: var(--font-metro);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .metro-btn.outline { background: var(--bg-card); color: var(--fg); }
+  .accent-swatches { display: flex; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
+  .swatch { width: 32px; height: 32px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
+  .swatch.is-on { border-color: var(--fg); transform: scale(1.1); }
+
+  /* ==================== FLOATING GLASS BOTTOM PILL ==================== */
+  #wp-appbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    pointer-events: none;
+    padding: 0 16px max(12px, var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .glass-dock-pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: linear-gradient(150deg, rgba(24, 32, 46, 0.88), rgba(10, 14, 22, 0.82));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  }
+  html[data-theme="light"] .glass-dock-pill {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(236, 242, 252, 0.90));
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  }
+  .ab-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    font-size: 15px;
+    letter-spacing: 2px;
+    transition: transform 140ms var(--ease-spring), background 120ms ease;
+  }
+  html[data-theme="light"] .ab-btn { background: rgba(15, 23, 42, 0.08); }
+  .ab-btn:active { transform: scale(0.86); background: var(--accent); color: #ffffff; }
+  .ab-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #ab-drawer {
+    pointer-events: auto;
+    width: min(260px, 82vw);
+    margin-bottom: 10px;
+    border-radius: 22px;
+    background: rgba(16, 22, 32, 0.96);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+    transition: max-height 240ms var(--ease-metro), opacity 180ms ease, transform 240ms var(--ease-metro);
+    padding: 0 18px;
+  }
+  html[data-theme="light"] #ab-drawer { background: rgba(255, 255, 255, 0.97); }
+  #wp-appbar.is-expanded #ab-drawer {
+    max-height: 240px;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    padding: 8px 18px 10px;
+  }
+  .ab-menu-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--fg);
+    font-family: var(--font-metro);
+    font-size: 18px;
+    font-weight: 300;
+    padding: 9px 0;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+
+  #wp-toast {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--accent);
+    color: #ffffff;
+    padding: calc(max(10px, var(--safe-top)) + 4px) 18px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    transform: translate3d(0, -110%, 0);
+    transition: transform 240ms var(--ease-spring);
+    pointer-events: none;
+  }
+  #wp-toast.show { transform: translate3d(0, 0, 0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="glass-ambient"></div>
+
+  <section id="phone-screen">
+    <header id="pano-header">
+      <div id="pano-title">phone</div>
+    </header>
+
+    <div id="pivot-tabs">
+      <button class="pivot-tab is-active" data-pane="0" type="button">keypad</button>
+      <button class="pivot-tab" data-pane="1" type="button">history</button>
+      <button class="pivot-tab" data-pane="2" type="button">speed dial</button>
+    </div>
+
+    <div id="pano-viewport">
+      <div id="pano-track">
+        <!-- PANE 0: KEYPAD -->
+        <div id="pane-keypad" class="pano-pane">
+          <div class="dial-display-wrap">
+            <div class="dial-num-row">
+              <div id="dial-number" class="is-empty">enter number</div>
+              <button id="dial-bksp" class="metro-tilt" type="button" aria-label="Backspace">
+                <svg viewBox="0 0 24 24"><path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/><path d="M17 10l-4 4M13 10l4 4"/></svg>
+              </button>
+            </div>
+            <div id="t9-matches"></div>
+          </div>
+
+          <div>
+            <div id="kp-grid" class="kp-grid">
+              <button class="kp-key" data-k="1" type="button"><span class="kp-digit">1</span><span class="kp-letters">o_o</span></button>
+              <button class="kp-key" data-k="2" type="button"><span class="kp-digit">2</span><span class="kp-letters">abc</span></button>
+              <button class="kp-key" data-k="3" type="button"><span class="kp-digit">3</span><span class="kp-letters">def</span></button>
+              <button class="kp-key" data-k="4" type="button"><span class="kp-digit">4</span><span class="kp-letters">ghi</span></button>
+              <button class="kp-key" data-k="5" type="button"><span class="kp-digit">5</span><span class="kp-letters">jkl</span></button>
+              <button class="kp-key" data-k="6" type="button"><span class="kp-digit">6</span><span class="kp-letters">mno</span></button>
+              <button class="kp-key" data-k="7" type="button"><span class="kp-digit">7</span><span class="kp-letters">pqrs</span></button>
+              <button class="kp-key" data-k="8" type="button"><span class="kp-digit">8</span><span class="kp-letters">tuv</span></button>
+              <button class="kp-key" data-k="9" type="button"><span class="kp-digit">9</span><span class="kp-letters">wxyz</span></button>
+              <button class="kp-key" data-k="*" type="button"><span class="kp-digit">*</span><span class="kp-letters">&nbsp;</span></button>
+              <button class="kp-key" data-k="0" type="button"><span class="kp-digit">0</span><span class="kp-letters">+</span></button>
+              <button class="kp-key" data-k="#" type="button"><span class="kp-digit">#</span><span class="kp-letters">&nbsp;</span></button>
+            </div>
+
+            <div class="kp-actions">
+              <button id="kp-wa-btn" class="kp-act-btn metro-tilt" type="button">whatsapp</button>
+              <button id="kp-call-btn" class="kp-act-btn primary metro-tilt" type="button">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                call
+              </button>
+              <button id="kp-save-btn" class="kp-act-btn metro-tilt" type="button">save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 1: HISTORY -->
+        <div id="pane-history" class="pano-pane">
+          <div id="history-list"></div>
+        </div>
+
+        <!-- PANE 2: SPEED DIAL -->
+        <div id="pane-speed" class="pano-pane">
+          <div id="speed-grid" class="speed-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== WP7.5 CALLING OVERLAY ==================== -->
+  <section id="calling-screen">
+    <div>
+      <div class="call-kicker">WINDOWS PHONE</div>
+      <div id="call-name" class="call-name">Calling...</div>
+      <div id="call-num" class="call-num"></div>
+      <div id="call-status" class="call-status">dialing directly...</div>
+    </div>
+    <div id="call-avatar" class="call-avatar-big">P</div>
+    <button id="call-end-btn" class="call-end-btn metro-tilt" type="button">close screen</button>
+  </section>
+
+  <!-- ==================== SETTINGS SUB-PAGE ==================== -->
+  <section id="settings-page" class="sub-page">
+    <div class="sub-head">
+      <div class="sub-kicker">SETTINGS</div>
+      <div class="sub-title">phone</div>
+    </div>
+    <div class="sub-scroll">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+        <button id="s-sync-contacts" class="metro-btn" style="text-align:left;" type="button">sync phone contacts (for T9 &amp; caller name)</button>
+        <button id="s-add-speed" class="metro-btn outline" style="text-align:left;" type="button">add number to speed dial</button>
+        <button id="s-clear-history" class="metro-btn outline" style="text-align:left;color:#ef4444;" type="button">clear call history</button>
+      </div>
+      <div class="form-lbl">appearance mode</div>
+      <div class="chip-row">
+        <button id="th-glass" class="grp-chip is-on" type="button">liquid glass</button>
+        <button id="th-dark" class="grp-chip" type="button">amoled dark</button>
+        <button id="th-light" class="grp-chip" type="button">light</button>
+      </div>
+      <div class="form-lbl">tile shape</div>
+      <div class="chip-row">
+        <button id="av-square" class="grp-chip" type="button">wp7 square</button>
+        <button id="av-squircle" class="grp-chip is-on" type="button">ios squircle</button>
+        <button id="av-circle" class="grp-chip" type="button">circle</button>
+      </div>
+      <div class="form-lbl">vibrations / haptics</div>
+      <div class="chip-row">
+        <button id="vib-off" class="grp-chip is-on" type="button">off (silent)</button>
+        <button id="vib-on" class="grp-chip" type="button">on</button>
+      </div>
+      <div class="form-lbl">accent color</div>
+      <div id="accent-swatches" class="accent-swatches"></div>
+    </div>
+  </section>
+
+  <!-- ==================== FLOATING GLASS BOTTOM PILL ==================== -->
+  <footer id="wp-appbar">
+    <div id="ab-drawer">
+      <button id="m-sync" class="ab-menu-item" type="button">sync contacts</button>
+      <button id="m-open-people" class="ab-menu-item" type="button">open people hub</button>
+      <button id="m-settings" class="ab-menu-item" type="button">settings</button>
+    </div>
+    <div class="glass-dock-pill">
+      <button id="ab-keypad" class="ab-btn" aria-label="Keypad">
+        <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/></svg>
+      </button>
+      <button id="ab-history" class="ab-btn" aria-label="History">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      </button>
+      <button id="ab-more" class="ab-btn" aria-label="More">•••</button>
+    </div>
+  </footer>
+
+  <div id="wp-toast"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  window.addEventListener("error", (e) => { if (e && e.preventDefault) e.preventDefault(); });
+  window.addEventListener("unhandledrejection", (e) => { if (e && e.preventDefault) e.preventDefault(); });
+
+  const IDB_NAME = "wp75_phone_clean_db";
+  const IDB_STORE = "kv";
+  const FALLBACK_KEY = "wp75_phone_v1";
+  const ACCENTS = ["#1BA1E2", "#F09609", "#339933", "#E51400", "#D80073", "#AA00FF", "#00ABA9", "#A4C400"];
+  const TILE_COLORS = ["#1E88E5", "#E67E22", "#2E9E6B", "#C2185B", "#7E57C2", "#0097A7", "#D84315", "#5C6BC0"];
+  const T9_MAP = { a:"2",b:"2",c:"2",d:"3",e:"3",f:"3",g:"4",h:"4",i:"4",j:"5",k:"5",l:"5",m:"6",n:"6",o:"6",p:"7",q:"7",r:"7",s:"7",t:"8",u:"8",v:"8",w:"9",x:"9",y:"9",z:"9" };
+
+  const DEFAULT_DATA = {
+    theme: "glass",
+    accent: "#1BA1E2",
+    avatarStyle: "squircle",
+    haptics: false,
+    contacts: [
+      { id: "c1", name: "Papa Ji", phone: "+919811000001" },
+      { id: "c2", name: "Maa", phone: "+919811000002" },
+      { id: "c3", name: "Tanu", phone: "+919811000003" },
+      { id: "c4", name: "Manish Tank Road", phone: "+919811000006" }
+    ],
+    speedDial: [
+      { id: "s1", name: "Papa Ji", phone: "+919811000001" },
+      { id: "s2", name: "Maa", phone: "+919811000002" }
+    ],
+    history: [
+      { id: "h1", name: "Papa Ji", phone: "+919811000001", type: "outgoing", ts: Date.now() - 1800000 },
+      { id: "h2", name: "Maa", phone: "+919811000002", type: "outgoing", ts: Date.now() - 5400000 }
+    ]
+  };
+
+  let idbConn = null;
+  function openIDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) return resolve(null);
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => { idbConn = req.result; resolve(idbConn); };
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+  async function idbLoad() {
+    const conn = idbConn || await openIDB();
+    if (!conn) {
+      try { const r = localStorage.getItem(FALLBACK_KEY); return r ? { ...DEFAULT_DATA, ...JSON.parse(r) } : JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+      catch (_) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+    }
+    return new Promise((resolve) => {
+      try {
+        const req = conn.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get("state");
+        req.onsuccess = () => resolve(req.result ? { ...DEFAULT_DATA, ...req.result } : JSON.parse(JSON.stringify(DEFAULT_DATA)));
+        req.onerror = () => resolve(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+      } catch (_) { resolve(JSON.parse(JSON.stringify(DEFAULT_DATA))); }
+    });
+  }
+  let _saveT = null;
+  function saveData() {
+    clearTimeout(_saveT);
+    _saveT = setTimeout(async () => {
+      const conn = idbConn || await openIDB();
+      if (conn) {
+        try { conn.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(db, "state"); return; } catch (_) {}
+      }
+      try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(db)); } catch (_) {}
+    }, 200);
+  }
+
+  let db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    phoneScreen: $("phone-screen"),
+    pivotTabs: $("pivot-tabs"),
+    panoViewport: $("pano-viewport"),
+    dialNumber: $("dial-number"),
+    dialBksp: $("dial-bksp"),
+    t9Matches: $("t9-matches"),
+    kpGrid: $("kp-grid"),
+    kpWaBtn: $("kp-wa-btn"),
+    kpCallBtn: $("kp-call-btn"),
+    kpSaveBtn: $("kp-save-btn"),
+    historyList: $("history-list"),
+    speedGrid: $("speed-grid"),
+    callingScreen: $("calling-screen"),
+    callName: $("call-name"),
+    callNum: $("call-num"),
+    callStatus: $("call-status"),
+    callAvatar: $("call-avatar"),
+    callEndBtn: $("call-end-btn"),
+    settingsPage: $("settings-page"),
+    sSyncContacts: $("s-sync-contacts"),
+    sAddSpeed: $("s-add-speed"),
+    sClearHistory: $("s-clear-history"),
+    thGlass: $("th-glass"),
+    thDark: $("th-dark"),
+    thLight: $("th-light"),
+    avSquare: $("av-square"),
+    avSquircle: $("av-squircle"),
+    avCircle: $("av-circle"),
+    vibOff: $("vib-off"),
+    vibOn: $("vib-on"),
+    accentSwatches: $("accent-swatches"),
+    appbar: $("wp-appbar"),
+    abKeypad: $("ab-keypad"),
+    abHistory: $("ab-history"),
+    abMore: $("ab-more"),
+    mSync: $("m-sync"),
+    mOpenPeople: $("m-open-people"),
+    mSettings: $("m-settings"),
+    toast: $("wp-toast")
+  };
+
+  let dialed = "";
+  let activePane = 0;
+  let settingsOpen = false;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+  }
+  function haptic(light) {
+    if (!db.haptics) return;
+    try {
+      const capH = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+      if (capH) { capH.impact({ style: light ? "LIGHT" : "MEDIUM" }).catch(() => {}); return; }
+      if (navigator.vibrate) navigator.vibrate(light ? 10 : 16);
+    } catch (_) {}
+  }
+  function cleanPhone(p) { return String(p || "").replace(/[^\d+*#]/g, ""); }
+  function waPhone(p) { let d = String(p || "").replace(/\D/g, ""); if (d.length === 10) d = "91" + d; return d; }
+  function getInitials(name) {
+    const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  function colorForName(name) {
+    let h = 0;
+    for (let i = 0; i < String(name || "").length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+    return TILE_COLORS[Math.abs(h) % TILE_COLORS.length];
+  }
+  function toT9(str) {
+    return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "").split("").map((ch) => T9_MAP[ch] || ch).join("");
+  }
+  function relTime(ts) {
+    const d = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (d < 60) return "just now";
+    if (d < 3600) return `${Math.floor(d / 60)}m ago`;
+    if (d < 86400) return `${Math.floor(d / 3600)}h ago`;
+    return `${Math.floor(d / 86400)}d ago`;
+  }
+  function findContactName(num) {
+    const clean = cleanPhone(num).slice(-10);
+    if (!clean) return "";
+    const hit = db.contacts.find((c) => cleanPhone(c.phone).endsWith(clean));
+    return hit ? hit.name : "";
+  }
+
+  function applyTheme() {
+    const th = db.theme || "glass";
+    document.documentElement.setAttribute("data-theme", th);
+    document.documentElement.setAttribute("data-avatar", db.avatarStyle || "squircle");
+    document.documentElement.style.setProperty("--accent", db.accent || "#1BA1E2");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", th === "light" ? "#f6f8fc" : th === "dark" ? "#000000" : "#05070c");
+    el.thGlass.classList.toggle("is-on", th === "glass");
+    el.thDark.classList.toggle("is-on", th === "dark");
+    el.thLight.classList.toggle("is-on", th === "light");
+    el.avSquare.classList.toggle("is-on", db.avatarStyle === "square");
+    el.avSquircle.classList.toggle("is-on", db.avatarStyle !== "square" && db.avatarStyle !== "circle");
+    el.avCircle.classList.toggle("is-on", db.avatarStyle === "circle");
+    el.vibOff.classList.toggle("is-on", !db.haptics);
+    el.vibOn.classList.toggle("is-on", !!db.haptics);
+
+    el.accentSwatches.innerHTML = "";
+    ACCENTS.forEach((col) => {
+      const s = document.createElement("div");
+      s.className = "swatch" + (col.toLowerCase() === String(db.accent).toLowerCase() ? " is-on" : "");
+      s.style.background = col;
+      s.addEventListener("click", () => { db.accent = col; saveData(); applyTheme(); haptic(true); });
+      el.accentSwatches.appendChild(s);
+    });
+  }
+
+  /* ==================== DIRECT CALL ENGINE (NATIVE ACTION_CALL + WP7.5 CALL SCREEN) ==================== */
+  let callCloseTimer = null;
+  async function placeCall(rawNumber, explicitName) {
+    const num = cleanPhone(rawNumber);
+    if (!num) { showToast("enter a number first"); return; }
+    const displayName = explicitName || findContactName(num) || num;
+
+    db.history.unshift({ id: "h_" + Date.now(), name: displayName, phone: num, type: "outgoing", ts: Date.now() });
+    if (db.history.length > 80) db.history.length = 80;
+    saveData();
+    renderHistory();
+
+    el.callName.textContent = displayName;
+    el.callNum.textContent = displayName === num ? "mobile" : num;
+    el.callAvatar.textContent = getInitials(displayName);
+    el.callAvatar.style.background = colorForName(displayName);
+    el.callStatus.textContent = "connecting call directly...";
+    el.callingScreen.classList.add("is-open");
+
+    clearTimeout(callCloseTimer);
+    callCloseTimer = setTimeout(() => { el.callingScreen.classList.remove("is-open"); }, 4200);
+
+    try {
+      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
+      if (capCall && capCall.call) {
+        await capCall.call({ number: num });
+        return;
+      }
+    } catch (_) {}
+    // Fallback if running in browser or permission denied
+    window.location.href = `tel:${num}`;
+  }
+  el.callEndBtn.addEventListener("click", () => {
+    clearTimeout(callCloseTimer);
+    el.callingScreen.classList.remove("is-open");
+  });
+
+  /* ==================== PIVOT NAVIGATION ==================== */
+  function syncTabs() {
+    const tabs = el.pivotTabs.children;
+    for (let i = 0; i < tabs.length; i++) tabs[i].classList.toggle("is-active", i === activePane);
+  }
+  function setPane(idx) {
+    activePane = Math.max(0, Math.min(2, idx));
+    syncTabs();
+    el.panoViewport.scrollTo({ left: activePane * window.innerWidth, behavior: "smooth" });
+  }
+  el.pivotTabs.addEventListener("click", (e) => {
+    const b = e.target.closest(".pivot-tab[data-pane]");
+    if (!b) return;
+    haptic(true);
+    setPane(Number(b.dataset.pane));
+  });
+  el.panoViewport.addEventListener("scroll", () => {
+    const idx = Math.max(0, Math.min(2, Math.round((el.panoViewport.scrollLeft || 0) / (window.innerWidth || 360))));
+    if (idx !== activePane) { activePane = idx; syncTabs(); }
+  }, { passive: true });
+
+  /* ==================== KEYPAD + T9 SMART SEARCH ==================== */
+  function updateDialDisplay() {
+    if (!dialed) {
+      el.dialNumber.textContent = "enter number";
+      el.dialNumber.classList.add("is-empty");
+    } else {
+      el.dialNumber.textContent = dialed;
+      el.dialNumber.classList.remove("is-empty");
+      el.dialNumber.scrollLeft = el.dialNumber.scrollWidth;
+    }
+    renderT9();
+  }
+
+  function renderT9() {
+    el.t9Matches.innerHTML = "";
+    const q = dialed.replace(/\D/g, "");
+    if (!q) return;
+    const frag = document.createDocumentFragment();
+    let count = 0;
+    for (let i = 0; i < db.contacts.length && count < 6; i++) {
+      const c = db.contacts[i];
+      const numDigits = String(c.phone || "").replace(/\D/g, "");
+      if (numDigits.includes(q) || toT9(c.name).includes(q)) {
+        const chip = document.createElement("div");
+        chip.className = "t9-chip metro-tilt";
+        chip.innerHTML = `<span>${c.name}</span><b>${c.phone}</b>`;
+        chip.addEventListener("click", () => { haptic(true); placeCall(c.phone, c.name); });
+        frag.appendChild(chip);
+        count++;
+      }
+    }
+    el.t9Matches.appendChild(frag);
+  }
+
+  let zeroHoldTimer = null;
+  let zeroHeld = false;
+  el.kpGrid.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest(".kp-key[data-k]");
+    if (!btn) return;
+    if (btn.dataset.k === "0") {
+      zeroHeld = false;
+      zeroHoldTimer = setTimeout(() => { zeroHeld = true; dialed += "+"; haptic(false); updateDialDisplay(); }, 420);
+    }
+  });
+  el.kpGrid.addEventListener("pointerup", () => clearTimeout(zeroHoldTimer));
+  el.kpGrid.addEventListener("pointercancel", () => clearTimeout(zeroHoldTimer));
+  el.kpGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".kp-key[data-k]");
+    if (!btn) return;
+    if (btn.dataset.k === "0" && zeroHeld) { zeroHeld = false; return; }
+    haptic(true);
+    dialed += btn.dataset.k;
+    updateDialDisplay();
+  });
+
+  let bkspTimer = null;
+  el.dialBksp.addEventListener("pointerdown", () => {
+    bkspTimer = setTimeout(() => { dialed = ""; haptic(false); updateDialDisplay(); }, 450);
+  });
+  el.dialBksp.addEventListener("pointerup", () => clearTimeout(bkspTimer));
+  el.dialBksp.addEventListener("pointercancel", () => clearTimeout(bkspTimer));
+  el.dialBksp.addEventListener("click", () => {
+    haptic(true);
+    dialed = dialed.slice(0, -1);
+    updateDialDisplay();
+  });
+
+  el.kpCallBtn.addEventListener("click", () => {
+    haptic(false);
+    if (!dialed && db.history.length) {
+      dialed = db.history[0].phone;
+      updateDialDisplay();
+      return;
+    }
+    placeCall(dialed);
+  });
+  el.kpWaBtn.addEventListener("click", () => {
+    if (!dialed) { showToast("enter a number first"); return; }
+    window.open(`https://wa.me/${waPhone(dialed)}`, "_blank");
+  });
+  el.kpSaveBtn.addEventListener("click", () => {
+    if (!dialed) { showToast("enter a number first"); return; }
+    const name = prompt(`Save ${dialed} as:`);
+    if (name && name.trim()) {
+      db.contacts.push({ id: "c_" + Date.now(), name: name.trim(), phone: dialed });
+      saveData();
+      renderT9();
+      showToast(`saved ${name.trim()}`);
+    }
+  });
+
+  /* ==================== HISTORY & SPEED DIAL ==================== */
+  function renderHistory() {
+    el.historyList.innerHTML = "";
+    if (!db.history.length) {
+      el.historyList.innerHTML = `<div style="color:var(--fg-sub);font-size:15px;padding:16px 0;">no recent calls yet.</div>`;
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    db.history.slice(0, 50).forEach((h) => {
+      const row = document.createElement("div");
+      row.className = "hist-item metro-tilt";
+      row.innerHTML = `
+        <div class="hist-call-circle" style="background:${colorForName(h.name)};">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="hist-meta">
+          <div class="hist-name">${h.name || h.phone}</div>
+          <div class="hist-sub">${h.phone} • ${relTime(h.ts)}</div>
+        </div>
+        <button class="hist-wa-btn" type="button">WA</button>
+      `;
+      row.querySelector(".hist-wa-btn").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.open(`https://wa.me/${waPhone(h.phone)}`, "_blank");
+      });
+      row.addEventListener("click", () => { haptic(true); placeCall(h.phone, h.name); });
+      frag.appendChild(row);
+    });
+    el.historyList.appendChild(frag);
+  }
+
+  function renderSpeedDial() {
+    el.speedGrid.innerHTML = "";
+    const list = db.speedDial || [];
+    if (!list.length) {
+      el.speedGrid.innerHTML = `<div style="color:var(--fg-sub);font-size:15px;grid-column:1/-1;">add favorite numbers from Settings to 1-tap call.</div>`;
+      return;
+    }
+    list.forEach((s) => {
+      const tile = document.createElement("div");
+      tile.className = "speed-tile metro-tilt";
+      tile.style.background = colorForName(s.name);
+      tile.innerHTML = `<div class="speed-ini">${getInitials(s.name)}</div><div class="speed-scrim"></div><div class="speed-info"><div class="speed-name">${s.name}</div><div class="speed-num">${s.phone}</div></div>`;
+      tile.addEventListener("click", () => { haptic(true); placeCall(s.phone, s.name); });
+      el.speedGrid.appendChild(tile);
+    });
+  }
+
+  /* ==================== CONTACT SYNC (FOR T9 MATCHING) ==================== */
+  async function syncContacts() {
+    el.appbar.classList.remove("is-expanded");
+    const capC = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Contacts;
+    if (!capC) { showToast("works inside installed APK"); return; }
+    showToast("syncing contacts for T9...");
+    try {
+      if (capC.requestPermissions) await capC.requestPermissions();
+      const res = await capC.getContacts({ projection: { name: true, phones: true } });
+      const mapped = (res.contacts || [])
+        .map((c, i) => ({
+          id: "dev_" + (c.contactId || i),
+          name: (c.name && c.name.display) || "",
+          phone: (c.phones && c.phones[0] && c.phones[0].number) || ""
+        }))
+        .filter((c) => c.name && c.phone);
+      if (mapped.length) {
+        db.contacts = mapped;
+        saveData();
+        showToast(`synced ${mapped.length} contacts for T9`);
+      } else {
+        showToast("no contacts found");
+      }
+    } catch (_) {
+      showToast("contacts permission denied");
+    }
+  }
+
+  /* ==================== SETTINGS & BOTTOM PILL ==================== */
+  function openSettings() {
+    settingsOpen = true;
+    el.appbar.classList.remove("is-expanded");
+    el.phoneScreen.classList.add("is-behind");
+    el.settingsPage.classList.add("is-open");
+    try { history.pushState({ wp: "settings" }, ""); } catch (_) {}
+  }
+  function closeSettings() {
+    settingsOpen = false;
+    el.settingsPage.classList.remove("is-open");
+    el.phoneScreen.classList.remove("is-behind");
+  }
+
+  el.sSyncContacts.addEventListener("click", syncContacts);
+  el.sAddSpeed.addEventListener("click", () => {
+    const name = prompt("Name for Speed Dial:");
+    if (!name || !name.trim()) return;
+    const phone = prompt(`Phone number for ${name.trim()}:`);
+    if (!phone || !phone.trim()) return;
+    db.speedDial.push({ id: "s_" + Date.now(), name: name.trim(), phone: phone.trim() });
+    saveData();
+    renderSpeedDial();
+    showToast("added to speed dial");
+  });
+  el.sClearHistory.addEventListener("click", () => { db.history = []; saveData(); renderHistory(); showToast("call history cleared"); });
+  el.thGlass.addEventListener("click", () => { db.theme = "glass"; saveData(); applyTheme(); });
+  el.thDark.addEventListener("click", () => { db.theme = "dark"; saveData(); applyTheme(); });
+  el.thLight.addEventListener("click", () => { db.theme = "light"; saveData(); applyTheme(); });
+  el.avSquare.addEventListener("click", () => { db.avatarStyle = "square"; saveData(); applyTheme(); });
+  el.avSquircle.addEventListener("click", () => { db.avatarStyle = "squircle"; saveData(); applyTheme(); });
+  el.avCircle.addEventListener("click", () => { db.avatarStyle = "circle"; saveData(); applyTheme(); });
+  el.vibOff.addEventListener("click", () => { db.haptics = false; saveData(); applyTheme(); });
+  el.vibOn.addEventListener("click", () => { db.haptics = true; saveData(); applyTheme(); haptic(true); });
+
+  el.abKeypad.addEventListener("click", () => { el.appbar.classList.remove("is-expanded"); setPane(0); });
+  el.abHistory.addEventListener("click", () => { el.appbar.classList.remove("is-expanded"); setPane(1); });
+  el.abMore.addEventListener("click", (e) => { e.stopPropagation(); el.appbar.classList.toggle("is-expanded"); });
+  document.addEventListener("click", (e) => { if (el.appbar.classList.contains("is-expanded") && !e.target.closest("#wp-appbar")) el.appbar.classList.remove("is-expanded"); });
+  el.mSync.addEventListener("click", syncContacts);
+  el.mOpenPeople.addEventListener("click", () => { el.appbar.classList.remove("is-expanded"); window.location.href = "wppeople://open"; });
+  el.mSettings.addEventListener("click", openSettings);
+
+  /* ==================== DEEP LINK RECEIVER FROM PEOPLE HUB (wpphone://call?num=...&name=...) ==================== */
+  function handleIncomingUrl(urlStr) {
+    if (!urlStr) return;
+    try {
+      const u = new URL(urlStr);
+      const num = u.searchParams.get("num") || u.searchParams.get("number") || "";
+      const name = u.searchParams.get("name") || "";
+      if (num) {
+        dialed = cleanPhone(num);
+        updateDialDisplay();
+        setPane(0);
+        setTimeout(() => placeCall(dialed, name), 140);
+      }
+    } catch (_) {}
+  }
+
+  function handleBack() {
+    if (el.callingScreen.classList.contains("is-open")) { el.callingScreen.classList.remove("is-open"); return true; }
+    if (el.appbar.classList.contains("is-expanded")) { el.appbar.classList.remove("is-expanded"); return true; }
+    if (settingsOpen) { closeSettings(); return true; }
+    return false;
+  }
+  window.addEventListener("popstate", () => handleBack());
+
+  (function bindCapacitorApp() {
+    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (!capApp) return;
+    if (capApp.addListener) {
+      capApp.addListener("backButton", () => { if (!handleBack() && capApp.minimizeApp) capApp.minimizeApp().catch(() => {}); });
+      capApp.addListener("appUrlOpen", (ev) => { if (ev && ev.url) handleIncomingUrl(ev.url); });
+    }
+    if (capApp.getLaunchUrl) {
+      capApp.getLaunchUrl().then((res) => { if (res && res.url) handleIncomingUrl(res.url); }).catch(() => {});
+    }
+  })();
+
+  /* ==================== INSTANT BOOT ==================== */
+  applyTheme();
+  updateDialDisplay();
+  renderHistory();
+  renderSpeedDial();
+
+  (async function hydrate() {
+    const loaded = await idbLoad();
+    if (loaded) {
+      db = loaded;
+      applyTheme();
+      renderHistory();
+      renderSpeedDial();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
