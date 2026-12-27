@@ -724,6 +724,71 @@
     pointer-events: none;
   }
   #wp-toast.show { transform: translate3d(0, 0, 0); }
+
+  /* ==================== V6 CURSOR + LONG-PRESS + iOS GLASS POLISH ==================== */
+  .dial-num-row { position: relative; }
+  #dial-number {
+    caret-color: var(--accent);
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: text;
+  }
+  .dial-caret {
+    display: inline-block;
+    width: 2.5px;
+    height: 0.78em;
+    background: var(--accent);
+    vertical-align: -0.08em;
+    margin: 0 1px;
+    border-radius: 2px;
+    animation: wpCaretBlink 1.05s steps(1, end) infinite;
+  }
+  @keyframes wpCaretBlink { 50% { opacity: 0; } }
+
+  .kp-key {
+    background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 18px rgba(0,0,0,0.28);
+  }
+  .kp-act-btn {
+    background: linear-gradient(160deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.26);
+  }
+  .kp-act-btn.primary {
+    background: linear-gradient(160deg, var(--accent), rgba(27,161,226,0.72));
+    border-color: rgba(255,255,255,0.34);
+  }
+  html[data-theme="light"] .kp-key,
+  html[data-theme="light"] .kp-act-btn {
+    background: linear-gradient(160deg, rgba(255,255,255,0.88), rgba(255,255,255,0.58));
+    border-color: rgba(15,23,42,0.12);
+  }
+
+  #smart-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 0 6px;
+    min-height: 36px;
+  }
+  #smart-strip::-webkit-scrollbar { display: none; }
+  .smart-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.18);
+    font-size: 12.5px;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .smart-chip b { color: var(--accent); font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -748,8 +813,8 @@
     </div>
 
     <div id="pivot-tabs">
-      <button class="pivot-tab is-active" data-pane="0" type="button">keypad</button>
-      <button class="pivot-tab" data-pane="1" type="button">history</button>
+      <button class="pivot-tab" data-pane="0" type="button">keypad</button>
+      <button class="pivot-tab is-active" data-pane="1" type="button">history</button>
       <button class="pivot-tab" data-pane="2" type="button">speed dial</button>
     </div>
 
@@ -764,6 +829,7 @@
                 <svg viewBox="0 0 24 24"><path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/><path d="M17 10l-4 4M13 10l4 4"/></svg>
               </button>
             </div>
+            <div id="smart-strip"></div>
             <div id="t9-matches"></div>
           </div>
 
@@ -1050,6 +1116,7 @@
     panoViewport: $("pano-viewport"),
     dialNumber: $("dial-number"),
     dialBksp: $("dial-bksp"),
+    smartStrip: $("smart-strip"),
     t9Matches: $("t9-matches"),
     kpGrid: $("kp-grid"),
     kpWaBtn: $("kp-wa-btn"),
@@ -1118,7 +1185,8 @@
   };
 
   let dialed = "";
-  let activePane = 0;
+  let cursorPos = 0;
+  let activePane = 1;
   let histFilter = "all";
   let histQuery = "";
   let settingsOpen = false;
@@ -1468,29 +1536,76 @@
   });
 
   /* ==================== KEYPAD + T9 + TAP-TO-PASTE + SPEED DIAL LONG-PRESS ==================== */
+  function renderDialWithCaret() {
+    const pos = Math.max(0, Math.min(cursorPos, dialed.length));
+    const left = escHtml(dialed.slice(0, pos));
+    const right = escHtml(dialed.slice(pos));
+    el.dialNumber.innerHTML = `${left}<span class="dial-caret" aria-hidden="true"></span>${right}`;
+  }
+
   function updateDialDisplay() {
+    cursorPos = Math.max(0, Math.min(cursorPos, dialed.length));
     if (!dialed) {
-      el.dialNumber.textContent = "enter number";
+      el.dialNumber.innerHTML = `<span class="dial-caret" aria-hidden="true"></span>enter number`;
       el.dialNumber.classList.add("is-empty");
     } else {
-      el.dialNumber.textContent = dialed;
+      renderDialWithCaret();
       el.dialNumber.classList.remove("is-empty");
       el.dialNumber.scrollLeft = el.dialNumber.scrollWidth;
     }
+    renderSmartStrip();
     renderT9();
   }
 
-  // On-demand paste (avoids annoying Android 13+ auto-paste popup on every launch!)
-  el.dialNumber.addEventListener("click", async () => {
-    if (dialed || !navigator.clipboard || !navigator.clipboard.readText) return;
-    try {
-      const cleaned = cleanPhone(await navigator.clipboard.readText());
-      if (cleaned.length >= 4 && cleaned.length <= 16) {
-        dialed = cleaned;
-        updateDialDisplay();
-        showToast("pasted from clipboard");
-      }
-    } catch (_) {}
+  function renderSmartStrip() {
+    if (!el.smartStrip) return;
+    el.smartStrip.innerHTML = "";
+    const items = [
+      { lbl: "redial last", num: (db.history[0] && db.history[0].phone) || "", direct: true },
+      { lbl: "voicemail", num: db.voicemail || "*86", direct: true },
+      { lbl: "paste", num: "__PASTE__", direct: false }
+    ];
+    items.forEach((it) => {
+      if (it.direct && !it.num) return;
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "smart-chip metro-tilt";
+      c.innerHTML = it.direct ? `<span>${escHtml(it.lbl)}</span><b>${escHtml(it.num)}</b>` : `<b>paste</b><span>clipboard</span>`;
+      c.addEventListener("click", async () => {
+        if (!it.direct) {
+          try {
+            const clip = cleanPhone(await navigator.clipboard.readText());
+            if (clip) { dialed = clip; cursorPos = dialed.length; updateDialDisplay(); showToast("pasted"); }
+          } catch (_) { showToast("clipboard unavailable"); }
+          return;
+        }
+        haptic(false);
+        placeCall(it.num);
+      });
+      el.smartStrip.appendChild(c);
+    });
+  }
+
+  let dialCopyTimer = null, dialCopied = false;
+  el.dialNumber.addEventListener("pointerdown", () => {
+    dialCopied = false;
+    if (!dialed) return;
+    dialCopyTimer = setTimeout(() => {
+      dialCopied = true;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(dialed).catch(() => {});
+      haptic(false);
+      showToast(`copied ${dialed}`);
+    }, 480);
+  });
+  el.dialNumber.addEventListener("pointerup", () => clearTimeout(dialCopyTimer));
+  el.dialNumber.addEventListener("pointercancel", () => clearTimeout(dialCopyTimer));
+  el.dialNumber.addEventListener("click", (e) => {
+    if (dialCopied) { dialCopied = false; return; }
+    if (!dialed) return;
+    const rect = el.dialNumber.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    cursorPos = Math.round(ratio * dialed.length);
+    renderDialWithCaret();
   });
 
   function renderT9() {
@@ -1528,7 +1643,7 @@
     playDtmfTone(k);
     keyHeld = false;
     if (k === "0") {
-      keyHoldTimer = setTimeout(() => { keyHeld = true; dialed += "+"; haptic(false); updateDialDisplay(); }, 420);
+      keyHoldTimer = setTimeout(() => { keyHeld = true; dialed = dialed.slice(0, cursorPos) + "+" + dialed.slice(cursorPos); cursorPos++; haptic(false); updateDialDisplay(); }, 420);
     } else if (k === "1") {
       keyHoldTimer = setTimeout(() => { keyHeld = true; haptic(false); placeCall(db.voicemail || "*86", "Voicemail"); }, 550);
     } else if (/^[2-9]$/.test(k)) {
@@ -1544,14 +1659,14 @@
     const btn = e.target.closest(".kp-key[data-k]");
     if (!btn) return;
     if (keyHeld) { keyHeld = false; return; }
-    haptic(true); dialed += btn.dataset.k; updateDialDisplay();
+    haptic(true); dialed = dialed.slice(0, cursorPos) + btn.dataset.k + dialed.slice(cursorPos); cursorPos++; updateDialDisplay();
   });
 
   let bkspTimer = null;
   el.dialBksp.addEventListener("pointerdown", () => { bkspTimer = setTimeout(() => { dialed = ""; haptic(false); updateDialDisplay(); }, 450); });
   el.dialBksp.addEventListener("pointerup", () => clearTimeout(bkspTimer));
   el.dialBksp.addEventListener("pointercancel", () => clearTimeout(bkspTimer));
-  el.dialBksp.addEventListener("click", () => { haptic(true); dialed = dialed.slice(0, -1); updateDialDisplay(); });
+  el.dialBksp.addEventListener("click", () => { if (!cursorPos) return; haptic(true); dialed = dialed.slice(0, cursorPos - 1) + dialed.slice(cursorPos); cursorPos--; updateDialDisplay(); });
 
   el.kpCallBtn.addEventListener("click", () => {
     haptic(false);
@@ -1574,7 +1689,23 @@
     haptic(true); histFilter = btn.dataset.filter; syncHistFilterChips(); renderHistory();
   });
   el.hfRefresh.addEventListener("click", () => syncCallLogs(true));
+  let histHoldTimer = null, histLongCalled = false;
+  el.historyList.addEventListener("pointerdown", (e) => {
+    const row = e.target.closest(".hist-item");
+    if (!row) return;
+    histLongCalled = false;
+    const hn = row.dataset.hn || "", hp = row.dataset.hp || "";
+    histHoldTimer = setTimeout(() => {
+      histLongCalled = true;
+      haptic(false);
+      showToast(`calling ${hn || hp}...`);
+      placeCall(hp, hn);
+    }, 460);
+  }, { passive: true });
+  el.historyList.addEventListener("pointerup", () => clearTimeout(histHoldTimer), { passive: true });
+  el.historyList.addEventListener("pointercancel", () => clearTimeout(histHoldTimer), { passive: true });
   el.historyList.addEventListener("click", (e) => {
+    if (histLongCalled) { histLongCalled = false; return; }
     const row = e.target.closest(".hist-item");
     if (!row) return;
     haptic(true);
@@ -1903,6 +2034,7 @@
   rebuildContactIndex();
   applyTheme();
   updateDialDisplay();
+  requestAnimationFrame(() => { el.panoViewport.scrollLeft = window.innerWidth; });
   renderHistory();
   renderSpeedDial();
   renderFrequentStrip();
