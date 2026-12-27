@@ -692,7 +692,8 @@
     </div>
     <div class="sub-scroll">
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
-        <button id="s-sync-contacts" class="metro-btn" style="text-align:left;" type="button">sync phone contacts (for T9 &amp; caller name)</button>
+        <button id="s-default-dialer" class="metro-btn" style="text-align:left;" type="button">set as default phone app</button>
+        <button id="s-sync-contacts" class="metro-btn outline" style="text-align:left;" type="button">sync phone contacts (for T9 &amp; caller name)</button>
         <button id="s-add-speed" class="metro-btn outline" style="text-align:left;" type="button">add number to speed dial</button>
         <button id="s-clear-history" class="metro-btn outline" style="text-align:left;color:#ef4444;" type="button">clear call history</button>
       </div>
@@ -721,6 +722,7 @@
   <!-- ==================== FLOATING GLASS BOTTOM PILL ==================== -->
   <footer id="wp-appbar">
     <div id="ab-drawer">
+      <button id="m-default-dialer" class="ab-menu-item" type="button">set as default phone app</button>
       <button id="m-sync" class="ab-menu-item" type="button">sync contacts</button>
       <button id="m-open-people" class="ab-menu-item" type="button">open people hub</button>
       <button id="m-settings" class="ab-menu-item" type="button">settings</button>
@@ -1168,6 +1170,24 @@
     el.settingsPage.classList.remove("is-open");
     el.phoneScreen.classList.remove("is-behind");
   }
+
+  
+  async function requestDefaultDialer() {
+    el.appbar.classList.remove("is-expanded");
+    try {
+      const capCall = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DirectCall;
+      if (capCall && capCall.requestDefaultDialer) {
+        await capCall.requestDefaultDialer();
+        showToast("select Phone as default dialer");
+        return;
+      }
+    } catch (_) {}
+    showToast("works inside installed APK");
+  }
+  const sDefBtn = $("s-default-dialer");
+  if (sDefBtn) sDefBtn.addEventListener("click", requestDefaultDialer);
+  const mDefBtn = $("m-default-dialer");
+  if (mDefBtn) mDefBtn.addEventListener("click", requestDefaultDialer);
 
   el.sSyncContacts.addEventListener("click", syncContacts);
   el.sAddSpeed.addEventListener("click", () => {
