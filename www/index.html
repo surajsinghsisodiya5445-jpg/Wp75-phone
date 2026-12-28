@@ -121,11 +121,7 @@
     background: var(--surface);
     box-shadow: var(--neu-sm);
   }
-  .sky-ico {
-    font-size: 13px;
-    line-height: 1;
-    opacity: 0.85;
-  }
+  .sky-ico { font-size: 13px; line-height: 1; opacity: 0.85; }
   .sky-range {
     -webkit-appearance: none;
     appearance: none;
@@ -148,7 +144,7 @@
     cursor: pointer;
   }
 
-  /* Tactile Top Settings Button */
+  /* Tactile Top Orbs */
   .top-orb {
     width: 38px;
     height: 38px;
@@ -162,12 +158,13 @@
     justify-content: center;
     cursor: pointer;
     transition: transform 0.14s var(--spring), box-shadow 0.14s ease, color 0.2s ease;
+    flex-shrink: 0;
   }
   .top-orb:active { transform: scale(0.90); box-shadow: var(--neu-in); }
   .top-orb.active { color: var(--accent); box-shadow: var(--neu-in); }
   .top-orb svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* Filter Pills (Matches Reference Photo: All / Missed / Outgoing) */
+  /* Filter Pills */
   .pill-filter-row {
     display: flex;
     align-items: center;
@@ -295,7 +292,7 @@
     text-overflow: ellipsis;
   }
 
-  /* Deep Directional Shadow Tactile Rows (Exact Reference Feel) */
+  /* Deep Directional Shadow Tactile Rows */
   .tactile-row {
     display: flex;
     align-items: center;
@@ -374,6 +371,215 @@
   }
   .call-orb:active { transform: scale(0.88); background: var(--accent); color: #FFFFFF; }
   .call-orb svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* ===== DEDICATED CONTACT PROFILE PAGE (Call History + Separate Options Section) ===== */
+  .profile-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background:
+      radial-gradient(75% 55% at 92% 6%, var(--bg-light) 0%, transparent 62%),
+      radial-gradient(65% 55% at 12% 94%, var(--bg-tint) 0%, transparent 68%),
+      var(--bg);
+    flex-direction: column;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .profile-overlay.open {
+    display: flex;
+    animation: slideInRight 0.28s var(--ease);
+  }
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translate3d(26px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  .prof-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px 6px 18px;
+    flex-shrink: 0;
+  }
+  .prof-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 18px max(34px, env(safe-area-inset-bottom)) 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .prof-scroll::-webkit-scrollbar { display: none; }
+
+  .prof-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 10px 10px 18px 10px;
+  }
+  .prof-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: #FFFFFF;
+    box-shadow: -8px 12px 22px var(--sh-dark), 5px -5px 14px var(--sh-light);
+    margin-bottom: 12px;
+  }
+  .prof-name {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .prof-num {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .prof-note {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  .prof-quick-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .prof-qbtn {
+    border: none;
+    background: var(--surface);
+    box-shadow: var(--neu-card);
+    border-radius: 20px;
+    padding: 12px 6px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.14s var(--spring), box-shadow 0.14s ease;
+  }
+  .prof-qbtn:active { transform: scale(0.93); box-shadow: var(--neu-in); }
+  .prof-qbtn.primary {
+    background: linear-gradient(145deg, #34D399, #16A34A);
+    color: #FFFFFF;
+    box-shadow: -6px 10px 20px rgba(22, 163, 74, 0.36), inset 1.5px 1.5px 2px rgba(255,255,255,0.45);
+  }
+  .prof-qbtn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .prof-qbtn.primary svg { fill: #FFFFFF; stroke: none; }
+
+  /* Tactile 2-Section Switcher inside Profile (Call History | Options) */
+  .prof-seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--surface-inset);
+    box-shadow: var(--neu-in);
+    margin-bottom: 16px;
+  }
+  .prof-seg-thumb {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc(50% - 5px);
+    border-radius: 999px;
+    background: var(--surface-elev);
+    box-shadow: var(--neu-sm);
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.36s var(--spring);
+    pointer-events: none;
+  }
+  .prof-seg-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 0;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .prof-seg-btn.active { color: var(--accent); }
+
+  .prof-pane { display: none; }
+  .prof-pane.active { display: block; animation: smoothFade 0.24s var(--ease); }
+
+  .prof-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .p-stat {
+    background: var(--surface);
+    box-shadow: var(--neu-sm);
+    border-radius: 18px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .p-stat-val { font-size: 18px; font-weight: 700; }
+  .p-stat-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .hist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-dir {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .hist-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hairline);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .opt-row:last-child { border-bottom: none; }
+  .opt-row:active { opacity: 0.65; }
+  .opt-left { display: flex; align-items: center; gap: 12px; }
+  .opt-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: var(--surface-elev);
+    box-shadow: var(--neu-sm);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
 
   /* ===== TACTILE KEYPAD ===== */
   .keypad-wrap {
@@ -542,7 +748,6 @@
   .dock-btn.active { color: var(--accent); }
   .dock-btn:active { transform: scale(0.92); }
 
-  /* Separate Floating Tactile Search Orb (Matches Interface Depth) */
   .search-orb {
     pointer-events: auto;
     width: 60px;
@@ -562,7 +767,7 @@
   .search-orb:active { transform: scale(0.90); box-shadow: var(--neu-in); color: var(--accent); }
   .search-orb svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; }
 
-  /* ===== SETTINGS (Toggle-Focused, Minimal Text, 10 Bright Colors) ===== */
+  /* ===== SETTINGS ===== */
   .sec-lbl {
     font-size: 11px;
     font-weight: 700;
@@ -616,7 +821,6 @@
   }
   .def-btn:active { transform: scale(0.92); }
 
-  /* 10 Bright Accent Swatches (2 rows of 5) */
   .swatch-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -635,7 +839,6 @@
   }
   .swatch.active { transform: scale(1.16); border-color: var(--text); }
 
-  /* Glowing Tactile Toggle */
   .neo-toggle {
     position: relative;
     width: 58px;
@@ -668,7 +871,6 @@
   .neo-toggle:active .knob { width: 30px; }
   .neo-toggle.on:active .knob { transform: translate3d(20px, 0, 0); }
 
-  /* Full Day -> Shaam -> Night Slider in Settings */
   .slider-wrap { padding: 12px 0 14px 0; }
   .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
   .neo-range {
@@ -681,9 +883,7 @@
     box-shadow: var(--neu-in);
     outline: none;
   }
-  .neo-range.sky-full {
-    background: linear-gradient(90deg, #FEF08A 0%, #FB923C 50%, #1E1B4B 100%);
-  }
+  .neo-range.sky-full { background: linear-gradient(90deg, #FEF08A 0%, #FB923C 50%, #1E1B4B 100%); }
   .neo-range::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -702,7 +902,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.36);
-    z-index: 150;
+    z-index: 160;
     align-items: flex-end;
   }
   .sheet-bg.open { display: flex; }
@@ -742,22 +942,6 @@
     cursor: pointer;
     box-shadow: -5px 8px 18px var(--accent-glow);
   }
-  .act-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
-  .act-tile {
-    border: none;
-    background: var(--surface);
-    box-shadow: var(--neu-sm);
-    border-radius: 16px;
-    padding: 10px 4px;
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 600;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-  }
 
   .alpha-hdr { font-size: 12px; font-weight: 700; color: var(--accent); padding: 8px 4px 6px 4px; }
 
@@ -788,7 +972,7 @@
 <input type="file" id="vcfInput" accept=".vcf,.vcard,.csv,.json" style="display:none;" onchange="handleContactFile(event)">
 
 <div class="app">
-  <!-- Top Bar: Title | Live Day->Shaam->Night Slider | Settings Orb -->
+  <!-- Top Bar -->
   <div class="top-bar">
     <div class="top-title" id="topTitle">Calls</div>
     <div class="top-right">
@@ -803,7 +987,7 @@
     </div>
   </div>
 
-  <!-- Tactile Filter Pills (Calls View) -->
+  <!-- Filter Pills -->
   <div class="pill-filter-row" id="filterRow">
     <button class="f-pill active" id="fltAll" onclick="setFilter('all')">All</button>
     <button class="f-pill" id="fltMissed" onclick="setFilter('missed')">Missed <span class="f-badge" id="missedBadge">2</span></button>
@@ -811,7 +995,7 @@
     <button class="f-pill" id="fltIncoming" onclick="setFilter('incoming')">Incoming</button>
   </div>
 
-  <!-- Main Stage -->
+  <!-- Stage -->
   <div class="stage">
     <!-- 0: Calls -->
     <div class="view active" id="viewCalls">
@@ -869,7 +1053,7 @@
       </div>
     </div>
 
-    <!-- 3: Settings (Toggle-First, 10 Bright Colors, Day->Shaam->Night Slider) -->
+    <!-- 3: Settings -->
     <div class="view" id="viewSettings">
       <div class="default-card">
         <div style="font-size:15.5px; font-weight:700;">Default Phone App</div>
@@ -931,7 +1115,87 @@
   </div>
 </div>
 
-<!-- Matching Tactile Bottom Dock (Calls / Contacts / Keypad) + Separate Search Orb -->
+<!-- Dedicated Full Contact Profile Overlay (Opens Call History + Separate Options Section) -->
+<div class="profile-overlay" id="profileOverlay">
+  <div class="prof-top">
+    <button class="top-orb" onclick="closeProfile()" title="Back">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div style="font-size:15px; font-weight:700; color:var(--muted);">Profile</div>
+    <button class="top-orb" onclick="profAction('edit')" title="Edit">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </button>
+  </div>
+
+  <div class="prof-scroll">
+    <div class="prof-hero">
+      <div class="prof-avatar" id="profAvatar"></div>
+      <div class="prof-name" id="profName"></div>
+      <div class="prof-num" id="profNum"></div>
+      <div class="prof-note" id="profNote"></div>
+    </div>
+
+    <div class="prof-quick-row">
+      <button class="prof-qbtn primary" onclick="profAction('call')">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Call
+      </button>
+      <button class="prof-qbtn" onclick="profAction('wa')">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        WhatsApp
+      </button>
+      <button class="prof-qbtn" onclick="profAction('sms')">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        SMS
+      </button>
+    </div>
+
+    <!-- Separate Sections Switcher inside Profile -->
+    <div class="prof-seg">
+      <div class="prof-seg-thumb" id="profSegThumb"></div>
+      <button class="prof-seg-btn active" id="profTabHist" onclick="switchProfTab(0)">Call History</button>
+      <button class="prof-seg-btn" id="profTabOpts" onclick="switchProfTab(1)">Options</button>
+    </div>
+
+    <!-- Section 1: Contact's Personal Call History -->
+    <div class="prof-pane active" id="profPaneHist">
+      <div class="prof-stats" id="profStats"></div>
+      <div class="neu-card" id="profHistList"></div>
+    </div>
+
+    <!-- Section 2: Separate Options Section -->
+    <div class="prof-pane" id="profPaneOpts">
+      <div class="neu-card">
+        <div class="opt-row" onclick="profAction('pin')">
+          <div class="opt-left"><div class="opt-ico">★</div><span id="optPinLbl">Pin to Top</span></div>
+          <span style="color:var(--muted);">›</span>
+        </div>
+        <div class="opt-row" onclick="profAction('copy')">
+          <div class="opt-left"><div class="opt-ico">⧉</div><span>Copy Number</span></div>
+          <span style="color:var(--muted);">›</span>
+        </div>
+        <div class="opt-row" onclick="profAction('edit')">
+          <div class="opt-left"><div class="opt-ico">✎</div><span>Edit Contact & Note</span></div>
+          <span style="color:var(--muted);">›</span>
+        </div>
+        <div class="opt-row" onclick="profAction('clearHist')">
+          <div class="opt-left"><div class="opt-ico">◷</div><span>Clear This Call History</span></div>
+          <span style="color:var(--muted);">›</span>
+        </div>
+        <div class="opt-row" onclick="profAction('block')">
+          <div class="opt-left"><div class="opt-ico" style="color:var(--amber);">⊘</div><span id="optBlockLbl">Block Number</span></div>
+          <span style="color:var(--muted);">›</span>
+        </div>
+        <div class="opt-row" onclick="profAction('delete')" style="color:var(--red);">
+          <div class="opt-left"><div class="opt-ico" style="color:var(--red);">🗑</div><span>Delete Contact</span></div>
+          <span>›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Matching Tactile Bottom Dock + Separate Search Orb -->
 <div class="bottom-dock">
   <nav class="tactile-dock">
     <div class="dock-thumb" id="dockThumb"></div>
@@ -959,30 +1223,6 @@
     <div class="handle"></div>
     <input type="search" class="field" id="globalSearch" placeholder="Search calls & contacts..." oninput="renderSearch()">
     <div id="searchResults"></div>
-  </div>
-</div>
-
-<!-- Contact Detail Sheet -->
-<div class="sheet-bg" id="detailSheet" onclick="if(event.target===this) closeSheet('detailSheet')">
-  <div class="sheet">
-    <div class="handle"></div>
-    <div style="display:flex; align-items:center; gap:14px;">
-      <div class="avatar" id="dtAvatar" style="width:54px;height:54px;font-size:20px;"></div>
-      <div>
-        <div style="font-size:20px;font-weight:700;" id="dtName"></div>
-        <div style="font-size:14px;color:var(--muted);" id="dtNum"></div>
-      </div>
-    </div>
-    <div class="act-grid">
-      <button class="act-tile" onclick="dtAction('call')"><span>✆</span>Call</button>
-      <button class="act-tile" onclick="dtAction('wa')"><span>💬</span>WhatsApp</button>
-      <button class="act-tile" onclick="dtAction('sms')"><span>✉</span>SMS</button>
-      <button class="act-tile" onclick="dtAction('pin')"><span>★</span>Pin</button>
-      <button class="act-tile" onclick="dtAction('copy')"><span>⧉</span>Copy</button>
-      <button class="act-tile" onclick="dtAction('edit')"><span>✎</span>Edit</button>
-      <button class="act-tile" onclick="dtAction('block')"><span>⊘</span>Block</button>
-      <button class="act-tile" onclick="dtAction('delete')" style="color:var(--red);"><span>🗑</span>Delete</button>
-    </div>
   </div>
 </div>
 
@@ -1014,7 +1254,6 @@
 </div>
 
 <script>
-  // 10 Bright Vibrant Accents
   const ACCENTS = [
     { c1: "#007AFF", c2: "#0055D4", glow: "rgba(0,122,255,0.38)" },
     { c1: "#10B981", c2: "#059669", glow: "rgba(16,185,129,0.38)" },
@@ -1045,11 +1284,12 @@
     { name: "Tanu", number: "9871122334", note: "Mobile" }
   ];
   const defaultHistory = [
-    { id: 1, name: "Papa Ji", number: "9313139292", type: "outgoing", time: "9:22 AM" },
-    { id: 2, name: "Manish", number: "9811223344", type: "missed", time: "8:50 AM" },
-    { id: 3, name: "Pinki", number: "8287744022", type: "outgoing", time: "8:15 AM" },
-    { id: 4, name: "9876543210", number: "9876543210", type: "missed", time: "Yesterday" },
-    { id: 5, name: "Maa", number: "9810001122", type: "incoming", time: "Yesterday" }
+    { id: 1, name: "Papa Ji", number: "9313139292", type: "outgoing", time: "Today, 9:22 AM" },
+    { id: 2, name: "Manish", number: "9811223344", type: "missed", time: "Today, 8:50 AM" },
+    { id: 3, name: "Pinki", number: "8287744022", type: "outgoing", time: "Today, 8:15 AM" },
+    { id: 4, name: "Papa Ji", number: "9313139292", type: "incoming", time: "Yesterday, 6:40 PM" },
+    { id: 5, name: "9876543210", number: "9876543210", type: "missed", time: "Yesterday, 4:10 PM" },
+    { id: 6, name: "Maa", number: "9810001122", type: "incoming", time: "Yesterday, 1:05 PM" }
   ];
 
   let contacts = JSON.parse(localStorage.getItem('ntu_contacts') || 'null') || defaultContacts;
@@ -1067,7 +1307,7 @@
   let lastMainIdx = 0;
   let filter = 'all';
   let dialNum = '';
-  let activeContact = null;
+  let activeProfile = null;
   let editingOldNum = null;
   let audioCtx = null;
 
@@ -1079,16 +1319,11 @@
     localStorage.setItem('ntu_settings', JSON.stringify(settings));
   }
 
-  /* ===== LIVE CONTINUOUS DAY (0) -> SHAAM/DUSK (50) -> NIGHT (100) INTERPOLATOR ===== */
+  /* ===== DAY -> SHAAM -> NIGHT INTERPOLATOR ===== */
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function lerpRgb(c1, c2, t) {
-    return `rgb(${Math.round(lerp(c1[0],c2[0],t))}, ${Math.round(lerp(c1[1],c2[1],t))}, ${Math.round(lerp(c1[2],c2[2],t))})`;
-  }
-  function lerpRgba(c1, c2, t) {
-    return `rgba(${Math.round(lerp(c1[0],c2[0],t))}, ${Math.round(lerp(c1[1],c2[1],t))}, ${Math.round(lerp(c1[2],c2[2],t))}, ${(lerp(c1[3],c2[3],t)).toFixed(3)})`;
-  }
+  function lerpRgb(c1, c2, t) { return `rgb(${Math.round(lerp(c1[0],c2[0],t))}, ${Math.round(lerp(c1[1],c2[1],t))}, ${Math.round(lerp(c1[2],c2[2],t))})`; }
+  function lerpRgba(c1, c2, t) { return `rgba(${Math.round(lerp(c1[0],c2[0],t))}, ${Math.round(lerp(c1[1],c2[1],t))}, ${Math.round(lerp(c1[2],c2[2],t))}, ${(lerp(c1[3],c2[3],t)).toFixed(3)})`; }
 
-  // 3 Keyframes: Day (0), Shaam/Sunset (50), Deep Night (100)
   const SKY = {
     day:   { bg:[232,238,245], surf:[242,246,251], elev:[255,255,255], ins:[223,231,241], txt:[15,23,42],    mut:[100,116,139], shD:[132,150,178,0.48], shS:[132,150,178,0.24], shL:[255,255,255,0.96], rim:[255,255,255,0.95], bgL:[255,255,255,0.95], bgT:[185,204,228,0.42] },
     shaam: { bg:[236,216,204], surf:[245,227,214], elev:[252,238,228], ins:[222,197,182], txt:[46,26,22],    mut:[122,86,74],   shD:[156,104,82,0.44],  shS:[156,104,82,0.22],  shL:[255,244,234,0.85], rim:[255,246,238,0.82], bgL:[255,206,158,0.72], bgT:[162,110,138,0.34] },
@@ -1123,11 +1358,7 @@
     document.getElementById('skyPhaseLbl').textContent = phase;
   }
 
-  function setSkyLevel(v) {
-    settings.sky = Number(v);
-    applySky(settings.sky);
-    saveAll();
-  }
+  function setSkyLevel(v) { settings.sky = Number(v); applySky(settings.sky); saveAll(); }
 
   function applySettings() {
     applySky(settings.sky);
@@ -1150,10 +1381,7 @@
       tglSpam: settings.spamGuard, tglEmerg: settings.showEmerg, tglTel: settings.telFallback,
       tglTone: settings.tone, tglHaptic: settings.haptic, tglAutosync: settings.autosync
     };
-    Object.keys(map).forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.toggle('on', !!map[id]);
-    });
+    Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', !!map[id]); });
 
     document.getElementById('accentSwatches').innerHTML = ACCENTS.map((a, i) =>
       `<div class="swatch ${settings.accentIdx===i?'active':''}" style="background:linear-gradient(135deg,${a.c1},${a.c2})" onclick="setAccent(${i})"></div>`
@@ -1162,8 +1390,7 @@
 
   function setAccent(idx) { settings.accentIdx = idx; saveAll(); applySettings(); buzz(); showToast('Color updated'); }
   function toggleSetting(k) {
-    settings[k] = !settings[k];
-    saveAll(); applySettings(); buzz();
+    settings[k] = !settings[k]; saveAll(); applySettings(); buzz();
     if (k === 'formatNum' || k === 'spamGuard') { renderRecents(); renderContacts(); syncDial(); }
   }
   function setToneVol(v) { settings.toneVol = Number(v); saveAll(); document.getElementById('volVal').textContent = v + '%'; }
@@ -1178,14 +1405,14 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const now = audioCtx.currentTime;
       const g = audioCtx.createGain();
-      const vol = Math.max(0.005, ((settings.toneVol || 60) / 100) * 0.05);
-      g.gain.setValueAtTime(vol, now);
+      g.gain.setValueAtTime(Math.max(0.005, ((settings.toneVol || 60) / 100) * 0.05), now);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
       g.connect(audioCtx.destination);
       f.forEach(hz => { const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(hz,now); o.connect(g); o.start(now); o.stop(now+0.08); });
     } catch(e) {}
   }
 
+  function normKey(n) { return String(n || '').replace(/\D/g, '').slice(-10); }
   function fmtNum(n) {
     if (!settings.formatNum) return n;
     const s = String(n||'').replace(/\s+/g,'');
@@ -1199,10 +1426,7 @@
   function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2100); }
 
   function switchTab(tab, idx) {
-    buzz();
-    curTab = tab;
-    lastMainTab = tab;
-    lastMainIdx = idx;
+    buzz(); curTab = tab; lastMainTab = tab; lastMainIdx = idx;
     document.getElementById('btnSettingsOrb').classList.remove('active');
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
@@ -1220,10 +1444,7 @@
 
   function toggleSettingsView() {
     buzz();
-    if (curTab === 'settings') {
-      switchTab(lastMainTab, lastMainIdx);
-      return;
-    }
+    if (curTab === 'settings') { switchTab(lastMainTab, lastMainIdx); return; }
     curTab = 'settings';
     document.getElementById('btnSettingsOrb').classList.add('active');
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -1241,8 +1462,8 @@
 
   function renderPins() {
     document.getElementById('pinGrid').innerHTML = pins.slice(0, 4).map(num => {
-      const c = contacts.find(x => x.number === num) || { name: num, number: num };
-      return `<div class="pin-card" onclick="placeCall('${c.number}','${esc(c.name)}')"><div class="pin-av" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div><div class="pin-name">${esc(c.name)}</div></div>`;
+      const c = contacts.find(x => normKey(x.number) === normKey(num)) || { name: num, number: num };
+      return `<div class="pin-card" onclick="placeCall('${c.number}','${esc(c.name)}')" oncontextmenu="openProfile('${c.number}','${esc(c.name)}'); return false;"><div class="pin-av" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div><div class="pin-name">${esc(c.name)}</div></div>`;
     }).join('');
   }
 
@@ -1252,16 +1473,16 @@
     mb.textContent = missedCount;
     mb.style.display = missedCount ? 'inline-flex' : 'none';
 
-    const savedSet = new Set(contacts.map(c => c.number.replace(/\D/g,'').slice(-10)));
+    const savedSet = new Set(contacts.map(c => normKey(c.number)));
     const list = history.filter(x => filter === 'all' || x.type === filter);
     const el = document.getElementById('recentsList');
     if (!list.length) { el.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);">No recent calls</div>'; return; }
     el.innerHTML = list.map(item => {
-      const key = item.number.replace(/\D/g,'').slice(-10);
+      const key = normKey(item.number);
       const isUnknown = settings.spamGuard && !savedSet.has(key);
       const isBlk = blocked.includes(item.number);
       return `
-      <div class="tactile-row" onclick="openDetail('${item.number}','${esc(item.name)}')">
+      <div class="tactile-row" onclick="openProfile('${item.number}','${esc(item.name)}')">
         <div class="avatar" style="background:${gradFor(item.name||item.number)}">${esc(initials(item.name||item.number))}</div>
         <div class="row-mid">
           <div class="row-name ${item.type==='missed'?'missed':''}">
@@ -1290,7 +1511,7 @@
     el.innerHTML = Object.keys(groups).sort().map(k => `
       <div class="alpha-hdr">${k}</div>
       ${groups[k].map(c => `
-        <div class="tactile-row" onclick="openDetail('${c.number}','${esc(c.name)}')">
+        <div class="tactile-row" onclick="openProfile('${c.number}','${esc(c.name)}')">
           <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
           <div class="row-mid">
             <div class="row-name">${esc(c.name)} ${blocked.includes(c.number)?'<span class="tag-pill blk">Blocked</span>':''}</div>
@@ -1301,6 +1522,117 @@
           </button>
         </div>`).join('')}
     `).join('');
+  }
+
+  /* ===== DEDICATED PROFILE VIEW (Call History + Separate Options Section) ===== */
+  function openProfile(num, fallbackName) {
+    buzz();
+    const key = normKey(num);
+    const found = contacts.find(x => normKey(x.number) === key);
+    activeProfile = found ? { ...found } : { name: fallbackName || num, number: num, note: '' };
+
+    document.getElementById('profAvatar').textContent = initials(activeProfile.name);
+    document.getElementById('profAvatar').style.background = gradFor(activeProfile.name);
+    document.getElementById('profName').textContent = activeProfile.name;
+    document.getElementById('profNum').textContent = fmtNum(activeProfile.number);
+    document.getElementById('profNote').textContent = activeProfile.note || '';
+
+    renderProfileContent();
+    switchProfTab(0);
+    document.getElementById('profileOverlay').classList.add('open');
+  }
+
+  function closeProfile() {
+    buzz();
+    document.getElementById('profileOverlay').classList.remove('open');
+  }
+
+  function switchProfTab(idx) {
+    document.getElementById('profTabHist').classList.toggle('active', idx === 0);
+    document.getElementById('profTabOpts').classList.toggle('active', idx === 1);
+    document.getElementById('profPaneHist').classList.toggle('active', idx === 0);
+    document.getElementById('profPaneOpts').classList.toggle('active', idx === 1);
+    document.getElementById('profSegThumb').style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+  }
+
+  function renderProfileContent() {
+    if (!activeProfile) return;
+    const key = normKey(activeProfile.number);
+    const logs = history.filter(h => normKey(h.number) === key);
+    const outC = logs.filter(h => h.type === 'outgoing').length;
+    const inC = logs.filter(h => h.type === 'incoming').length;
+    const misC = logs.filter(h => h.type === 'missed').length;
+
+    document.getElementById('profStats').innerHTML = `
+      <div class="p-stat"><div class="p-stat-val">${logs.length}</div><div class="p-stat-lbl">Total</div></div>
+      <div class="p-stat"><div class="p-stat-val" style="color:var(--green)">${inC + outC}</div><div class="p-stat-lbl">Connected</div></div>
+      <div class="p-stat"><div class="p-stat-val" style="color:var(--red)">${misC}</div><div class="p-stat-lbl">Missed</div></div>
+    `;
+
+    const hl = document.getElementById('profHistList');
+    if (!logs.length) {
+      hl.innerHTML = '<div style="padding:22px 0; text-align:center; font-size:13.5px; color:var(--muted);">No call history with this contact yet</div>';
+    } else {
+      hl.innerHTML = logs.map(l => {
+        const dotCol = l.type === 'missed' ? 'var(--red)' : (l.type === 'incoming' ? 'var(--green)' : 'var(--accent)');
+        const dirTxt = l.type === 'missed' ? 'Missed Call' : (l.type === 'incoming' ? 'Incoming Call' : 'Outgoing Call');
+        return `
+          <div class="hist-item">
+            <div class="hist-dir">
+              <span class="hist-dot" style="background:${dotCol}"></span>
+              <span style="${l.type==='missed'?'color:var(--red)':''}">${dirTxt}</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--muted);">${esc(l.time)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    const isPinned = pins.some(p => normKey(p) === key);
+    const isBlk = blocked.includes(activeProfile.number);
+    document.getElementById('optPinLbl').textContent = isPinned ? 'Unpin from Top' : 'Pin to Top';
+    document.getElementById('optBlockLbl').textContent = isBlk ? 'Unblock Number' : 'Block Number';
+  }
+
+  function profAction(act) {
+    const c = activeProfile;
+    if (!c) return;
+    const key = normKey(c.number);
+    if (act === 'call') {
+      placeCall(c.number, c.name);
+      setTimeout(renderProfileContent, 200);
+    } else if (act === 'wa') {
+      openWA(c.number);
+    } else if (act === 'sms') {
+      window.location.href = 'sms:' + c.number;
+    } else if (act === 'copy') {
+      navigator.clipboard?.writeText(c.number);
+      showToast('Copied ' + c.number);
+    } else if (act === 'pin') {
+      if (pins.some(p => normKey(p) === key)) {
+        pins = pins.filter(p => normKey(p) !== key);
+        showToast('Unpinned');
+      } else {
+        pins.unshift(c.number);
+        showToast('Pinned to top');
+      }
+      saveAll(); renderPins(); renderProfileContent();
+    } else if (act === 'edit') {
+      openContactForm(c.number, c);
+    } else if (act === 'clearHist') {
+      if (confirm('Clear call history for ' + c.name + '?')) {
+        history = history.filter(h => normKey(h.number) !== key);
+        saveAll(); renderRecents(); renderProfileContent(); showToast('Cleared');
+      }
+    } else if (act === 'block') {
+      toggleBlock(c.number);
+      renderProfileContent();
+    } else if (act === 'delete') {
+      if (confirm('Delete ' + c.name + '?')) {
+        contacts = contacts.filter(x => normKey(x.number) !== key);
+        pins = pins.filter(p => normKey(p) !== key);
+        saveAll(); renderContacts(); renderPins(); closeProfile(); showToast('Deleted');
+      }
+    }
   }
 
   /* Search Sheet */
@@ -1315,12 +1647,15 @@
     const q = (document.getElementById('globalSearch').value || '').toLowerCase();
     const hits = contacts.filter(c => c.name.toLowerCase().includes(q) || c.number.includes(q));
     document.getElementById('searchResults').innerHTML = hits.length ? hits.map(c => `
-      <div class="tactile-row" onclick="closeSheet('searchSheet'); placeCall('${c.number}','${esc(c.name)}')">
+      <div class="tactile-row" onclick="closeSheet('searchSheet'); openProfile('${c.number}','${esc(c.name)}')">
         <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
         <div class="row-mid">
           <div class="row-name">${esc(c.name)}</div>
           <div class="row-sub">${fmtNum(c.number)}</div>
         </div>
+        <button class="call-orb" onclick="event.stopPropagation(); closeSheet('searchSheet'); placeCall('${c.number}','${esc(c.name)}')">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
       </div>`).join('') : '<div style="padding:22px;text-align:center;color:var(--muted);">No matches</div>';
   }
 
@@ -1347,7 +1682,7 @@
     if (!dialNum) { ms.innerHTML = ''; ql.innerHTML = ''; return; }
     const clean = dialNum.replace(/\D/g, '');
     const hits = contacts.filter(c => c.number.includes(clean)).slice(0, 3);
-    ms.innerHTML = hits.map(h => `<button class="match-pill" onclick="placeCall('${h.number}','${esc(h.name)}')">${esc(h.name)}</button>`).join('');
+    ms.innerHTML = hits.map(h => `<button class="match-pill" onclick="openProfile('${h.number}','${esc(h.name)}')">${esc(h.name)}</button>`).join('');
     ql.innerHTML = `<button class="q-link" onclick="openContactForm('${clean}')">Save Contact</button><button class="q-link" onclick="openWA('${clean}')">WhatsApp</button>`;
   }
   function addDigit(d) { buzz(); playTone(d); dialNum += d; syncDial(); }
@@ -1359,7 +1694,7 @@
       else showToast('Enter a number');
       return;
     }
-    const hit = contacts.find(c => c.number === dialNum);
+    const hit = contacts.find(c => normKey(c.number) === normKey(dialNum));
     placeCall(dialNum, hit ? hit.name : dialNum);
   }
 
@@ -1370,7 +1705,7 @@
     if (settings.confirmCall && !confirm('Call ' + (name || clean) + '?')) return;
     buzz();
 
-    history.unshift({ id: Date.now(), name: name || clean, number: clean, type: 'outgoing', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    history.unshift({ id: Date.now(), name: name || clean, number: clean, type: 'outgoing', time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
     saveAll();
     if (curTab === 'calls') renderRecents();
 
@@ -1407,26 +1742,6 @@
   }
 
   function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
-  function openDetail(num, fallbackName) {
-    const c = contacts.find(x => x.number === num) || { name: fallbackName || num, number: num, note: '' };
-    activeContact = c;
-    document.getElementById('dtAvatar').textContent = initials(c.name);
-    document.getElementById('dtAvatar').style.background = gradFor(c.name);
-    document.getElementById('dtName').textContent = c.name;
-    document.getElementById('dtNum').textContent = fmtNum(c.number);
-    document.getElementById('detailSheet').classList.add('open');
-  }
-  function dtAction(act) {
-    const c = activeContact; if (!c) return; closeSheet('detailSheet');
-    if (act === 'call') placeCall(c.number, c.name);
-    else if (act === 'wa') openWA(c.number);
-    else if (act === 'sms') window.location.href = 'sms:' + c.number;
-    else if (act === 'copy') { navigator.clipboard?.writeText(c.number); showToast('Copied'); }
-    else if (act === 'pin') { if (!pins.includes(c.number)) { pins.unshift(c.number); saveAll(); renderPins(); showToast('Pinned'); } }
-    else if (act === 'edit') openContactForm(c.number, c);
-    else if (act === 'block') toggleBlock(c.number);
-    else if (act === 'delete') { contacts = contacts.filter(x => x.number !== c.number); pins = pins.filter(x => x !== c.number); saveAll(); renderContacts(); renderPins(); showToast('Deleted'); }
-  }
   function openContactForm(num = '', existing = null) {
     editingOldNum = existing ? existing.number : null;
     document.getElementById('formTitle').textContent = existing ? 'Edit Contact' : 'New Contact';
@@ -1443,7 +1758,11 @@
     if (editingOldNum) contacts = contacts.filter(c => c.number !== editingOldNum);
     contacts = contacts.filter(c => c.number !== num);
     contacts.push({ name, number: num, note });
-    saveAll(); closeSheet('formSheet'); renderContacts(); renderPins(); syncDial(); showToast('Saved');
+    saveAll(); closeSheet('formSheet'); renderContacts(); renderPins(); syncDial();
+    if (document.getElementById('profileOverlay').classList.contains('open')) {
+      openProfile(num, name);
+    }
+    showToast('Saved');
   }
   function openWA(num) { let n = String(num || '').replace(/\D/g, ''); if (n.length === 10) n = '91' + n; window.open('https://wa.me/' + n, '_blank'); }
   function clearHistory() { if (confirm('Clear all call history?')) { history = []; saveAll(); renderRecents(); showToast('History cleared'); } }
@@ -1458,10 +1777,10 @@
   function triggerVcfImport() { document.getElementById('vcfInput').value = ''; document.getElementById('vcfInput').click(); }
   function mergeContacts(newList) {
     let added = 0;
-    const seen = new Set(contacts.map(c => c.number.replace(/\D/g, '').slice(-10)));
+    const seen = new Set(contacts.map(c => normKey(c.number)));
     newList.forEach(item => {
       const clean = String(item.number || '').replace(/[^\d+]/g, '');
-      const key = clean.replace(/\D/g, '').slice(-10);
+      const key = normKey(clean);
       if (!key || key.length < 3 || seen.has(key)) return;
       contacts.push({ name: String(item.name || clean).trim(), number: clean, note: item.note || '' });
       seen.add(key); added++;
