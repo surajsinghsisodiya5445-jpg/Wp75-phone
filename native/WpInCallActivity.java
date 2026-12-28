@@ -2,7 +2,6 @@ package com.suraj.wpphone;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Canvas;
@@ -14,7 +13,6 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.hardware.camera2.CameraManager;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
@@ -47,19 +45,16 @@ public class WpInCallActivity extends Activity {
     private final ExecutorService ioPool = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    // Dynamic Theme Palette (Day / Shaam / Night — matches index-tactile-ultra.html)
     private int colBgTop, colBgBot, colCard, colCardElev, colText, colMuted, colShadowDark, colRimLight, colAccent;
 
     private TextView tvStatus, tvName, tvNumber, tvDtmfDisplay;
     private LinearLayout incomingRow, activeBoxWrap, dtmfBoxWrap, endBtnWrap;
-    private TactileIconBtn btnMute, btnKeypad, btnSpeaker, btnAddCall, btnHold, btnTorch;
+    private TactileIconBtn btnMute, btnKeypad, btnSpeaker, btnHold;
 
     private boolean isMuted = false;
     private boolean isSpeaker = false;
     private boolean isHeld = false;
-    private boolean isTorchOn = false;
     private boolean isKeypadOpen = false;
-    private String torchCameraId = null;
     private long callStartMs = 0L;
     private String currentNumber = "";
     private String currentName = "";
@@ -99,7 +94,6 @@ public class WpInCallActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        setTorch(false);
         releaseProximityLock();
         mainHandler.removeCallbacks(syncLoop);
         ioPool.shutdownNow();
@@ -179,6 +173,7 @@ public class WpInCallActivity extends Activity {
 
     private View buildUi() {
         FrameLayout root = new FrameLayout(this);
+        root.setClipChildren(false);
         GradientDrawable bgGrad = new GradientDrawable(
             GradientDrawable.Orientation.TR_BL,
             new int[]{colBgTop, colBgBot}
@@ -188,44 +183,52 @@ public class WpInCallActivity extends Activity {
         LinearLayout mainCol = new LinearLayout(this);
         mainCol.setOrientation(LinearLayout.VERTICAL);
         mainCol.setGravity(Gravity.CENTER_HORIZONTAL);
-        mainCol.setPadding(dp(22), dp(72), dp(22), dp(42));
+        mainCol.setClipChildren(false);
+        mainCol.setClipToPadding(false);
+        mainCol.setPadding(0, dp(66), 0, dp(42));
         root.addView(mainCol, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
-        // Subtle Status / Timer
+        // Top Status / Timer (Left-aligned to match edge-bleeding giant name)
         tvStatus = new TextView(this);
         tvStatus.setText("calling...");
         tvStatus.setTextColor(colMuted);
         tvStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        tvStatus.setLetterSpacing(0.04f);
-        tvStatus.setGravity(Gravity.CENTER);
-        mainCol.addView(tvStatus);
+        tvStatus.setLetterSpacing(0.06f);
+        tvStatus.setPadding(dp(22), 0, dp(22), 0);
+        mainCol.addView(tvStatus, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
 
-        // GIANT Embossed Caller Name with Directional Shadow Depth
+        // GIANT EDGE-BLEEDING CALLER NAME (~20% extending off right edge!)
         tvName = new TextView(this);
         tvName.setTextColor(colText);
-        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48);
+        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 84);
         tvName.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        tvName.setLetterSpacing(-0.03f);
-        tvName.setGravity(Gravity.CENTER);
-        tvName.setMaxLines(2);
-        tvName.setShadowLayer(dp(12), -dp(4), dp(6), colShadowDark);
+        tvName.setLetterSpacing(-0.04f);
+        tvName.setSingleLine(true);
+        tvName.setEllipsize(null);
+        tvName.setIncludeFontPadding(false);
+        tvName.setPadding(dp(20), 0, 0, 0);
+        tvName.setShadowLayer(dp(14), -dp(5), dp(8), colShadowDark);
         LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            (int) (getResources().getDisplayMetrics().widthPixels * 1.25f),
+            LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        nameLp.topMargin = dp(8);
+        nameLp.gravity = Gravity.START;
+        nameLp.topMargin = dp(4);
         mainCol.addView(tvName, nameLp);
 
-        // Small Minimal Number Below Name
+        // Small Clean Number Below Giant Name
         tvNumber = new TextView(this);
         tvNumber.setTextColor(colMuted);
         tvNumber.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        tvNumber.setGravity(Gravity.CENTER);
+        tvNumber.setPadding(dp(22), 0, dp(22), 0);
         LinearLayout.LayoutParams numLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        numLp.topMargin = dp(6);
+        numLp.topMargin = dp(8);
         mainCol.addView(tvNumber, numLp);
 
         // Flexible Spacer
@@ -233,7 +236,7 @@ public class WpInCallActivity extends Activity {
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ));
 
-        // 1. INCOMING CALL: Minimalist Glossy Red Drop (Decline) & Green Drop (Answer) — NO TEXT!
+        // 1. INCOMING CALL: Glossy Red Drop (Decline) & Green Drop (Pick) — ZERO TEXT!
         incomingRow = new LinearLayout(this);
         incomingRow.setOrientation(LinearLayout.HORIZONTAL);
         incomingRow.setGravity(Gravity.CENTER);
@@ -247,7 +250,7 @@ public class WpInCallActivity extends Activity {
             if (c != null) c.reject(false, null);
             finish();
         });
-        LinearLayout.LayoutParams decLp = new LinearLayout.LayoutParams(dp(128), dp(82));
+        LinearLayout.LayoutParams decLp = new LinearLayout.LayoutParams(dp(132), dp(84));
         decLp.rightMargin = dp(24);
         incomingRow.addView(btnDecline, decLp);
 
@@ -256,54 +259,33 @@ public class WpInCallActivity extends Activity {
             Call c = getCurrentCallSafe();
             if (c != null) c.answer(0);
         });
-        incomingRow.addView(btnAnswer, new LinearLayout.LayoutParams(dp(128), dp(82)));
+        incomingRow.addView(btnAnswer, new LinearLayout.LayoutParams(dp(132), dp(84)));
         mainCol.addView(incomingRow);
 
-        // 2. ACTIVE CALL: Elevated Neo-Tactile Box with 6 Clean Vector Icons (NO Emojis!)
+        // 2. ACTIVE CALL: Clean 4-Option Neo-Tactile Box (Mute, Keypad, Speaker, Hold — NO Flash!)
         activeBoxWrap = new NeoTactileBox(this);
-        activeBoxWrap.setOrientation(LinearLayout.VERTICAL);
+        activeBoxWrap.setOrientation(LinearLayout.HORIZONTAL);
         activeBoxWrap.setGravity(Gravity.CENTER);
-        activeBoxWrap.setPadding(dp(20), dp(22), dp(20), dp(22));
-
-        LinearLayout row1 = new LinearLayout(this);
-        row1.setOrientation(LinearLayout.HORIZONTAL);
-        row1.setGravity(Gravity.CENTER);
+        activeBoxWrap.setPadding(dp(18), dp(22), dp(18), dp(22));
 
         btnMute = new TactileIconBtn(this, TactileIconBtn.ICON_MUTE);
         btnKeypad = new TactileIconBtn(this, TactileIconBtn.ICON_KEYPAD);
         btnSpeaker = new TactileIconBtn(this, TactileIconBtn.ICON_SPEAKER);
-
-        row1.addView(btnMute, makeGridBtnLp(18));
-        row1.addView(btnKeypad, makeGridBtnLp(18));
-        row1.addView(btnSpeaker, makeGridBtnLp(0));
-        activeBoxWrap.addView(row1);
-
-        LinearLayout row2 = new LinearLayout(this);
-        row2.setOrientation(LinearLayout.HORIZONTAL);
-        row2.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams r2Lp = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        r2Lp.topMargin = dp(16);
-        row2.setLayoutParams(r2Lp);
-
-        btnAddCall = new TactileIconBtn(this, TactileIconBtn.ICON_ADD);
         btnHold = new TactileIconBtn(this, TactileIconBtn.ICON_HOLD);
-        btnTorch = new TactileIconBtn(this, TactileIconBtn.ICON_TORCH);
 
-        row2.addView(btnAddCall, makeGridBtnLp(18));
-        row2.addView(btnHold, makeGridBtnLp(18));
-        row2.addView(btnTorch, makeGridBtnLp(0));
-        activeBoxWrap.addView(row2);
+        activeBoxWrap.addView(btnMute, makeRowBtnLp(14));
+        activeBoxWrap.addView(btnKeypad, makeRowBtnLp(14));
+        activeBoxWrap.addView(btnSpeaker, makeRowBtnLp(14));
+        activeBoxWrap.addView(btnHold, makeRowBtnLp(0));
 
         LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        boxLp.leftMargin = dp(6);
-        boxLp.rightMargin = dp(6);
+        boxLp.leftMargin = dp(20);
+        boxLp.rightMargin = dp(20);
         mainCol.addView(activeBoxWrap, boxLp);
 
-        // 3. DTMF KEYPAD: Same Elevated Neo-Tactile Box
+        // 3. WORKING IN-CALL DTMF KEYPAD (Same Neo-Tactile Box)
         dtmfBoxWrap = new NeoTactileBox(this);
         dtmfBoxWrap.setOrientation(LinearLayout.VERTICAL);
         dtmfBoxWrap.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -341,7 +323,7 @@ public class WpInCallActivity extends Activity {
                 final char digit = rowKeys[j].charAt(0);
                 TactileDigitBtn kBtn = new TactileDigitBtn(this, rowKeys[j]);
                 kBtn.setOnClickListener(v -> sendDtmf(digit));
-                LinearLayout.LayoutParams kLp = new LinearLayout.LayoutParams(dp(64), dp(54));
+                LinearLayout.LayoutParams kLp = new LinearLayout.LayoutParams(dp(64), dp(52));
                 if (j < 2) kLp.rightMargin = dp(14);
                 kRow.addView(kBtn, kLp);
             }
@@ -358,7 +340,7 @@ public class WpInCallActivity extends Activity {
         dtmfBoxWrap.addView(btnHide);
         mainCol.addView(dtmfBoxWrap, boxLp);
 
-        // 4. ACTIVE END CALL: Glossy 3D Red Drop Button (NO TEXT!)
+        // 4. ACTIVE END CALL: Glossy 3D Red Drop Button (ZERO TEXT!)
         endBtnWrap = new LinearLayout(this);
         endBtnWrap.setGravity(Gravity.CENTER);
         endBtnWrap.setClipChildren(false);
@@ -381,8 +363,8 @@ public class WpInCallActivity extends Activity {
         return root;
     }
 
-    private LinearLayout.LayoutParams makeGridBtnLp(int rightMarginDp) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(72), dp(72));
+    private LinearLayout.LayoutParams makeRowBtnLp(int rightMarginDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(64), dp(64));
         if (rightMarginDp > 0) lp.rightMargin = dp(rightMarginDp);
         return lp;
     }
@@ -418,18 +400,6 @@ public class WpInCallActivity extends Activity {
         });
 
         btnKeypad.setOnClickListener(v -> toggleKeypad(true));
-
-        btnAddCall.setOnClickListener(v -> {
-            Intent i = new Intent(this, MainActivity.class);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(i);
-        });
-
-        btnTorch.setOnClickListener(v -> {
-            isTorchOn = !isTorchOn;
-            setTorch(isTorchOn);
-            btnTorch.setActive(isTorchOn);
-        });
     }
 
     private void toggleKeypad(boolean show) {
@@ -553,28 +523,11 @@ public class WpInCallActivity extends Activity {
         });
     }
 
-    private void setTorch(boolean enable) {
-        try {
-            CameraManager cm = (CameraManager) getSystemService(CAMERA_SERVICE);
-            if (cm == null) return;
-            if (torchCameraId == null) {
-                for (String id : cm.getCameraIdList()) {
-                    torchCameraId = id;
-                    break;
-                }
-            }
-            if (torchCameraId != null) {
-                cm.setTorchMode(torchCameraId, enable);
-            }
-        } catch (Exception ignored) {
-        }
-    }
-
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    // ===== 1. ELEVATED NEO-TACTILE BOX (Matches Photo 2 Floating Card & App UI) =====
+    // ===== 1. ELEVATED NEO-TACTILE BOX =====
     private class NeoTactileBox extends LinearLayout {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -588,9 +541,9 @@ public class WpInCallActivity extends Activity {
 
         @Override
         protected void onDraw(Canvas c) {
-            float pad = dp(12);
+            float pad = dp(10);
             rect.set(pad, pad, getWidth() - pad, getHeight() - pad);
-            float r = dp(30);
+            float r = dp(28);
 
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(colCard);
@@ -604,12 +557,10 @@ public class WpInCallActivity extends Activity {
             super.onDraw(c);
         }
 
-        private float dp(float v) {
-            return v * getResources().getDisplayMetrics().density;
-        }
+        private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
     }
 
-    // ===== 2. 3D GLOSSY GEL WATER-DROP BUTTON (Green Answer / Red End — Photo 2 Style) =====
+    // ===== 2. 3D GLOSSY GEL WATER-DROP BUTTON =====
     private class GelDropButton extends View {
         private final boolean isGreen;
         private boolean pressed = false;
@@ -645,12 +596,9 @@ public class WpInCallActivity extends Activity {
         protected void onDraw(Canvas c) {
             float w = getWidth();
             float h = getHeight();
-            float padX = dp(10);
-            float padY = dp(10);
-            rect.set(padX, padY, w - padX, h - padY);
+            rect.set(dp(10), dp(10), w - dp(10), h - dp(10));
             float r = rect.height() / 2.2f;
 
-            // Deep glossy colored ambient shadow
             int cTop = isGreen ? Color.parseColor("#0B8F41") : Color.parseColor("#C91A16");
             int cMid = isGreen ? Color.parseColor("#18C95E") : Color.parseColor("#F5382E");
             int cBot = isGreen ? Color.parseColor("#38F080") : Color.parseColor("#FF6B63");
@@ -661,30 +609,23 @@ public class WpInCallActivity extends Activity {
             fillPaint.setShadowLayer(pressed ? dp(8) : dp(16), -dp(4), pressed ? dp(4) : dp(10), shadowCol);
             c.drawRoundRect(rect, r, r, fillPaint);
 
-            // Top specular glass highlight
             glossRect.set(rect.left + dp(6), rect.top + dp(3), rect.right - dp(6), rect.top + rect.height() * 0.46f);
             glossPaint.setShader(new LinearGradient(0, glossRect.top, 0, glossRect.bottom,
                 Color.parseColor("#88FFFFFF"), Color.parseColor("#00FFFFFF"), Shader.TileMode.CLAMP));
             c.drawRoundRect(glossRect, r * 0.7f, r * 0.7f, glossPaint);
 
-            // Crisp translucent inner rim
             rimPaint.setStyle(Paint.Style.STROKE);
             rimPaint.setStrokeWidth(dp(1.5f));
             rimPaint.setColor(Color.parseColor("#99FFFFFF"));
             c.drawRoundRect(rect, r, r, rimPaint);
 
-            // Clean minimalist vector phone handset icon (no text!)
             drawHandsetIcon(c, w / 2f, h / 2f, dp(15), !isGreen);
         }
 
         private void drawHandsetIcon(Canvas c, float cx, float cy, float s, boolean hangup) {
             c.save();
             c.translate(cx, cy);
-            if (hangup) {
-                c.rotate(135f);
-            } else {
-                c.rotate(-12f);
-            }
+            c.rotate(hangup ? 135f : -12f);
             iconPaint.setStyle(Paint.Style.FILL);
             iconPaint.setColor(Color.WHITE);
             iconPaint.setShadowLayer(dp(4), 0, dp(2), Color.parseColor("#44000000"));
@@ -703,19 +644,15 @@ public class WpInCallActivity extends Activity {
             c.restore();
         }
 
-        private float dp(float v) {
-            return v * getResources().getDisplayMetrics().density;
-        }
+        private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
     }
 
-    // ===== 3. CLEAN VECTOR NEO-TACTILE ICON BUTTON (Zero Emojis!) =====
+    // ===== 3. CLEAN VECTOR NEO-TACTILE ICON BUTTON (Only 4 Useful Icons) =====
     private class TactileIconBtn extends View {
         static final int ICON_MUTE = 1;
         static final int ICON_KEYPAD = 2;
         static final int ICON_SPEAKER = 3;
-        static final int ICON_ADD = 4;
-        static final int ICON_HOLD = 5;
-        static final int ICON_TORCH = 6;
+        static final int ICON_HOLD = 4;
 
         private final int iconType;
         private boolean active = false;
@@ -731,10 +668,7 @@ public class WpInCallActivity extends Activity {
             setClickable(true);
         }
 
-        void setActive(boolean a) {
-            this.active = a;
-            invalidate();
-        }
+        void setActive(boolean a) { this.active = a; invalidate(); }
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
@@ -750,7 +684,7 @@ public class WpInCallActivity extends Activity {
         protected void onDraw(Canvas c) {
             float cx = getWidth() / 2f;
             float cy = getHeight() / 2f;
-            float rad = Math.min(cx, cy) - dp(6);
+            float rad = Math.min(cx, cy) - dp(5);
 
             bgPaint.setStyle(Paint.Style.FILL);
             bgPaint.setColor(active ? colAccent : colCardElev);
@@ -768,22 +702,20 @@ public class WpInCallActivity extends Activity {
             icoPaint.setStrokeCap(Paint.Cap.ROUND);
             icoPaint.setStrokeJoin(Paint.Join.ROUND);
 
-            float s = dp(11);
+            float s = dp(10);
             if (iconType == ICON_MUTE) {
                 oval.set(cx - s * 0.38f, cy - s * 0.95f, cx + s * 0.38f, cy + s * 0.15f);
                 c.drawRoundRect(oval, s * 0.38f, s * 0.38f, icoPaint);
                 oval.set(cx - s * 0.72f, cy - s * 0.35f, cx + s * 0.72f, cy + s * 0.55f);
                 c.drawArc(oval, 0, 180, false, icoPaint);
                 c.drawLine(cx, cy + s * 0.55f, cx, cy + s * 0.95f, icoPaint);
-                if (active) {
-                    c.drawLine(cx - s * 0.85f, cy - s * 0.85f, cx + s * 0.85f, cy + s * 0.85f, icoPaint);
-                }
+                if (active) c.drawLine(cx - s * 0.85f, cy - s * 0.85f, cx + s * 0.85f, cy + s * 0.85f, icoPaint);
             } else if (iconType == ICON_KEYPAD) {
                 icoPaint.setStyle(Paint.Style.FILL);
                 float g = s * 0.62f;
                 for (int r = -1; r <= 1; r++) {
                     for (int col = -1; col <= 1; col++) {
-                        c.drawCircle(cx + col * g, cy + r * g, dp(2.2f), icoPaint);
+                        c.drawCircle(cx + col * g, cy + r * g, dp(2.1f), icoPaint);
                     }
                 }
             } else if (iconType == ICON_SPEAKER) {
@@ -800,28 +732,13 @@ public class WpInCallActivity extends Activity {
                 c.drawArc(oval, -50, 100, false, icoPaint);
                 oval.set(cx + s * 0.30f, cy - s * 0.78f, cx + s * 0.95f, cy + s * 0.78f);
                 c.drawArc(oval, -50, 100, false, icoPaint);
-            } else if (iconType == ICON_ADD) {
-                c.drawLine(cx - s * 0.75f, cy, cx + s * 0.75f, cy, icoPaint);
-                c.drawLine(cx, cy - s * 0.75f, cx, cy + s * 0.75f, icoPaint);
             } else if (iconType == ICON_HOLD) {
                 c.drawLine(cx - s * 0.38f, cy - s * 0.72f, cx - s * 0.38f, cy + s * 0.72f, icoPaint);
                 c.drawLine(cx + s * 0.38f, cy - s * 0.72f, cx + s * 0.38f, cy + s * 0.72f, icoPaint);
-            } else if (iconType == ICON_TORCH) {
-                c.drawCircle(cx, cy, s * 0.36f, icoPaint);
-                for (int a = 0; a < 360; a += 45) {
-                    double radA = Math.toRadians(a);
-                    float x1 = cx + (float) Math.cos(radA) * s * 0.62f;
-                    float y1 = cy + (float) Math.sin(radA) * s * 0.62f;
-                    float x2 = cx + (float) Math.cos(radA) * s * 0.92f;
-                    float y2 = cy + (float) Math.sin(radA) * s * 0.92f;
-                    c.drawLine(x1, y1, x2, y2, icoPaint);
-                }
             }
         }
 
-        private float dp(float v) {
-            return v * getResources().getDisplayMetrics().density;
-        }
+        private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
     }
 
     // ===== 4. TACTILE DTMF DIGIT BUTTON =====
