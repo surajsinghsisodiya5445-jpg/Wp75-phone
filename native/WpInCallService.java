@@ -1,5 +1,6 @@
 package com.suraj.wpphone;
 
+import android.app.KeyguardManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -9,6 +10,7 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.ContactsContract;
 import android.telecom.Call;
 import android.telecom.CallAudioState;
@@ -83,12 +85,40 @@ public class WpInCallService extends InCallService {
         }
     }
 
+    /**
+     * Called by WpInCallActivity onResume / onPause.
+     * - When full-screen call UI is visible: downgrade to silent CH_ONGOING so no grey heads-up popup covers the caller name.
+     * - When user leaves to another app during a ringing call: show the useful CH_INCOMING heads-up popup!
+     */
+    public static void onUiVisibilityChanged(boolean uiVisible) {
+        if (instance == null || currentCall == null) return;
+        instance.updateCallNotification(currentCall, currentCall.getState());
+    }
+
     private void createChannels() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        nm.createNotificationChannel(new NotificationChannel(CH_INCOMING, "Incoming Calls", NotificationManager.IMPORTANCE_HIGH));
-        nm.createNotificationChannel(new NotificationChannel(CH_ONGOING, "Ongoing Calls", NotificationManager.IMPORTANCE_LOW));
+
+        NotificationChannel incoming = new NotificationChannel(CH_INCOMING, "Incoming Calls", NotificationManager.IMPORTANCE_HIGH);
+        incoming.setSound(null, null); // System telecom plays the real ringtone
+        incoming.enableVibration(false);
+        nm.createNotificationChannel(incoming);
+
+        NotificationChannel ongoing = new NotificationChannel(CH_ONGOING, "Ongoing Calls", NotificationManager.IMPORTANCE_LOW);
+        ongoing.setSound(null, null);
+        ongoing.enableVibration(false);
+        nm.createNotificationChannel(ongoing);
+    }
+
+    private boolean isScreenLockedOrOff() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null && !pm.isInteractive()) return true;
+            KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            if (km != null && km.isKeyguardLocked()) return true;
+        } catch (Exception ignored) {}
+        return false;
     }
 
     private String tail10(String num) {
@@ -113,9 +143,11 @@ public class WpInCallService extends InCallService {
         if (num == null || num.isEmpty()) return "Unknown";
         try {
             Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(num));
-            Cursor c = getContentResolver().query(uri, new String[]{ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null);
-            if (c != null) {
-                try { if (c.moveToFirst()) return c.getString(0); } finally { c.close(); }
+            try (Cursor c = getContentResolver().query(uri, new String[]{ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst()) {
+                    String name = c.getString(0);
+                    if (name != null && !name.trim().isEmpty()) return name.trim();
+                }
             }
         } catch (Exception ignored) {}
         return num;
@@ -136,17 +168,26 @@ public class WpInCallService extends InCallService {
         PendingIntent contentPi = PendingIntent.getActivity(this, 10, fullIntent, flags);
 
         boolean ringing = (state == Call.STATE_RINGING);
-        NotificationCompat.Builder nb = new NotificationCompat.Builder(this, ringing ? CH_INCOMING : CH_ONGOING)
+        // Only pop up heads-up banner if ringing AND our full-screen call screen is NOT already open!
+        boolean showHeadsUpPopup = ringing && !WpInCallActivity.isInForeground;
+
+        String channel = showHeadsUpPopup ? CH_INCOMING : CH_ONGOING;
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(this, channel)
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle(title)
-            .setContentText(ringing ? "Incoming call..." : "Tap to return to call")
+            .setContentText(ringing ? "Incoming call..." : (state == Call.STATE_HOLDING ? "On hold • Tap to return" : "Tap to return to call"))
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(!showHeadsUpPopup)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setContentIntent(contentPi)
-            .setPriority(ringing ? NotificationCompat.PRIORITY_MAX : NotificationCompat.PRIORITY_LOW);
+            .setPriority(showHeadsUpPopup ? NotificationCompat.PRIORITY_MAX : NotificationCompat.PRIORITY_LOW);
 
         if (ringing) {
-            nb.setFullScreenIntent(contentPi, true);
+            // Only attach fullScreenIntent when screen is locked/off; otherwise user gets clean popup in other apps
+            if (isScreenLockedOrOff()) {
+                nb.setFullScreenIntent(contentPi, true);
+            }
             PendingIntent ansPi = PendingIntent.getBroadcast(this, 11, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_ANSWER), flags);
             PendingIntent decPi = PendingIntent.getBroadcast(this, 12, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_DECLINE), flags);
             nb.addAction(0, "Answer", ansPi);
@@ -180,11 +221,24 @@ public class WpInCallService extends InCallService {
         currentCall = call;
         isMuted = false;
         call.registerCallback(callCallback);
-        updateCallNotification(call, call.getState());
 
-        Intent intent = new Intent(this, WpInCallActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        try { startActivity(intent); } catch (Exception ignored) {}
+        boolean ringing = (call.getState() == Call.STATE_RINGING);
+        boolean shouldOpenFullScreen = !ringing
+            || isScreenLockedOrOff()
+            || MainActivity.isAppForeground
+            || WpInCallActivity.isInForeground;
+
+        if (shouldOpenFullScreen) {
+            // Mark foreground intent first so notification stays silent instead of popping a grey box over our UI
+            WpInCallActivity.isInForeground = true;
+            updateCallNotification(call, call.getState());
+            Intent intent = new Intent(this, WpInCallActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            try { startActivity(intent); } catch (Exception ignored) {}
+        } else {
+            // User is actively inside another app (WhatsApp, YouTube, etc.): show heads-up pop-up instead of interrupting!
+            updateCallNotification(call, call.getState());
+        }
 
         if (listener != null) listener.onCallStateChanged(call, call.getState());
     }
