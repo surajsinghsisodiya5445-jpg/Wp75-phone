@@ -897,12 +897,28 @@
   let editingOldNum = null;
   let audioCtx = null;
 
+  function syncNativePrefs() {
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (p?.syncPrefs) {
+      try {
+        p.syncPrefs({
+          sky: Number(settings.sky || 0),
+          accentIdx: Number(settings.accentIdx || 0),
+          blocked: blocked.join(','),
+          haptic: !!settings.haptic,
+          tone: !!settings.tone
+        });
+      } catch (e) {}
+    }
+  }
+
   function saveAll() {
     localStorage.setItem('ntu_contacts', JSON.stringify(contacts));
     localStorage.setItem('ntu_history', JSON.stringify(history));
     localStorage.setItem('ntu_pins', JSON.stringify(pins));
     localStorage.setItem('ntu_blocked', JSON.stringify(blocked));
     localStorage.setItem('ntu_settings', JSON.stringify(settings));
+    syncNativePrefs();
   }
 
   /* ===== 120FPS BUTTER-SMOOTH rAF INTERPOLATED DAY -> SHAAM -> NIGHT ===== */
@@ -1349,7 +1365,7 @@
     const p = plugins.DirectCall || plugins.WpPhone || plugins.PhonePlugin || plugins.CallNumber;
     if (p) {
       try {
-        if (typeof p.call === 'function') { await p.call({ phone: clean, number: clean, name: name || clean }); return; }
+        if (typeof p.call === 'function') { await p.call({ phone: clean, number: clean, name: name || clean, simSlot: settings.sim || 1 }); return; }
         if (typeof p.makeCall === 'function') { await p.makeCall({ phone: clean, number: clean, name: name || clean }); return; }
         if (typeof p.dial === 'function') { await p.dial({ phone: clean, number: clean, name: name || clean }); return; }
       } catch (e) {}
@@ -1450,17 +1466,41 @@
   async function oneTapSyncAll(silent = false) {
     const p = window.Capacitor?.Plugins?.DirectCall;
     let ok = false;
-    if (p?.getContacts) { try { const res = await p.getContacts(); if (res?.contacts?.length) { mergeContacts(res.contacts); ok = true; } } catch(e) {} }
-    if (p?.getCallLog) { try { const res = await p.getCallLog(); if (res?.calls?.length) { history = res.calls; saveAll(); renderRecents(); ok = true; } } catch(e) {} }
+    if (p?.getContacts) {
+      try {
+        const res = await p.getContacts();
+        if (res?.contacts?.length) { mergeContacts(res.contacts); ok = true; }
+      } catch(e) {}
+    }
+    const logFn = p?.getCallLog || p?.getCallLogs;
+    if (logFn) {
+      try {
+        const res = await logFn.call(p, { limit: 150 });
+        const arr = res?.calls || res?.logs;
+        if (Array.isArray(arr) && arr.length) {
+          history = arr;
+          saveAll();
+          renderRecents();
+          ok = true;
+        }
+      } catch(e) {}
+    }
     if (!silent) showToast(ok ? 'Synced successfully' : 'Use Import .VCF in Contacts');
   }
 
   applySettings();
+  syncNativePrefs();
   renderPins();
   renderRecents();
   renderContacts();
   renderBlocked();
+  if (window.Capacitor?.Plugins?.DirectCall?.requestNotificationPermission) {
+    try { window.Capacitor.Plugins.DirectCall.requestNotificationPermission(); } catch(e) {}
+  }
   if (settings.autosync) setTimeout(() => oneTapSyncAll(true), 600);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && settings.autosync) oneTapSyncAll(true);
+  });
 </script>
 </body>
 </html>
