@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Phone</title>
+<title>Phone — Liquid Glass</title>
 <style>
   :root {
     --accent: #007AFF;
@@ -11,56 +11,63 @@
     --green: #34C759;
     --red: #FF3B30;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
     --key-size: 78px;
   }
 
   /* LIGHT GLASS (Default) */
   [data-theme="light"] {
-    --bg: #F2F5FB;
-    --mesh-1: rgba(0, 122, 255, 0.22);
-    --mesh-2: rgba(175, 82, 222, 0.18);
-    --mesh-3: rgba(52, 199, 89, 0.16);
-    --mesh-4: rgba(255, 149, 0, 0.12);
-    --text: #0F172A;
-    --muted: rgba(15, 23, 42, 0.56);
-    --glass: rgba(255, 255, 255, 0.58);
-    --glass-strong: rgba(255, 255, 255, 0.80);
-    --glass-nav: rgba(255, 255, 255, 0.68);
-    --glass-border: rgba(255, 255, 255, 0.85);
-    --glass-hairline: rgba(15, 23, 42, 0.08);
-    --shadow: 0 12px 34px rgba(15, 23, 42, 0.09);
-    --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.06);
-    --thumb-bg: rgba(255, 255, 255, 0.92);
-    --key-bg: rgba(255, 255, 255, 0.62);
-    --key-active: rgba(255, 255, 255, 0.95);
-    --sheet-bg: rgba(248, 250, 255, 0.88);
-    --incall-bg: #EEF3FC;
-    --chip-bg: rgba(255, 255, 255, 0.65);
+    --bg: #EEF3FA;
+    --mesh-1: rgba(0, 122, 255, 0.28);
+    --mesh-2: rgba(255, 138, 0, 0.22);
+    --mesh-3: rgba(52, 199, 89, 0.18);
+    --mesh-4: rgba(175, 82, 222, 0.18);
+    --text: #0B1220;
+    --muted: rgba(11, 18, 32, 0.56);
+    --glass-fill: rgba(255, 255, 255, 0.22);
+    --glass-card: rgba(255, 255, 255, 0.42);
+    --glass-strong: rgba(255, 255, 255, 0.62);
+    --glass-nav: rgba(255, 255, 255, 0.28);
+    --rim-light: rgba(255, 255, 255, 0.92);
+    --rim-dark: rgba(15, 23, 42, 0.14);
+    --hairline: rgba(15, 23, 42, 0.08);
+    --shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+    --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.08);
+    --thumb-bg: rgba(255, 255, 255, 0.55);
+    --key-bg: rgba(255, 255, 255, 0.32);
+    --key-active: rgba(255, 255, 255, 0.72);
+    --sheet-bg: rgba(246, 249, 255, 0.78);
+    --incall-bg: #EBF2FC;
+    --chip-bg: rgba(255, 255, 255, 0.38);
+    --track-off: rgba(120, 120, 128, 0.24);
   }
 
   /* DARK GLASS */
   [data-theme="dark"] {
-    --bg: #070A12;
-    --mesh-1: rgba(10, 132, 255, 0.30);
-    --mesh-2: rgba(94, 92, 230, 0.26);
-    --mesh-3: rgba(48, 209, 88, 0.14);
-    --mesh-4: rgba(255, 55, 95, 0.12);
+    --bg: #050810;
+    --mesh-1: rgba(10, 132, 255, 0.34);
+    --mesh-2: rgba(255, 118, 28, 0.22);
+    --mesh-3: rgba(48, 209, 88, 0.16);
+    --mesh-4: rgba(140, 82, 255, 0.26);
     --text: #FFFFFF;
     --muted: rgba(235, 240, 252, 0.58);
-    --glass: rgba(255, 255, 255, 0.08);
-    --glass-strong: rgba(255, 255, 255, 0.16);
-    --glass-nav: rgba(22, 26, 38, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.18);
-    --glass-hairline: rgba(255, 255, 255, 0.08);
-    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-    --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.28);
-    --thumb-bg: rgba(255, 255, 255, 0.18);
+    --glass-fill: rgba(255, 255, 255, 0.07);
+    --glass-card: rgba(255, 255, 255, 0.08);
+    --glass-strong: rgba(255, 255, 255, 0.18);
+    --glass-nav: rgba(20, 24, 38, 0.32);
+    --rim-light: rgba(255, 255, 255, 0.52);
+    --rim-dark: rgba(0, 0, 0, 0.45);
+    --hairline: rgba(255, 255, 255, 0.09);
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
+    --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.34);
+    --thumb-bg: rgba(255, 255, 255, 0.20);
     --key-bg: rgba(255, 255, 255, 0.09);
-    --key-active: rgba(255, 255, 255, 0.26);
-    --sheet-bg: rgba(18, 22, 34, 0.90);
-    --incall-bg: #060911;
-    --chip-bg: rgba(255, 255, 255, 0.08);
+    --key-active: rgba(255, 255, 255, 0.28);
+    --sheet-bg: rgba(14, 18, 30, 0.82);
+    --incall-bg: #050810;
+    --chip-bg: rgba(255, 255, 255, 0.09);
+    --track-off: rgba(255, 255, 255, 0.18);
   }
 
   body.compact-pad { --key-size: 68px; }
@@ -89,25 +96,50 @@
     font-family: var(--font);
   }
 
-  /* Bright/Airy Drifting Glass Mesh Wallpaper */
+  /* Vibrant refractive mesh behind glass */
   .bg-mesh {
     position: fixed;
     inset: -18%;
     z-index: 0;
     background:
-      radial-gradient(48% 42% at 15% 12%, var(--mesh-1), transparent 70%),
-      radial-gradient(46% 40% at 88% 18%, var(--mesh-2), transparent 70%),
-      radial-gradient(48% 44% at 75% 88%, var(--mesh-3), transparent 72%),
-      radial-gradient(42% 38% at 18% 85%, var(--mesh-4), transparent 72%),
+      radial-gradient(46% 40% at 18% 14%, var(--mesh-1), transparent 68%),
+      radial-gradient(44% 38% at 86% 20%, var(--mesh-2), transparent 68%),
+      radial-gradient(48% 44% at 72% 86%, var(--mesh-3), transparent 72%),
+      radial-gradient(42% 38% at 22% 84%, var(--mesh-4), transparent 72%),
       var(--bg);
-    filter: blur(26px);
+    filter: blur(22px);
     animation: drift 18s ease-in-out infinite alternate;
     pointer-events: none;
-    transition: background 0.4s ease;
   }
   @keyframes drift {
     0% { transform: translate3d(0, 0, 0) scale(1); }
-    100% { transform: translate3d(-2%, 2%, 0) scale(1.06); }
+    100% { transform: translate3d(-2.5%, 2.5%, 0) scale(1.07); }
+  }
+
+  /* ===== TRUE WATERY LIQUID GLASS SURFACE ===== */
+  .liquid-drop {
+    position: relative;
+    background: var(--glass-fill);
+    backdrop-filter: url(#lg-refract) blur(10px) saturate(210%) brightness(1.06);
+    -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    box-shadow:
+      inset 0 1.5px 1px var(--rim-light),
+      inset 0 -1.5px 2px var(--rim-dark),
+      inset 1.5px 0 2px rgba(255, 255, 255, 0.42),
+      inset -1.5px 0 2px rgba(255, 255, 255, 0.25),
+      var(--shadow-sm);
+    overflow: hidden;
+  }
+  .liquid-drop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(120% 80% at 18% 8%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.0) 48%),
+      radial-gradient(90% 60% at 82% 96%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.0) 52%);
+    pointer-events: none;
   }
 
   .app {
@@ -125,48 +157,63 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 22px 10px 22px;
+    padding: 6px 20px 10px 20px;
     flex-shrink: 0;
+    position: relative;
+    z-index: 20;
   }
   .top-title {
-    font-size: 32px;
+    font-size: 31px;
     font-weight: 700;
     letter-spacing: -0.03em;
   }
   .top-actions { display: flex; gap: 8px; align-items: center; }
 
   .glass-ico {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: var(--shadow-sm);
     color: var(--text);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.14s var(--ease), background 0.18s ease;
+    transition: transform 0.18s var(--bounce), background 0.18s ease;
   }
-  .glass-ico:active { transform: scale(0.9); background: var(--glass-strong); }
-  .glass-ico svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .glass-ico:active {
+    transform: scale(0.88);
+    background: var(--glass-strong);
+  }
+  .glass-ico svg {
+    position: relative;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 
   /* Search & Filter */
-  .sub-bar { padding: 0 20px 10px 20px; flex-shrink: 0; }
+  .sub-bar {
+    padding: 0 18px 10px 18px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 15;
+  }
   .search-input {
     width: 100%;
-    height: 40px;
-    border-radius: 14px;
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    box-shadow: var(--shadow-sm);
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: var(--glass-card);
+    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
+    box-shadow: inset 0 1px 1px var(--rim-light), var(--shadow-sm);
     color: var(--text);
-    padding: 0 14px;
+    padding: 0 16px;
     font-size: 15px;
     outline: none;
   }
@@ -181,10 +228,10 @@
   }
   .chip-row::-webkit-scrollbar { display: none; }
   .chip {
-    border: 1px solid var(--glass-border);
+    border: 1px solid rgba(255, 255, 255, 0.42);
     background: var(--chip-bg);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
     color: var(--muted);
     font-size: 12.5px;
     font-weight: 600;
@@ -192,24 +239,23 @@
     border-radius: 999px;
     white-space: nowrap;
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
-    transition: background 0.16s ease, color 0.16s ease;
+    box-shadow: inset 0 1px 0.5px var(--rim-light), var(--shadow-sm);
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s var(--ease);
   }
+  .chip:active { transform: scale(0.94); }
   .chip.active {
     background: var(--accent);
-    border-color: var(--accent);
+    border-color: rgba(255,255,255,0.4);
     color: #FFFFFF;
   }
 
-  /* Segmented Control (Theme Mode & Filters) */
+  /* Segmented Control (Theme Mode) */
   .seg {
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: var(--track-off);
+    border: 1px solid rgba(255,255,255,0.32);
     border-radius: 999px;
     padding: 3px;
   }
@@ -221,8 +267,10 @@
     width: calc(33.333% - 2px);
     border-radius: 999px;
     background: var(--thumb-bg);
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.32s var(--ease);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 1px var(--rim-light), var(--shadow-sm);
+    transition: transform 0.34s var(--ease);
   }
   .seg-btn {
     position: relative;
@@ -238,12 +286,12 @@
   }
   .seg-btn.active { color: var(--text); }
 
-  /* Stage */
+  /* Main Scrollable Stage (passes right UNDER floating glass nav!) */
   .stage {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 0 18px calc(108px + env(safe-area-inset-bottom)) 18px;
+    padding: 0 18px calc(118px + env(safe-area-inset-bottom)) 18px;
     -webkit-overflow-scrolling: touch;
   }
   .stage::-webkit-scrollbar { display: none; }
@@ -257,12 +305,12 @@
 
   /* Glass Cards */
   .card {
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
+    background: var(--glass-card);
+    border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 26px;
-    backdrop-filter: blur(26px) saturate(185%);
-    -webkit-backdrop-filter: blur(26px) saturate(185%);
-    box-shadow: var(--shadow);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    box-shadow: inset 0 1px 1px var(--rim-light), var(--shadow);
     overflow: hidden;
     margin-bottom: 14px;
   }
@@ -271,7 +319,7 @@
     align-items: center;
     gap: 13px;
     padding: 13px 16px;
-    border-bottom: 1px solid var(--glass-hairline);
+    border-bottom: 1px solid var(--hairline);
     cursor: pointer;
     transition: background 0.14s ease;
   }
@@ -289,7 +337,7 @@
     font-size: 16px;
     color: #FFFFFF;
     flex-shrink: 0;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.14);
   }
   .row-mid { flex: 1; min-width: 0; }
   .row-name {
@@ -326,8 +374,6 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid var(--glass-border);
-    background: var(--glass-strong);
     color: var(--accent);
     font-size: 14px;
     font-weight: 700;
@@ -336,8 +382,40 @@
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    transition: transform 0.14s var(--bounce);
   }
-  .mini-btn:active { transform: scale(0.9); }
+  .mini-btn:active { transform: scale(0.86); }
+
+  /* One-Tap Contact Sync Card */
+  .sync-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 22px;
+    background: var(--glass-card);
+    border: 1px solid rgba(255,255,255,0.48);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    box-shadow: inset 0 1px 1px var(--rim-light), var(--shadow-sm);
+  }
+  .sync-text { font-size: 13px; font-weight: 600; }
+  .sync-sub { font-size: 11px; color: var(--muted); }
+  .sync-btn {
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(0, 122, 255, 0.28);
+  }
+  .sync-btn:active { transform: scale(0.94); }
 
   /* Stats & Emergency */
   .stats-grid {
@@ -347,14 +425,14 @@
     margin-bottom: 12px;
   }
   .stat-box {
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+    background: var(--glass-card);
+    border: 1px solid rgba(255,255,255,0.42);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-radius: 18px;
     padding: 10px 6px;
     text-align: center;
-    box-shadow: var(--shadow-sm);
+    box-shadow: inset 0 1px 0.5px var(--rim-light), var(--shadow-sm);
   }
   .stat-val { font-size: 18px; font-weight: 700; }
   .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
@@ -367,9 +445,9 @@
   }
   .emerg-btn {
     border: 1px solid rgba(255,59,48,0.28);
-    background: rgba(255,59,48,0.10);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(255,59,48,0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     color: var(--red);
     border-radius: 18px;
     padding: 10px 4px;
@@ -387,11 +465,11 @@
     gap: 12px;
   }
   .fav-card {
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    box-shadow: var(--shadow);
+    background: var(--glass-card);
+    border: 1px solid rgba(255,255,255,0.45);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    box-shadow: inset 0 1px 1px var(--rim-light), var(--shadow);
     border-radius: 26px;
     padding: 16px;
     display: flex;
@@ -422,7 +500,7 @@
   }
   .editing .fav-rm { display: flex; }
 
-  /* Smooth Frosted Glass Keypad */
+  /* Water-Drop Glass Keypad */
   .keypad-wrap {
     display: flex;
     flex-direction: column;
@@ -493,22 +571,20 @@
     width: var(--key-size);
     height: var(--key-size);
     border-radius: 50%;
-    border: 1px solid var(--glass-border);
-    background: var(--key-bg);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    box-shadow: var(--shadow-sm);
     color: var(--text);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.1s var(--ease), background 0.12s ease;
+    transition: transform 0.14s var(--bounce), background 0.12s ease;
   }
-  .key:active { transform: scale(0.91); background: var(--key-active); }
-  .key-num { font-size: 32px; font-weight: 400; line-height: 1; }
-  .key-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.13em; color: var(--muted); margin-top: 3px; }
+  .key:active {
+    transform: scale(0.90);
+    background: var(--key-active);
+  }
+  .key-num { position: relative; z-index: 1; font-size: 32px; font-weight: 400; line-height: 1; }
+  .key-sub { position: relative; z-index: 1; font-size: 9.5px; font-weight: 700; letter-spacing: 0.13em; color: var(--muted); margin-top: 3px; }
 
   .call-row {
     display: grid;
@@ -520,14 +596,9 @@
   }
   .sim-toggle {
     grid-column: 1;
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: var(--shadow-sm);
     color: var(--text);
     border-radius: 999px;
-    padding: 8px 12px;
+    padding: 8px 13px;
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
@@ -537,18 +608,21 @@
     width: var(--key-size);
     height: var(--key-size);
     border-radius: 50%;
-    border: none;
-    background: linear-gradient(145deg, #34C759, #25B047);
-    box-shadow: 0 12px 28px rgba(52, 199, 89, 0.38);
+    border: 1px solid rgba(255,255,255,0.45);
+    background: linear-gradient(145deg, #3BE066, #22B84A);
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,0.58),
+      inset 0 -2px 3px rgba(0,0,0,0.16),
+      0 12px 28px rgba(52, 199, 89, 0.42);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.12s var(--ease);
+    transition: transform 0.14s var(--bounce);
   }
   .btn-call svg { width: 30px; height: 30px; fill: #FFFFFF; }
-  .btn-call:active { transform: scale(0.9); }
+  .btn-call:active { transform: scale(0.89); }
   .btn-del {
     grid-column: 3;
     width: 52px;
@@ -563,9 +637,9 @@
     cursor: pointer;
   }
   .btn-del svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .btn-del:active { color: var(--text); transform: scale(0.88); }
+  .btn-del:active { color: var(--text); transform: scale(0.86); }
 
-  /* Floating Frosted Glass Pill Navigation (Smooth Icons) */
+  /* ===== FLOATING WATERY LIQUID GLASS PILL NAV ===== */
   .pill-nav {
     position: fixed;
     left: 50%;
@@ -573,25 +647,40 @@
     transform: translateX(-50%);
     display: grid;
     grid-template-columns: repeat(5, 64px);
-    padding: 5px;
+    padding: 6px;
     border-radius: 999px;
     background: var(--glass-nav);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(30px) saturate(200%);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    box-shadow: var(--shadow);
+    backdrop-filter: url(#lg-refract) blur(10px) saturate(220%) brightness(1.08);
+    -webkit-backdrop-filter: blur(18px) saturate(220%) brightness(1.08);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    box-shadow:
+      inset 0 2px 1.5px var(--rim-light),
+      inset 0 -2px 3px var(--rim-dark),
+      var(--shadow);
     z-index: 50;
+  }
+  .pill-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.0) 46%, rgba(255,255,255,0.14) 100%);
+    pointer-events: none;
   }
   .pill-thumb {
     position: absolute;
-    top: 5px;
-    bottom: 5px;
-    left: 5px;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
     width: 64px;
     border-radius: 999px;
     background: var(--thumb-bg);
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.34s var(--ease);
+    border: 1px solid rgba(255,255,255,0.62);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255,255,255,0.9),
+      inset 0 -1px 2px rgba(0,0,0,0.08),
+      0 6px 16px rgba(0,0,0,0.10);
+    transition: transform 0.36s var(--bounce);
     pointer-events: none;
   }
   .pill-btn {
@@ -608,10 +697,73 @@
     align-items: center;
     gap: 3px;
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, transform 0.14s var(--bounce);
   }
+  .pill-btn:active { transform: scale(0.90); }
   .pill-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .pill-btn.active { color: var(--accent); }
+
+  /* ===== iOS 26 WATER-DROP LIQUID GLASS TOGGLE SWITCH ===== */
+  .lg-toggle {
+    position: relative;
+    width: 58px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--track-off);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transition: background 0.32s var(--ease);
+    flex-shrink: 0;
+  }
+  .lg-toggle.on {
+    background: var(--green);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.10), 0 0 14px rgba(52, 199, 89, 0.32);
+  }
+  .lg-toggle .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 34px;
+    height: 24px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.18),
+      inset 0 1.5px 1px rgba(255, 255, 255, 1),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+    transition:
+      transform 0.34s var(--bounce),
+      width 0.22s var(--ease),
+      height 0.22s var(--ease),
+      top 0.22s var(--ease),
+      background 0.18s ease,
+      backdrop-filter 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .lg-toggle.on .knob {
+    transform: translateX(16px);
+  }
+  /* Crystal Stretched Water-Drop Lens on Press / Switching! */
+  .lg-toggle:active .knob,
+  .lg-toggle.liquid-morph .knob {
+    width: 44px;
+    height: 30px;
+    top: 0px;
+    background: rgba(255, 255, 255, 0.26);
+    backdrop-filter: blur(4px) saturate(240%) brightness(1.12);
+    -webkit-backdrop-filter: blur(4px) saturate(240%) brightness(1.12);
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.22),
+      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.14);
+  }
+  .lg-toggle.on:active .knob,
+  .lg-toggle.on.liquid-morph .knob {
+    transform: translateX(10px);
+  }
 
   /* Ongoing Call Floating Bar */
   .ongoing-bar {
@@ -619,17 +771,18 @@
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: calc(82px + env(safe-area-inset-bottom));
-    background: rgba(52, 199, 89, 0.90);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    background: rgba(52, 199, 89, 0.86);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.42);
     color: #FFFFFF;
-    border-radius: 18px;
+    border-radius: 20px;
     padding: 10px 14px;
     align-items: center;
     justify-content: space-between;
     z-index: 60;
-    box-shadow: 0 10px 26px rgba(52,199,89,0.32);
+    box-shadow: 0 10px 26px rgba(52,199,89,0.34);
     cursor: pointer;
   }
   .ongoing-bar.active { display: flex; }
@@ -650,7 +803,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 13px 16px;
-    border-bottom: 1px solid var(--glass-hairline);
+    border-bottom: 1px solid var(--hairline);
+    gap: 12px;
   }
   .set-row:last-child { border-bottom: none; }
   .set-lbl { font-size: 15.5px; font-weight: 500; }
@@ -658,36 +812,13 @@
   .swatches { display: flex; gap: 10px; padding: 12px 16px; flex-wrap: wrap; }
   .swatch { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: var(--shadow-sm); }
   .swatch.active { border-color: var(--text); transform: scale(1.1); }
-  .toggle {
-    width: 48px;
-    height: 28px;
-    border-radius: 999px;
-    background: rgba(120,120,128,0.28);
-    position: relative;
-    cursor: pointer;
-    transition: background 0.22s ease;
-  }
-  .toggle.on { background: var(--green); }
-  .toggle::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    transition: transform 0.24s var(--ease);
-  }
-  .toggle.on::after { transform: translateX(20px); }
 
   /* Sheets */
   .sheet-bg {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.38);
+    background: rgba(0,0,0,0.36);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     z-index: 150;
@@ -699,9 +830,9 @@
     max-height: 86dvh;
     overflow-y: auto;
     background: var(--sheet-bg);
-    backdrop-filter: blur(30px) saturate(190%);
-    -webkit-backdrop-filter: blur(30px) saturate(190%);
-    border-top: 1px solid var(--glass-border);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border-top: 1px solid rgba(255,255,255,0.52);
     border-radius: 30px 30px 0 0;
     padding: 18px 20px max(24px, env(safe-area-inset-bottom)) 20px;
     animation: sheetUp 0.28s var(--ease);
@@ -711,8 +842,8 @@
   .sheet-title { font-size: 21px; font-weight: 700; margin-bottom: 12px; }
   .field {
     width: 100%;
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.42);
+    background: var(--glass-card);
     color: var(--text);
     border-radius: 14px;
     padding: 11px 14px;
@@ -734,8 +865,8 @@
   }
   .btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 4px 0; }
   .act-tile {
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
+    background: var(--glass-card);
+    border: 1px solid rgba(255,255,255,0.42);
     border-radius: 16px;
     padding: 11px 4px;
     color: var(--text);
@@ -766,13 +897,9 @@
   .incall.open { display: flex; animation: viewIn 0.28s var(--ease); }
   .ic-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
   .ic-pill {
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     color: var(--text);
     border-radius: 999px;
-    padding: 6px 14px;
+    padding: 7px 15px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -792,18 +919,13 @@
     color: #FFFFFF;
     margin: auto 0;
     box-shadow: var(--shadow);
-    border: 2px solid rgba(255,255,255,0.55);
+    border: 2px solid rgba(255,255,255,0.65);
   }
   .ic-grid { display: grid; grid-template-columns: repeat(3, 80px); gap: 16px 22px; margin-bottom: 28px; }
   .ic-btn {
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow: var(--shadow-sm);
     color: var(--text);
     font-size: 11px;
     font-weight: 600;
@@ -813,16 +935,18 @@
     justify-content: center;
     gap: 5px;
     cursor: pointer;
+    transition: transform 0.14s var(--bounce);
   }
-  .ic-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .ic-btn:active { transform: scale(0.90); }
+  .ic-btn svg { position: relative; z-index: 1; width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .ic-btn.on { background: var(--text); color: var(--bg); }
   .ic-end {
     width: 78px;
     height: 78px;
     border-radius: 50%;
-    border: none;
+    border: 1px solid rgba(255,255,255,0.45);
     background: var(--red);
-    box-shadow: 0 12px 28px rgba(255, 59, 48, 0.38);
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.45), 0 12px 28px rgba(255, 59, 48, 0.38);
     color: #FFFFFF;
     font-size: 28px;
     cursor: pointer;
@@ -834,9 +958,9 @@
     left: 50%;
     transform: translate(-50%, -24px);
     background: var(--glass-strong);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.55);
+    backdrop-filter: blur(22px) saturate(200%);
+    -webkit-backdrop-filter: blur(22px) saturate(200%);
     box-shadow: var(--shadow);
     color: var(--text);
     padding: 9px 18px;
@@ -854,23 +978,38 @@
 </style>
 </head>
 <body>
+
+<!-- SVG Refractive Water-Drop Lens Filter (for Chromium / Android WebView) -->
+<svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+  <defs>
+    <filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014 0.014" numOctaves="2" seed="7" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="1.6" result="softNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
 <div class="bg-mesh"></div>
 <div class="toast" id="toast"></div>
+
+<!-- Hidden File Input for One-Tap VCF / CSV / JSON Contact Import -->
+<input type="file" id="vcfInput" accept=".vcf,.vcard,.csv,.json" style="display:none;" onchange="handleContactFile(event)">
 
 <div class="app">
   <div class="top-bar">
     <div class="top-title" id="topTitle">Keypad</div>
     <div class="top-actions">
-      <button class="glass-ico" id="btnAddContact" style="display:none;" onclick="openContactForm()" title="Add Contact">
+      <button class="glass-ico liquid-drop" id="btnAddContact" style="display:none;" onclick="openContactForm()" title="Add Contact">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button class="glass-ico" id="btnEditFav" style="display:none;" onclick="toggleEditFav()" title="Edit Favorites">
+      <button class="glass-ico liquid-drop" id="btnEditFav" style="display:none;" onclick="toggleEditFav()" title="Edit Favorites">
         <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       </button>
-      <button class="glass-ico" onclick="quickCycleTheme()" title="Switch Light/Dark">
+      <button class="glass-ico liquid-drop" onclick="quickCycleTheme()" title="Switch Light/Dark">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
-      <button class="glass-ico" onclick="syncNativeCallLog()" title="Sync">
+      <button class="glass-ico liquid-drop" onclick="oneTapSyncAll()" title="One-Tap Sync">
         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
       </button>
     </div>
@@ -897,21 +1036,21 @@
           <div class="quick-links" id="quickLinks"></div>
         </div>
         <div class="pad-grid">
-          <button class="key" onclick="addDigit('1')"><span class="key-num">1</span><span class="key-sub">VM</span></button>
-          <button class="key" onclick="addDigit('2')"><span class="key-num">2</span><span class="key-sub">ABC</span></button>
-          <button class="key" onclick="addDigit('3')"><span class="key-num">3</span><span class="key-sub">DEF</span></button>
-          <button class="key" onclick="addDigit('4')"><span class="key-num">4</span><span class="key-sub">GHI</span></button>
-          <button class="key" onclick="addDigit('5')"><span class="key-num">5</span><span class="key-sub">JKL</span></button>
-          <button class="key" onclick="addDigit('6')"><span class="key-num">6</span><span class="key-sub">MNO</span></button>
-          <button class="key" onclick="addDigit('7')"><span class="key-num">7</span><span class="key-sub">PQRS</span></button>
-          <button class="key" onclick="addDigit('8')"><span class="key-num">8</span><span class="key-sub">TUV</span></button>
-          <button class="key" onclick="addDigit('9')"><span class="key-num">9</span><span class="key-sub">WXYZ</span></button>
-          <button class="key" onclick="addDigit('*')"><span class="key-num">*</span><span class="key-sub">&nbsp;</span></button>
-          <button class="key" onclick="addDigit('0')" oncontextmenu="addDigit('+'); return false;"><span class="key-num">0</span><span class="key-sub">+</span></button>
-          <button class="key" onclick="addDigit('#')"><span class="key-num">#</span><span class="key-sub">&nbsp;</span></button>
+          <button class="key liquid-drop" onclick="addDigit('1')"><span class="key-num">1</span><span class="key-sub">VM</span></button>
+          <button class="key liquid-drop" onclick="addDigit('2')"><span class="key-num">2</span><span class="key-sub">ABC</span></button>
+          <button class="key liquid-drop" onclick="addDigit('3')"><span class="key-num">3</span><span class="key-sub">DEF</span></button>
+          <button class="key liquid-drop" onclick="addDigit('4')"><span class="key-num">4</span><span class="key-sub">GHI</span></button>
+          <button class="key liquid-drop" onclick="addDigit('5')"><span class="key-num">5</span><span class="key-sub">JKL</span></button>
+          <button class="key liquid-drop" onclick="addDigit('6')"><span class="key-num">6</span><span class="key-sub">MNO</span></button>
+          <button class="key liquid-drop" onclick="addDigit('7')"><span class="key-num">7</span><span class="key-sub">PQRS</span></button>
+          <button class="key liquid-drop" onclick="addDigit('8')"><span class="key-num">8</span><span class="key-sub">TUV</span></button>
+          <button class="key liquid-drop" onclick="addDigit('9')"><span class="key-num">9</span><span class="key-sub">WXYZ</span></button>
+          <button class="key liquid-drop" onclick="addDigit('*')"><span class="key-num">*</span><span class="key-sub">&nbsp;</span></button>
+          <button class="key liquid-drop" onclick="addDigit('0')" oncontextmenu="addDigit('+'); return false;"><span class="key-num">0</span><span class="key-sub">+</span></button>
+          <button class="key liquid-drop" onclick="addDigit('#')"><span class="key-num">#</span><span class="key-sub">&nbsp;</span></button>
         </div>
         <div class="call-row">
-          <button class="sim-toggle" id="simBtn" onclick="toggleSim()">SIM 1</button>
+          <button class="sim-toggle liquid-drop" id="simBtn" onclick="toggleSim()">SIM 1</button>
           <button class="btn-call" onclick="callFromKeypad()">
             <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
@@ -930,6 +1069,13 @@
 
     <!-- Contacts -->
     <div class="view" id="viewContacts">
+      <div class="sync-banner">
+        <div>
+          <div class="sync-text" id="syncStatusTxt">Contacts Ready</div>
+          <div class="sync-sub">Auto-syncs inside APK • or tap to import .VCF</div>
+        </div>
+        <button class="sync-btn" onclick="triggerVcfImport()">Import .VCF</button>
+      </div>
       <div id="contactsList"></div>
     </div>
 
@@ -946,7 +1092,7 @@
       <div class="fav-grid" id="favGrid"></div>
     </div>
 
-    <!-- Settings -->
+    <!-- Settings / Modes -->
     <div class="view" id="viewSettings">
       <div class="section-lbl">Theme Mode</div>
       <div class="card" style="padding:12px;">
@@ -963,44 +1109,51 @@
         <div class="swatches" id="accentSwatches"></div>
       </div>
 
-      <div class="section-lbl">Preferences</div>
+      <div class="section-lbl">Liquid Glass Toggles</div>
       <div class="card">
         <div class="set-row">
+          <div><div class="set-lbl">Auto-sync contacts</div><div class="set-sub">Sync phone contacts on launch</div></div>
+          <div class="lg-toggle" id="tglAutosync" onclick="toggleSetting('autosync', this)"><div class="knob"></div></div>
+        </div>
+        <div class="set-row">
           <div><div class="set-lbl">Compact keypad</div><div class="set-sub">Smaller keys for one-hand reach</div></div>
-          <div class="toggle" id="tglCompact" onclick="toggleSetting('compact')"></div>
+          <div class="lg-toggle" id="tglCompact" onclick="toggleSetting('compact', this)"><div class="knob"></div></div>
         </div>
         <div class="set-row">
           <div><div class="set-lbl">Dial pad tones</div><div class="set-sub">DTMF tone on key press</div></div>
-          <div class="toggle" id="tglTone" onclick="toggleSetting('tone')"></div>
+          <div class="lg-toggle" id="tglTone" onclick="toggleSetting('tone', this)"><div class="knob"></div></div>
         </div>
         <div class="set-row">
           <div><div class="set-lbl">Haptic feedback</div><div class="set-sub">Subtle vibration on tap</div></div>
-          <div class="toggle" id="tglHaptic" onclick="toggleSetting('haptic')"></div>
+          <div class="lg-toggle" id="tglHaptic" onclick="toggleSetting('haptic', this)"><div class="knob"></div></div>
         </div>
         <div class="set-row">
           <div><div class="set-lbl">Confirm before calling</div><div class="set-sub">Prevent accidental dials</div></div>
-          <div class="toggle" id="tglConfirm" onclick="toggleSetting('confirm')"></div>
+          <div class="lg-toggle" id="tglConfirm" onclick="toggleSetting('confirm', this)"><div class="knob"></div></div>
         </div>
         <div class="set-row">
           <div><div class="set-lbl">Auto-format numbers</div><div class="set-sub">Space out Indian numbers</div></div>
-          <div class="toggle" id="tglFormat" onclick="toggleSetting('format')"></div>
+          <div class="lg-toggle" id="tglFormat" onclick="toggleSetting('format', this)"><div class="knob"></div></div>
         </div>
       </div>
 
       <div class="section-lbl">Blocked Numbers</div>
       <div class="card" id="blockedList"></div>
 
-      <div class="section-lbl">Backup</div>
+      <div class="section-lbl">Contacts File & Backup</div>
       <div class="card">
+        <div class="set-row" onclick="triggerVcfImport()" style="cursor:pointer;">
+          <div><div class="set-lbl">One-tap import (.VCF / .CSV / .JSON)</div><div class="set-sub">Load full phonebook from My Files</div></div>
+          <span>📂</span>
+        </div>
+        <div class="set-row" onclick="oneTapSyncAll()" style="cursor:pointer;">
+          <div><div class="set-lbl">Sync phone contacts & call log</div><div class="set-sub">Pull directly inside Android APK</div></div>
+          <span>↻</span>
+        </div>
         <div class="set-row" onclick="exportBackup()" style="cursor:pointer;">
           <div><div class="set-lbl">Export backup (JSON)</div><div class="set-sub">Save contacts, history & settings</div></div>
           <span>⬇</span>
         </div>
-        <div class="set-row" onclick="document.getElementById('importFile').click()" style="cursor:pointer;">
-          <div><div class="set-lbl">Import backup (JSON)</div><div class="set-sub">Restore saved data</div></div>
-          <span>⬆</span>
-        </div>
-        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)">
       </div>
     </div>
   </div>
@@ -1015,7 +1168,7 @@
   <button class="og-end" onclick="event.stopPropagation(); endCall()">End</button>
 </div>
 
-<!-- Floating Frosted Glass Pill Nav -->
+<!-- Floating Water-Drop Liquid Glass Pill Nav -->
 <nav class="pill-nav">
   <div class="pill-thumb" id="pillThumb"></div>
   <button class="pill-btn active" data-idx="0" onclick="switchTab('keypad',0)">
@@ -1085,20 +1238,20 @@
 <!-- In-Call Glass Screen -->
 <div class="incall" id="incallOverlay">
   <div class="ic-top">
-    <button class="ic-pill" onclick="minimizeCall()">⌄ Minimize</button>
-    <div class="ic-pill" id="icSimTag">SIM 1</div>
+    <button class="ic-pill liquid-drop" onclick="minimizeCall()">⌄ Minimize</button>
+    <div class="ic-pill liquid-drop" id="icSimTag">SIM 1</div>
   </div>
   <div class="ic-name" id="icName">Unknown</div>
   <div class="ic-num" id="icNum"></div>
   <div class="ic-status" id="icStatus">Calling...</div>
   <div class="ic-avatar" id="icAvatar">?</div>
   <div class="ic-grid">
-    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>Mute</button>
-    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg>Keypad</button>
-    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Speaker</button>
-    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Hold</button>
-    <button class="ic-btn" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
-    <button class="ic-btn" onclick="addCallNote()"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Note</button>
+    <button class="ic-btn liquid-drop" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>Mute</button>
+    <button class="ic-btn liquid-drop" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg>Keypad</button>
+    <button class="ic-btn liquid-drop" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Speaker</button>
+    <button class="ic-btn liquid-drop" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Hold</button>
+    <button class="ic-btn liquid-drop" onclick="this.classList.toggle('on'); buzz()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    <button class="ic-btn liquid-drop" onclick="addCallNote()"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Note</button>
   </div>
   <button class="ic-end" onclick="endCall()">✕</button>
 </div>
@@ -1128,12 +1281,12 @@
     { id: 4, name: "New Star Waves", number: "9999001122", type: "outgoing", time: "Mon" }
   ];
 
-  let contacts = JSON.parse(localStorage.getItem('lg_contacts') || 'null') || defaultContacts;
-  let history = JSON.parse(localStorage.getItem('lg_history') || 'null') || defaultHistory;
-  let favs = JSON.parse(localStorage.getItem('lg_favs') || 'null') || defaultContacts.slice(0, 4).map(c => c.number);
-  let blocked = JSON.parse(localStorage.getItem('lg_blocked') || '[]');
-  let settings = JSON.parse(localStorage.getItem('lg_settings') || 'null') || {
-    themeMode: "light", accent: "#007AFF", tone: true, haptic: true, confirm: false, format: true, compact: false, sim: 1
+  let contacts = JSON.parse(localStorage.getItem('lg26_contacts') || 'null') || defaultContacts;
+  let history = JSON.parse(localStorage.getItem('lg26_history') || 'null') || defaultHistory;
+  let favs = JSON.parse(localStorage.getItem('lg26_favs') || 'null') || defaultContacts.slice(0, 4).map(c => c.number);
+  let blocked = JSON.parse(localStorage.getItem('lg26_blocked') || '[]');
+  let settings = JSON.parse(localStorage.getItem('lg26_settings') || 'null') || {
+    themeMode: "light", accent: "#007AFF", autosync: true, tone: true, haptic: true, confirm: false, format: true, compact: false, sim: 1
   };
 
   let curTab = 'keypad';
@@ -1147,11 +1300,11 @@
   let audioCtx = null;
 
   function saveAll() {
-    localStorage.setItem('lg_contacts', JSON.stringify(contacts));
-    localStorage.setItem('lg_history', JSON.stringify(history));
-    localStorage.setItem('lg_favs', JSON.stringify(favs));
-    localStorage.setItem('lg_blocked', JSON.stringify(blocked));
-    localStorage.setItem('lg_settings', JSON.stringify(settings));
+    localStorage.setItem('lg26_contacts', JSON.stringify(contacts));
+    localStorage.setItem('lg26_history', JSON.stringify(history));
+    localStorage.setItem('lg26_favs', JSON.stringify(favs));
+    localStorage.setItem('lg26_blocked', JSON.stringify(blocked));
+    localStorage.setItem('lg26_settings', JSON.stringify(settings));
   }
 
   function resolveTheme(mode) {
@@ -1175,7 +1328,7 @@
     const mIdx = settings.themeMode === 'dark' ? 1 : (settings.themeMode === 'auto' ? 2 : 0);
     document.getElementById('modeThumb').style.transform = `translateX(${mIdx * 100}%)`;
 
-    ['Compact','Tone','Haptic','Confirm','Format'].forEach(k => {
+    ['Autosync','Compact','Tone','Haptic','Confirm','Format'].forEach(k => {
       const el = document.getElementById('tgl' + k);
       if (el) el.classList.toggle('on', !!settings[k.toLowerCase()]);
     });
@@ -1199,7 +1352,17 @@
     setThemeMode(next);
   }
 
-  function toggleSetting(k) { settings[k] = !settings[k]; saveAll(); applySettings(); buzz(); }
+  // Trigger water-drop crystal stretch morph on toggle tap
+  function toggleSetting(k, el) {
+    if (el) {
+      el.classList.add('liquid-morph');
+      setTimeout(() => el.classList.remove('liquid-morph'), 260);
+    }
+    settings[k] = !settings[k];
+    saveAll();
+    applySettings();
+    buzz();
+  }
   function setAccent(c) { settings.accent = c; saveAll(); applySettings(); showToast('Accent updated'); }
   function toggleSim() { settings.sim = settings.sim === 1 ? 2 : 1; saveAll(); applySettings(); showToast('SIM ' + settings.sim + ' selected'); }
   function buzz() { if (settings.haptic && navigator.vibrate) { try { navigator.vibrate(9); } catch(e) {} } }
@@ -1229,7 +1392,7 @@
   function initials(name) { const p = String(name||'?').trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
   function gradFor(name) { let h=0; const s=String(name||''); for(let i=0;i<s.length;i++) h=s.charCodeAt(i)+((h<<5)-h); return AV_GRADS[Math.abs(h)%AV_GRADS.length]; }
   function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-  function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2000); }
+  function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
 
   function switchTab(tab, idx) {
     buzz(); curTab = tab;
@@ -1253,6 +1416,149 @@
 
   function onSearch() { if(curTab==='recents') renderRecents(); if(curTab==='contacts') renderContacts(); }
 
+  /* ===== ONE-TAP & AUTO CONTACT SYNC (.VCF / .CSV / .JSON / Capacitor) ===== */
+  function triggerVcfImport() {
+    document.getElementById('vcfInput').value = '';
+    document.getElementById('vcfInput').click();
+  }
+
+  function mergeContacts(newList) {
+    let added = 0;
+    const byNum = new Map(contacts.map(c => [c.number.replace(/\D/g,'').slice(-10), c]));
+    newList.forEach(item => {
+      const clean = String(item.number || '').replace(/[^\d+]/g, '');
+      const key = clean.replace(/\D/g,'').slice(-10);
+      if (!key || key.length < 3) return;
+      const name = String(item.name || clean).trim();
+      if (!byNum.has(key)) {
+        contacts.push({ name, number: clean, label: item.label || 'Mobile', note: item.note || '' });
+        byNum.set(key, true);
+        added++;
+      }
+    });
+    saveAll();
+    renderContacts();
+    renderFavs();
+    syncDial();
+    const st = document.getElementById('syncStatusTxt');
+    if (st) st.textContent = `${contacts.length} contacts synced`;
+    return added;
+  }
+
+  function parseVcf(text) {
+    const out = [];
+    const cards = text.split(/BEGIN:VCARD/i);
+    cards.forEach(card => {
+      const fnMatch = card.match(/FN[^:]*:(.+)/i);
+      const nMatch = card.match(/\nN[^:]*:([^;\r\n]+)/i);
+      const name = (fnMatch ? fnMatch[1] : (nMatch ? nMatch[1] : '')).trim();
+      const telRegex = /TEL[^:]*:([^\r\n]+)/gi;
+      let m;
+      while ((m = telRegex.exec(card)) !== null) {
+        const num = m[1].replace(/[^\d+]/g, '');
+        if (num) out.push({ name: name || num, number: num, label: 'Mobile' });
+      }
+    });
+    return out;
+  }
+
+  function parseCsv(text) {
+    const out = [];
+    const lines = text.split(/\r?\n/);
+    lines.forEach((line, i) => {
+      if (!line.trim()) return;
+      const cols = line.split(',').map(s => s.replace(/^"|"$/g,'').trim());
+      if (i === 0 && /name|phone|number/i.test(line)) return;
+      const numCol = cols.find(c => /\d{7,}/.test(c.replace(/\D/g,'')));
+      const nameCol = cols.find(c => c && c !== numCol && !/^\+?\d+$/.test(c));
+      if (numCol) out.push({ name: nameCol || numCol, number: numCol.replace(/[^\d+]/g,''), label: 'Mobile' });
+    });
+    return out;
+  }
+
+  function handleContactFile(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const raw = String(reader.result || '');
+        const ext = f.name.toLowerCase();
+        if (ext.endsWith('.json')) {
+          const d = JSON.parse(raw);
+          if (Array.isArray(d)) mergeContacts(d);
+          else {
+            if (d.contacts) mergeContacts(d.contacts);
+            if (d.history) { history = d.history; saveAll(); renderRecents(); }
+            if (d.favs) { favs = d.favs; saveAll(); renderFavs(); }
+            if (d.blocked) { blocked = d.blocked; saveAll(); renderBlocked(); }
+            if (d.settings) { settings = { ...settings, ...d.settings }; saveAll(); applySettings(); }
+          }
+          showToast('Backup / contacts imported');
+        } else if (ext.endsWith('.vcf') || ext.endsWith('.vcard') || raw.includes('BEGIN:VCARD')) {
+          const parsed = parseVcf(raw);
+          const added = mergeContacts(parsed);
+          showToast(`Synced ${parsed.length} contacts (+${added} new)`);
+        } else {
+          const parsed = parseCsv(raw);
+          const added = mergeContacts(parsed);
+          showToast(`Imported ${parsed.length} contacts (+${added} new)`);
+        }
+      } catch (err) {
+        showToast('Could not read file');
+      }
+    };
+    reader.readAsText(f);
+  }
+
+  async function oneTapSyncAll(silent = false) {
+    let didSomething = false;
+    // 1. Native Capacitor DirectCall plugin
+    const plugin = window.Capacitor?.Plugins?.DirectCall;
+    if (plugin?.getContacts) {
+      try {
+        const res = await plugin.getContacts();
+        if (res && Array.isArray(res.contacts) && res.contacts.length) {
+          const added = mergeContacts(res.contacts);
+          if (!silent) showToast(`Contacts synced (+${added} new)`);
+          didSomething = true;
+        }
+      } catch (e) {}
+    }
+    if (plugin?.getCallLog) {
+      try {
+        const res = await plugin.getCallLog();
+        if (res && Array.isArray(res.calls) && res.calls.length) {
+          history = res.calls;
+          saveAll();
+          renderRecents();
+          if (!silent) showToast(`Synced ${res.calls.length} calls`);
+          didSomething = true;
+        }
+      } catch (e) {}
+    }
+    // 2. Android Chrome Contact Picker API (fallback when user taps sync)
+    if (!didSomething && !silent && 'contacts' in navigator && 'ContactsManager' in window) {
+      try {
+        const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+        if (picked && picked.length) {
+          const mapped = [];
+          picked.forEach(p => {
+            const name = (p.name && p.name[0]) || '';
+            (p.tel || []).forEach(t => mapped.push({ name: name || t, number: t }));
+          });
+          const added = mergeContacts(mapped);
+          showToast(`Picked ${mapped.length} (+${added} new)`);
+          return;
+        }
+      } catch (e) {}
+    }
+    if (!didSomething && !silent) {
+      showToast('Tap "Import .VCF" to load phonebook file');
+    }
+  }
+
+  /* Keypad Logic */
   function syncDial() {
     document.getElementById('dialInput').value = fmtNum(dialNum);
     const ms = document.getElementById('matchStrip');
@@ -1302,12 +1608,14 @@
           <div class="row-name ${item.type==='missed'?'missed':''}">${esc(item.name||fmtNum(item.number))} ${item.count>1?`<span class="badge">${item.count}</span>`:''} ${blocked.includes(item.number)?'<span class="badge spam">Blocked</span>':''}</div>
           <div class="row-sub">${item.type==='outgoing'?'↗':item.type==='missed'?'↙ Missed':'↙'} ${fmtNum(item.number)} • ${esc(item.time)}</div>
         </div>
-        <button class="mini-btn" onclick="event.stopPropagation(); openDetail('${item.number}','${esc(item.name)}')">i</button>
+        <button class="mini-btn liquid-drop" onclick="event.stopPropagation(); openDetail('${item.number}','${esc(item.name)}')">i</button>
       </div>`).join('');
   }
   function clearHistory() { if(history.length && confirm('Clear call history?')){ history=[]; saveAll(); renderRecents(); showToast('Cleared'); } }
 
   function renderContacts() {
+    const st = document.getElementById('syncStatusTxt');
+    if (st) st.textContent = `${contacts.length} contacts ready`;
     const q = (document.getElementById('searchInput').value||'').toLowerCase();
     const list = contacts.filter(c=>c.name.toLowerCase().includes(q)||c.number.includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
     const el = document.getElementById('contactsList');
@@ -1324,7 +1632,7 @@
               <div class="row-name">${esc(c.name)} ${blocked.includes(c.number)?'<span class="badge spam">Blocked</span>':''}</div>
               <div class="row-sub">${fmtNum(c.number)} • ${esc(c.label||'Mobile')} ${c.note?'• '+esc(c.note):''}</div>
             </div>
-            <button class="mini-btn" onclick="event.stopPropagation(); placeCall('${c.number}','${esc(c.name)}')">✆</button>
+            <button class="mini-btn liquid-drop" onclick="event.stopPropagation(); placeCall('${c.number}','${esc(c.name)}')">✆</button>
           </div>`).join('')}
       </div>`).join('');
   }
@@ -1423,21 +1731,10 @@
   function endCall() { clearInterval(callTimer); document.getElementById('incallOverlay').classList.remove('open'); document.getElementById('ongoingBar').classList.remove('active'); }
   function addCallNote() { const n=prompt('Quick note:'); if(n) showToast('Saved: '+n); }
 
-  function syncNativeCallLog() {
-    if(window.Capacitor?.Plugins?.DirectCall?.getCallLog){
-      window.Capacitor.Plugins.DirectCall.getCallLog().then(res=>{ if(res&&Array.isArray(res.calls)&&res.calls.length){ history=res.calls; saveAll(); renderRecents(); showToast('Synced '+res.calls.length+' calls'); } }).catch(()=>showToast('Permission denied'));
-    } else showToast('Syncs inside Android APK');
-  }
   function exportBackup() {
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify({contacts,history,favs,blocked,settings},null,2)],{type:'application/json'}));
-    a.download='phone-glass-backup.json'; a.click(); showToast('Backup exported');
-  }
-  function importBackup(e) {
-    const f=e.target.files[0]; if(!f) return;
-    const r=new FileReader();
-    r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.contacts) contacts=d.contacts; if(d.history) history=d.history; if(d.favs) favs=d.favs; if(d.blocked) blocked=d.blocked; if(d.settings) settings={...settings,...d.settings}; saveAll(); applySettings(); renderContacts(); renderRecents(); renderFavs(); renderBlocked(); showToast('Restored'); }catch(err){ showToast('Invalid file'); } };
-    r.readAsText(f);
+    a.download='phone-liquid-glass-backup.json'; a.click(); showToast('Backup exported');
   }
 
   if (window.matchMedia) {
@@ -1452,6 +1749,11 @@
   renderContacts();
   renderFavs();
   renderBlocked();
+
+  // Auto-sync contacts on launch when enabled
+  if (settings.autosync) {
+    setTimeout(() => oneTapSyncAll(true), 600);
+  }
 </script>
 </body>
 </html>
