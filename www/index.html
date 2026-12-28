@@ -17,7 +17,7 @@
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
     --key-size: 76px;
 
-    /* Dynamic Day -> Shaam -> Night variables (driven live by JS slider 0..100) */
+    /* 120fps Live Interpolated Sky Variables */
     --bg: #E8EEF5;
     --bg-light: rgba(255, 255, 255, 0.95);
     --bg-tint: rgba(185, 204, 228, 0.42);
@@ -28,7 +28,6 @@
     --muted: #64748B;
     --hairline: rgba(15, 23, 42, 0.06);
 
-    /* Directional Side-Light Realistic Shadows (Light from Top-Right -> Casts Bottom-Left) */
     --sh-dark: rgba(132, 150, 178, 0.48);
     --sh-soft: rgba(132, 150, 178, 0.24);
     --sh-light: rgba(255, 255, 255, 0.96);
@@ -68,7 +67,6 @@
     font-family: var(--font);
   }
 
-  /* Directional Side-Light Ambient Canvas */
   .bg-canvas {
     position: fixed;
     inset: 0;
@@ -87,7 +85,7 @@
     flex-direction: column;
     height: 100dvh;
     width: 100vw;
-    padding-top: max(12px, env(safe-area-inset-top));
+    padding-top: max(6px, env(safe-area-inset-top));
   }
 
   /* ===== TOP BAR ===== */
@@ -95,38 +93,82 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 18px 10px 18px;
+    padding: 6px 18px 8px 18px;
     gap: 10px;
     flex-shrink: 0;
+    position: relative;
+    z-index: 30;
   }
   .top-title {
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 700;
     letter-spacing: -0.03em;
   }
-  .top-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
 
-  /* Compact Live Day -> Shaam -> Night Slider in Top Bar */
-  .sky-pill {
+  /* ===== LIQUID DROPLET MORPHING SKY METER (Emerges from Settings Orb!) ===== */
+  .goo-anchor {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 7px;
-    height: 38px;
-    padding: 0 11px;
+    justify-content: flex-end;
+    height: 44px;
+  }
+  .sky-drop-pill {
+    position: absolute;
+    right: 48px;
+    top: 2px;
+    height: 40px;
+    padding: 0 13px;
     border-radius: 999px;
     background: var(--surface);
-    box-shadow: var(--neu-sm);
+    box-shadow: var(--neu-card);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transform-origin: right center;
+    /* Dissolved into the Settings orb by default */
+    transform: translate3d(42px, 0, 0) scale(0.28, 0.55);
+    opacity: 0;
+    filter: blur(8px);
+    pointer-events: none;
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1.24, 0.36, 1),
+      opacity 0.34s ease,
+      filter 0.42s ease;
+    will-change: transform, opacity, filter;
   }
+  .sky-drop-pill.open {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    opacity: 1;
+    filter: blur(0px);
+    pointer-events: auto;
+  }
+  /* Liquid bridge droplet connecting Settings orb and Sky Pill during split/merge */
+  .goo-bridge {
+    position: absolute;
+    right: 34px;
+    top: 12px;
+    width: 24px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--surface);
+    opacity: 0;
+    transform: scaleX(0.2);
+    filter: blur(4px);
+    pointer-events: none;
+    transition: transform 0.28s var(--ease), opacity 0.24s ease;
+  }
+  .goo-bridge.pulse {
+    opacity: 0.92;
+    transform: scaleX(1.35);
+  }
+
   .sky-ico { font-size: 13px; line-height: 1; opacity: 0.85; }
   .sky-range {
     -webkit-appearance: none;
     appearance: none;
-    width: 74px;
-    height: 8px;
+    width: 96px;
+    height: 9px;
     border-radius: 999px;
     background: linear-gradient(90deg, #FDE68A 0%, #FB923C 48%, #312E81 100%);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -135,8 +177,8 @@
   .sky-range::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: #FFFFFF;
     border: 2px solid var(--accent);
@@ -144,10 +186,11 @@
     cursor: pointer;
   }
 
-  /* Tactile Top Orbs */
   .top-orb {
-    width: 38px;
-    height: 38px;
+    position: relative;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     border: none;
     background: var(--surface);
@@ -157,19 +200,20 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.14s var(--spring), box-shadow 0.14s ease, color 0.2s ease;
+    touch-action: none;
+    transition: transform 0.2s var(--spring), box-shadow 0.16s ease, color 0.2s ease;
     flex-shrink: 0;
   }
-  .top-orb:active { transform: scale(0.90); box-shadow: var(--neu-in); }
+  .top-orb:active, .top-orb.holding { transform: scale(0.90); box-shadow: var(--neu-in); }
   .top-orb.active { color: var(--accent); box-shadow: var(--neu-in); }
-  .top-orb svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .top-orb svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* Filter Pills */
   .pill-filter-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 4px 18px 14px 18px;
+    padding: 4px 18px 12px 18px;
     overflow-x: auto;
     scrollbar-width: none;
     flex-shrink: 0;
@@ -215,19 +259,18 @@
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 4px 18px calc(116px + env(safe-area-inset-bottom)) 18px;
+    padding: 4px 18px calc(114px + env(safe-area-inset-bottom)) 18px;
     -webkit-overflow-scrolling: touch;
   }
   .stage::-webkit-scrollbar { display: none; }
 
   .view { display: none; min-height: 100%; }
-  .view.active { display: block; animation: smoothFade 0.26s var(--ease); }
+  .view.active { display: block; animation: smoothFade 0.24s var(--ease); }
   @keyframes smoothFade {
     from { opacity: 0; transform: translate3d(0, 8px, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
-  /* Emergency Strip */
   .emerg-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -250,7 +293,6 @@
   .emerg-btn:active { transform: scale(0.93); box-shadow: var(--neu-in); }
   .emerg-btn span { display: block; font-size: 10px; font-weight: 500; color: var(--muted); }
 
-  /* Pinned Speed Dial */
   .pin-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -292,7 +334,6 @@
     text-overflow: ellipsis;
   }
 
-  /* Deep Directional Shadow Tactile Rows */
   .tactile-row {
     display: flex;
     align-items: center;
@@ -306,11 +347,7 @@
     transition: transform 0.16s var(--spring), box-shadow 0.18s ease, background 0.18s ease;
     will-change: transform;
   }
-  .tactile-row:active {
-    transform: scale(0.975);
-    background: var(--surface-elev);
-    box-shadow: var(--neu-in);
-  }
+  .tactile-row:active { transform: scale(0.975); background: var(--surface-elev); box-shadow: var(--neu-in); }
   .avatar {
     width: 46px;
     height: 46px;
@@ -345,14 +382,7 @@
     color: var(--amber);
   }
   .tag-pill.blk { background: rgba(255, 59, 48, 0.16); color: var(--red); }
-  .row-sub {
-    font-size: 12.5px;
-    color: var(--muted);
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .row-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row-right { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
   .row-time { font-size: 12px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
   .call-orb {
@@ -372,7 +402,66 @@
   .call-orb:active { transform: scale(0.88); background: var(--accent); color: #FFFFFF; }
   .call-orb svg { width: 16px; height: 16px; fill: currentColor; }
 
-  /* ===== DEDICATED CONTACT PROFILE PAGE (Call History + Separate Options Section) ===== */
+  /* ===== FULL-SCREEN ONE-STEP SMOOTH SEARCH OVERLAY (No top gap, Zero jank!) ===== */
+  .search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    background:
+      radial-gradient(75% 55% at 92% 6%, var(--bg-light) 0%, transparent 62%),
+      radial-gradient(65% 55% at 12% 94%, var(--bg-tint) 0%, transparent 68%),
+      var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding-top: max(10px, env(safe-area-inset-top));
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.24s var(--ease), transform 0.30s var(--ease);
+    will-change: transform, opacity;
+  }
+  .search-overlay.open {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+  }
+  .search-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px 12px 18px;
+    flex-shrink: 0;
+  }
+  .search-box-full {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border-radius: 999px;
+    background: var(--surface-elev);
+    box-shadow: var(--neu-in);
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .search-box-full input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 500;
+    outline: none;
+  }
+  .search-box-full input::placeholder { color: var(--muted); font-weight: 400; }
+  .search-results-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 18px 24px 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .search-results-scroll::-webkit-scrollbar { display: none; }
+
+  /* ===== DEDICATED CONTACT PROFILE PAGE ===== */
   .profile-overlay {
     display: none;
     position: fixed;
@@ -383,585 +472,113 @@
       radial-gradient(65% 55% at 12% 94%, var(--bg-tint) 0%, transparent 68%),
       var(--bg);
     flex-direction: column;
-    padding-top: max(12px, env(safe-area-inset-top));
+    padding-top: max(10px, env(safe-area-inset-top));
   }
-  .profile-overlay.open {
-    display: flex;
-    animation: slideInRight 0.28s var(--ease);
-  }
+  .profile-overlay.open { display: flex; animation: slideInRight 0.26s var(--ease); }
   @keyframes slideInRight {
-    from { opacity: 0; transform: translate3d(26px, 0, 0); }
+    from { opacity: 0; transform: translate3d(24px, 0, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
-  .prof-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 18px 6px 18px;
-    flex-shrink: 0;
-  }
-  .prof-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 8px 18px max(34px, env(safe-area-inset-bottom)) 18px;
-    -webkit-overflow-scrolling: touch;
-  }
+  .prof-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 6px 18px; flex-shrink: 0; }
+  .prof-scroll { flex: 1; overflow-y: auto; padding: 8px 18px max(34px, env(safe-area-inset-bottom)) 18px; -webkit-overflow-scrolling: touch; }
   .prof-scroll::-webkit-scrollbar { display: none; }
-
-  .prof-hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 10px 10px 18px 10px;
-  }
-  .prof-avatar {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    font-weight: 700;
-    color: #FFFFFF;
-    box-shadow: -8px 12px 22px var(--sh-dark), 5px -5px 14px var(--sh-light);
-    margin-bottom: 12px;
-  }
-  .prof-name {
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .prof-num {
-    font-size: 15px;
-    color: var(--muted);
-    margin-top: 3px;
-    font-variant-numeric: tabular-nums;
-  }
-  .prof-note {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--accent);
-    margin-top: 4px;
-  }
-
-  .prof-quick-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .prof-qbtn {
-    border: none;
-    background: var(--surface);
-    box-shadow: var(--neu-card);
-    border-radius: 20px;
-    padding: 12px 6px;
-    color: var(--text);
-    font-size: 12px;
-    font-weight: 600;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    transition: transform 0.14s var(--spring), box-shadow 0.14s ease;
-  }
+  .prof-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 10px 18px 10px; }
+  .prof-avatar { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; color: #FFFFFF; box-shadow: -8px 12px 22px var(--sh-dark), 5px -5px 14px var(--sh-light); margin-bottom: 12px; }
+  .prof-name { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .prof-num { font-size: 15px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .prof-note { font-size: 12.5px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+  .prof-quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .prof-qbtn { border: none; background: var(--surface); box-shadow: var(--neu-card); border-radius: 20px; padding: 12px 6px; color: var(--text); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: transform 0.14s var(--spring), box-shadow 0.14s ease; }
   .prof-qbtn:active { transform: scale(0.93); box-shadow: var(--neu-in); }
-  .prof-qbtn.primary {
-    background: linear-gradient(145deg, #34D399, #16A34A);
-    color: #FFFFFF;
-    box-shadow: -6px 10px 20px rgba(22, 163, 74, 0.36), inset 1.5px 1.5px 2px rgba(255,255,255,0.45);
-  }
+  .prof-qbtn.primary { background: linear-gradient(145deg, #34D399, #16A34A); color: #FFFFFF; box-shadow: -6px 10px 20px rgba(22, 163, 74, 0.36), inset 1.5px 1.5px 2px rgba(255,255,255,0.45); }
   .prof-qbtn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .prof-qbtn.primary svg { fill: #FFFFFF; stroke: none; }
-
-  /* Tactile 2-Section Switcher inside Profile (Call History | Options) */
-  .prof-seg {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 5px;
-    border-radius: 999px;
-    background: var(--surface-inset);
-    box-shadow: var(--neu-in);
-    margin-bottom: 16px;
-  }
-  .prof-seg-thumb {
-    position: absolute;
-    top: 5px;
-    bottom: 5px;
-    left: 5px;
-    width: calc(50% - 5px);
-    border-radius: 999px;
-    background: var(--surface-elev);
-    box-shadow: var(--neu-sm);
-    transform: translate3d(0, 0, 0);
-    transition: transform 0.36s var(--spring);
-    pointer-events: none;
-  }
-  .prof-seg-btn {
-    position: relative;
-    z-index: 1;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 13.5px;
-    font-weight: 700;
-    padding: 10px 0;
-    cursor: pointer;
-    transition: color 0.2s ease;
-  }
+  .prof-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 999px; background: var(--surface-inset); box-shadow: var(--neu-in); margin-bottom: 16px; }
+  .prof-seg-thumb { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px; background: var(--surface-elev); box-shadow: var(--neu-sm); transform: translate3d(0, 0, 0); transition: transform 0.36s var(--spring); pointer-events: none; }
+  .prof-seg-btn { position: relative; z-index: 1; border: none; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 700; padding: 10px 0; cursor: pointer; transition: color 0.2s ease; }
   .prof-seg-btn.active { color: var(--accent); }
-
   .prof-pane { display: none; }
   .prof-pane.active { display: block; animation: smoothFade 0.24s var(--ease); }
-
-  .prof-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .p-stat {
-    background: var(--surface);
-    box-shadow: var(--neu-sm);
-    border-radius: 18px;
-    padding: 10px 6px;
-    text-align: center;
-  }
+  .prof-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .p-stat { background: var(--surface); box-shadow: var(--neu-sm); border-radius: 18px; padding: 10px 6px; text-align: center; }
   .p-stat-val { font-size: 18px; font-weight: 700; }
   .p-stat-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-
-  .hist-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--hairline);
-  }
+  .hist-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
   .hist-item:last-child { border-bottom: none; }
-  .hist-dir {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14.5px;
-    font-weight: 600;
-  }
-  .hist-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .opt-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--hairline);
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 600;
-  }
+  .hist-dir { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; }
+  .hist-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .opt-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; font-size: 15px; font-weight: 600; }
   .opt-row:last-child { border-bottom: none; }
-  .opt-row:active { opacity: 0.65; }
   .opt-left { display: flex; align-items: center; gap: 12px; }
-  .opt-ico {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-    background: var(--surface-elev);
-    box-shadow: var(--neu-sm);
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-  }
+  .opt-ico { width: 34px; height: 34px; border-radius: 12px; background: var(--surface-elev); box-shadow: var(--neu-sm); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 15px; }
 
-  /* ===== TACTILE KEYPAD ===== */
-  .keypad-wrap {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    min-height: calc(100dvh - 190px);
-    padding-bottom: 6px;
-  }
+  /* ===== KEYPAD ===== */
+  .keypad-wrap { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: calc(100dvh - 185px); padding-bottom: 6px; }
   .match-strip { min-height: 34px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
-  .match-pill {
-    border: none;
-    background: var(--surface-elev);
-    box-shadow: var(--neu-sm);
-    color: var(--accent);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .dial-input {
-    width: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text);
-    text-align: center;
-    font-size: 36px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 4px;
-  }
+  .match-pill { border: none; background: var(--surface-elev); box-shadow: var(--neu-sm); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .dial-input { width: 100%; background: transparent; border: none; outline: none; color: var(--text); text-align: center; font-size: 36px; font-weight: 600; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
   .dial-input::placeholder { color: var(--muted); font-size: 18px; font-weight: 400; opacity: 0.55; }
   .quick-links { display: flex; gap: 16px; margin-bottom: 14px; min-height: 22px; }
   .q-link { border: none; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
   .pad-grid { display: grid; grid-template-columns: repeat(3, var(--key-size)); gap: 15px 22px; justify-content: center; }
-  .key {
-    width: var(--key-size);
-    height: var(--key-size);
-    border-radius: 50%;
-    border: none;
-    background: var(--surface);
-    box-shadow: var(--neu-deep);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.1s var(--spring), box-shadow 0.1s ease, width 0.25s var(--ease), height 0.25s var(--ease);
-    will-change: transform;
-  }
+  .key { width: var(--key-size); height: var(--key-size); border-radius: 50%; border: none; background: var(--surface); box-shadow: var(--neu-deep); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s var(--spring), box-shadow 0.1s ease; will-change: transform; }
   .key:active { transform: scale(0.92); box-shadow: var(--neu-in); }
   .key-num { font-size: 30px; font-weight: 500; line-height: 1; }
   .key-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); margin-top: 3px; }
-
-  .call-row {
-    display: grid;
-    grid-template-columns: var(--key-size) var(--key-size) var(--key-size);
-    gap: 15px 22px;
-    margin-top: 16px;
-    align-items: center;
-    justify-items: center;
-  }
-  .sim-btn {
-    border: none;
-    background: var(--surface);
-    box-shadow: var(--neu-sm);
-    color: var(--text);
-    border-radius: 999px;
-    padding: 9px 14px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .btn-call {
-    width: var(--key-size);
-    height: var(--key-size);
-    border-radius: 50%;
-    border: none;
-    background: linear-gradient(145deg, #34D399, #16A34A);
-    box-shadow: -8px 12px 24px rgba(22, 163, 74, 0.42), inset 1.5px 1.5px 2px rgba(255,255,255,0.55);
-    color: #FFFFFF;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.12s var(--spring);
-  }
+  .call-row { display: grid; grid-template-columns: var(--key-size) var(--key-size) var(--key-size); gap: 15px 22px; margin-top: 16px; align-items: center; justify-items: center; }
+  .sim-btn { border: none; background: var(--surface); box-shadow: var(--neu-sm); color: var(--text); border-radius: 999px; padding: 9px 14px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .btn-call { width: var(--key-size); height: var(--key-size); border-radius: 50%; border: none; background: linear-gradient(145deg, #34D399, #16A34A); box-shadow: -8px 12px 24px rgba(22, 163, 74, 0.42), inset 1.5px 1.5px 2px rgba(255,255,255,0.55); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.12s var(--spring); }
   .btn-call svg { width: 28px; height: 28px; fill: #FFFFFF; }
   .btn-call:active { transform: scale(0.90); }
-  .btn-del {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
+  .btn-del { width: 52px; height: 52px; border-radius: 50%; border: none; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .btn-del svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ===== MATCHING TACTILE BOTTOM DOCK + SEPARATE SEARCH ORB ===== */
-  .bottom-dock {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    z-index: 60;
-    pointer-events: none;
-  }
-  .tactile-dock {
-    pointer-events: auto;
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 80px);
-    height: 62px;
-    padding: 6px;
-    border-radius: 999px;
-    background: var(--surface);
-    box-shadow: var(--neu-deep);
-    align-items: center;
-  }
-  .dock-thumb {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 6px;
-    width: 80px;
-    border-radius: 999px;
-    background: var(--surface-elev);
-    box-shadow: var(--neu-sm);
-    transform: translate3d(0, 0, 0);
-    transition: transform 0.42s var(--spring);
-    will-change: transform;
-    pointer-events: none;
-  }
-  .dock-btn {
-    position: relative;
-    z-index: 2;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 10.5px;
-    font-weight: 600;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    cursor: pointer;
-    transition: color 0.22s ease, transform 0.14s var(--spring);
-  }
+  /* ===== BOTTOM DOCK + SEARCH ORB ===== */
+  .bottom-dock { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 60; pointer-events: none; }
+  .tactile-dock { pointer-events: auto; position: relative; display: grid; grid-template-columns: repeat(3, 80px); height: 62px; padding: 6px; border-radius: 999px; background: var(--surface); box-shadow: var(--neu-deep); align-items: center; }
+  .dock-thumb { position: absolute; top: 6px; bottom: 6px; left: 6px; width: 80px; border-radius: 999px; background: var(--surface-elev); box-shadow: var(--neu-sm); transform: translate3d(0, 0, 0); transition: transform 0.42s var(--spring); will-change: transform; pointer-events: none; }
+  .dock-btn { position: relative; z-index: 2; border: none; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 600; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; transition: color 0.22s ease, transform 0.14s var(--spring); }
   .dock-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .dock-btn.active { color: var(--accent); }
   .dock-btn:active { transform: scale(0.92); }
-
-  .search-orb {
-    pointer-events: auto;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    border: none;
-    background: var(--surface);
-    box-shadow: var(--neu-deep);
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: transform 0.16s var(--spring), box-shadow 0.16s ease, color 0.2s ease;
-  }
+  .search-orb { pointer-events: auto; width: 60px; height: 60px; border-radius: 50%; border: none; background: var(--surface); box-shadow: var(--neu-deep); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform 0.16s var(--spring), box-shadow 0.16s ease, color 0.2s ease; }
   .search-orb:active { transform: scale(0.90); box-shadow: var(--neu-in); color: var(--accent); }
   .search-orb svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; }
 
   /* ===== SETTINGS ===== */
-  .sec-lbl {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    padding: 8px 4px 8px 4px;
-  }
-  .neu-card {
-    background: var(--surface);
-    border-radius: 24px;
-    box-shadow: var(--neu-card);
-    padding: 6px 16px;
-    margin-bottom: 16px;
-  }
-  .set-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--hairline);
-  }
+  .sec-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 4px 8px 4px; }
+  .neu-card { background: var(--surface); border-radius: 24px; box-shadow: var(--neu-card); padding: 6px 16px; margin-bottom: 16px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--hairline); }
   .set-row:last-child { border-bottom: none; }
   .set-lbl { font-size: 15px; font-weight: 600; }
-
-  .default-card {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #FFFFFF;
-    border-radius: 24px;
-    padding: 16px 18px;
-    margin-bottom: 16px;
-    box-shadow: -8px 12px 26px var(--accent-glow), inset 1.5px 1.5px 2px rgba(255,255,255,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .def-btn {
-    border: none;
-    background: #FFFFFF;
-    color: var(--accent-2);
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 9px 15px;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    box-shadow: -3px 5px 12px rgba(0, 0, 0, 0.18);
-    transition: transform 0.14s var(--spring);
-  }
+  .default-card { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #FFFFFF; border-radius: 24px; padding: 16px 18px; margin-bottom: 16px; box-shadow: -8px 12px 26px var(--accent-glow), inset 1.5px 1.5px 2px rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .def-btn { border: none; background: #FFFFFF; color: var(--accent-2); font-size: 12.5px; font-weight: 700; padding: 9px 15px; border-radius: 999px; cursor: pointer; white-space: nowrap; box-shadow: -3px 5px 12px rgba(0, 0, 0, 0.18); transition: transform 0.14s var(--spring); }
   .def-btn:active { transform: scale(0.92); }
-
-  .swatch-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-    padding: 12px 0;
-    justify-items: center;
-  }
-  .swatch {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    cursor: pointer;
-    box-shadow: -4px 6px 12px var(--sh-dark), 2px -2px 6px var(--sh-light);
-    border: 2.5px solid transparent;
-    transition: transform 0.2s var(--spring), border-color 0.2s ease;
-  }
+  .swatch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 12px 0; justify-items: center; }
+  .swatch { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; box-shadow: -4px 6px 12px var(--sh-dark), 2px -2px 6px var(--sh-light); border: 2.5px solid transparent; transition: transform 0.2s var(--spring), border-color 0.2s ease; }
   .swatch.active { transform: scale(1.16); border-color: var(--text); }
-
-  .neo-toggle {
-    position: relative;
-    width: 58px;
-    height: 32px;
-    border-radius: 999px;
-    background: var(--surface-inset);
-    box-shadow: var(--neu-in);
-    cursor: pointer;
-    transition: background 0.38s var(--ease), box-shadow 0.38s var(--ease);
-    flex-shrink: 0;
-  }
-  .neo-toggle.on {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    box-shadow: -4px 6px 16px var(--accent-glow), inset 1px 1.5px 3px rgba(255,255,255,0.4);
-  }
-  .neo-toggle .knob {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #FFFFFF, #E2E8F0);
-    box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.25), inset 1px 1px 1px #FFFFFF;
-    transform: translate3d(0, 0, 0);
-    transition: transform 0.42s var(--spring), width 0.18s ease;
-    will-change: transform;
-  }
+  .neo-toggle { position: relative; width: 58px; height: 32px; border-radius: 999px; background: var(--surface-inset); box-shadow: var(--neu-in); cursor: pointer; transition: background 0.38s var(--ease), box-shadow 0.38s var(--ease); flex-shrink: 0; }
+  .neo-toggle.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: -4px 6px 16px var(--accent-glow), inset 1px 1.5px 3px rgba(255,255,255,0.4); }
+  .neo-toggle .knob { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(145deg, #FFFFFF, #E2E8F0); box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.25), inset 1px 1px 1px #FFFFFF; transform: translate3d(0, 0, 0); transition: transform 0.42s var(--spring), width 0.18s ease; will-change: transform; }
   .neo-toggle.on .knob { transform: translate3d(26px, 0, 0); }
   .neo-toggle:active .knob { width: 30px; }
   .neo-toggle.on:active .knob { transform: translate3d(20px, 0, 0); }
-
   .slider-wrap { padding: 12px 0 14px 0; }
   .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
-  .neo-range {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 12px;
-    border-radius: 999px;
-    background: var(--surface-inset);
-    box-shadow: var(--neu-in);
-    outline: none;
-  }
-  .neo-range.sky-full { background: linear-gradient(90deg, #FEF08A 0%, #FB923C 50%, #1E1B4B 100%); }
-  .neo-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    border: 2.5px solid var(--accent);
-    box-shadow: -3px 5px 12px rgba(0, 0, 0, 0.28);
-    cursor: pointer;
-  }
+  .neo-range { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 999px; background: var(--surface-inset); box-shadow: var(--neu-in); outline: none; }
+  .neo-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid var(--accent); box-shadow: -3px 5px 12px rgba(0, 0, 0, 0.28); cursor: pointer; }
 
   /* Sheets */
-  .sheet-bg {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.36);
-    z-index: 160;
-    align-items: flex-end;
-  }
+  .sheet-bg { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.36); z-index: 160; align-items: flex-end; }
   .sheet-bg.open { display: flex; }
-  .sheet {
-    width: 100%;
-    max-height: 85dvh;
-    overflow-y: auto;
-    background: var(--sheet-bg);
-    border-radius: 28px 28px 0 0;
-    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.22);
-    padding: 16px 20px max(24px, env(safe-area-inset-bottom)) 20px;
-    animation: sheetUp 0.28s var(--ease);
-  }
+  .sheet { width: 100%; max-height: 85dvh; overflow-y: auto; background: var(--sheet-bg); border-radius: 28px 28px 0 0; box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.22); padding: 16px 20px max(24px, env(safe-area-inset-bottom)) 20px; animation: sheetUp 0.28s var(--ease); }
   @keyframes sheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
   .handle { width: 38px; height: 4px; border-radius: 999px; background: rgba(120,120,128,0.35); margin: 0 auto 14px auto; }
-  .field {
-    width: 100%;
-    border: none;
-    background: var(--surface-inset);
-    box-shadow: var(--neu-in);
-    color: var(--text);
-    border-radius: 16px;
-    padding: 12px 15px;
-    font-size: 15px;
-    margin-bottom: 10px;
-    outline: none;
-  }
-  .btn-primary {
-    width: 100%;
-    height: 46px;
-    border-radius: 16px;
-    border: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #FFFFFF;
-    font-size: 15.5px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: -5px 8px 18px var(--accent-glow);
-  }
+  .field { width: 100%; border: none; background: var(--surface-inset); box-shadow: var(--neu-in); color: var(--text); border-radius: 16px; padding: 12px 15px; font-size: 15px; margin-bottom: 10px; outline: none; }
+  .btn-primary { width: 100%; height: 46px; border-radius: 16px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #FFFFFF; font-size: 15.5px; font-weight: 600; cursor: pointer; box-shadow: -5px 8px 18px var(--accent-glow); }
 
   .alpha-hdr { font-size: 12px; font-weight: 700; color: var(--accent); padding: 8px 4px 6px 4px; }
-
-  .toast {
-    position: fixed;
-    top: max(18px, env(safe-area-inset-top));
-    left: 50%;
-    transform: translate3d(-50%, -24px, 0);
-    background: var(--surface-elev);
-    color: var(--text);
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    box-shadow: var(--neu-card);
-    transition: opacity 0.2s ease, transform 0.26s var(--ease);
-    z-index: 300;
-  }
+  .toast { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translate3d(-50%, -24px, 0); background: var(--surface-elev); color: var(--text); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; box-shadow: var(--neu-card); transition: opacity 0.2s ease, transform 0.26s var(--ease); z-index: 300; }
   .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
 </style>
 </head>
@@ -972,16 +589,17 @@
 <input type="file" id="vcfInput" accept=".vcf,.vcard,.csv,.json" style="display:none;" onchange="handleContactFile(event)">
 
 <div class="app">
-  <!-- Top Bar -->
+  <!-- Top Bar: Title | Liquid Droplet Sky Meter (Hidden inside Settings Orb!) -->
   <div class="top-bar">
     <div class="top-title" id="topTitle">Calls</div>
-    <div class="top-right">
-      <div class="sky-pill" title="Slide: Day -> Shaam -> Night">
+    <div class="goo-anchor">
+      <div class="goo-bridge" id="gooBridge"></div>
+      <div class="sky-drop-pill" id="skyDropPill">
         <span class="sky-ico">☀</span>
-        <input type="range" class="sky-range" id="topSkySlider" min="0" max="100" value="0" oninput="setSkyLevel(this.value)">
+        <input type="range" class="sky-range" id="topSkySlider" min="0" max="100" value="0" oninput="onSkySlide(this.value)">
         <span class="sky-ico">☾</span>
       </div>
-      <button class="top-orb" id="btnSettingsOrb" onclick="toggleSettingsView()" title="Settings">
+      <button class="top-orb" id="btnSettingsOrb" title="Tap: Settings | Hold & Swipe Left: Day/Night">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
@@ -1053,22 +671,11 @@
       </div>
     </div>
 
-    <!-- 3: Settings -->
+    <!-- 3: Settings (No duplicate sky slider!) -->
     <div class="view" id="viewSettings">
       <div class="default-card">
         <div style="font-size:15.5px; font-weight:700;">Default Phone App</div>
         <button class="def-btn" onclick="setAsDefaultPhone()">Set Default</button>
-      </div>
-
-      <div class="sec-lbl">Day → Shaam → Night</div>
-      <div class="neu-card">
-        <div class="slider-wrap">
-          <div class="slider-head">
-            <span id="skyPhaseLbl">Bright Day</span>
-            <span id="skyPctLbl">0%</span>
-          </div>
-          <input type="range" class="neo-range sky-full" id="setSkySlider" min="0" max="100" value="0" oninput="setSkyLevel(this.value)">
-        </div>
       </div>
 
       <div class="sec-lbl">10 Bright Accents</div>
@@ -1115,7 +722,21 @@
   </div>
 </div>
 
-<!-- Dedicated Full Contact Profile Overlay (Opens Call History + Separate Options Section) -->
+<!-- Full-Screen One-Step Smooth Search Overlay -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-top">
+    <button class="top-orb" onclick="closeSearchOverlay()" title="Back">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="search-box-full">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="globalSearch" placeholder="Search calls & contacts..." oninput="renderSearch()">
+    </div>
+  </div>
+  <div class="search-results-scroll" id="searchResults"></div>
+</div>
+
+<!-- Dedicated Full Contact Profile Overlay -->
 <div class="profile-overlay" id="profileOverlay">
   <div class="prof-top">
     <button class="top-orb" onclick="closeProfile()" title="Back">
@@ -1126,7 +747,6 @@
       <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     </button>
   </div>
-
   <div class="prof-scroll">
     <div class="prof-hero">
       <div class="prof-avatar" id="profAvatar"></div>
@@ -1134,7 +754,6 @@
       <div class="prof-num" id="profNum"></div>
       <div class="prof-note" id="profNote"></div>
     </div>
-
     <div class="prof-quick-row">
       <button class="prof-qbtn primary" onclick="profAction('call')">
         <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1149,47 +768,23 @@
         SMS
       </button>
     </div>
-
-    <!-- Separate Sections Switcher inside Profile -->
     <div class="prof-seg">
       <div class="prof-seg-thumb" id="profSegThumb"></div>
       <button class="prof-seg-btn active" id="profTabHist" onclick="switchProfTab(0)">Call History</button>
       <button class="prof-seg-btn" id="profTabOpts" onclick="switchProfTab(1)">Options</button>
     </div>
-
-    <!-- Section 1: Contact's Personal Call History -->
     <div class="prof-pane active" id="profPaneHist">
       <div class="prof-stats" id="profStats"></div>
       <div class="neu-card" id="profHistList"></div>
     </div>
-
-    <!-- Section 2: Separate Options Section -->
     <div class="prof-pane" id="profPaneOpts">
       <div class="neu-card">
-        <div class="opt-row" onclick="profAction('pin')">
-          <div class="opt-left"><div class="opt-ico">★</div><span id="optPinLbl">Pin to Top</span></div>
-          <span style="color:var(--muted);">›</span>
-        </div>
-        <div class="opt-row" onclick="profAction('copy')">
-          <div class="opt-left"><div class="opt-ico">⧉</div><span>Copy Number</span></div>
-          <span style="color:var(--muted);">›</span>
-        </div>
-        <div class="opt-row" onclick="profAction('edit')">
-          <div class="opt-left"><div class="opt-ico">✎</div><span>Edit Contact & Note</span></div>
-          <span style="color:var(--muted);">›</span>
-        </div>
-        <div class="opt-row" onclick="profAction('clearHist')">
-          <div class="opt-left"><div class="opt-ico">◷</div><span>Clear This Call History</span></div>
-          <span style="color:var(--muted);">›</span>
-        </div>
-        <div class="opt-row" onclick="profAction('block')">
-          <div class="opt-left"><div class="opt-ico" style="color:var(--amber);">⊘</div><span id="optBlockLbl">Block Number</span></div>
-          <span style="color:var(--muted);">›</span>
-        </div>
-        <div class="opt-row" onclick="profAction('delete')" style="color:var(--red);">
-          <div class="opt-left"><div class="opt-ico" style="color:var(--red);">🗑</div><span>Delete Contact</span></div>
-          <span>›</span>
-        </div>
+        <div class="opt-row" onclick="profAction('pin')"><div class="opt-left"><div class="opt-ico">★</div><span id="optPinLbl">Pin to Top</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('copy')"><div class="opt-left"><div class="opt-ico">⧉</div><span>Copy Number</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('edit')"><div class="opt-left"><div class="opt-ico">✎</div><span>Edit Contact & Note</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('clearHist')"><div class="opt-left"><div class="opt-ico">◷</div><span>Clear This Call History</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('block')"><div class="opt-left"><div class="opt-ico" style="color:var(--amber);">⊘</div><span id="optBlockLbl">Block Number</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('delete')" style="color:var(--red);"><div class="opt-left"><div class="opt-ico" style="color:var(--red);">🗑</div><span>Delete Contact</span></div><span>›</span></div>
       </div>
     </div>
   </div>
@@ -1212,18 +807,9 @@
       Keypad
     </button>
   </nav>
-  <button class="search-orb" onclick="openSearchSheet()" title="Search">
+  <button class="search-orb" onclick="openSearchOverlay()" title="Search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
   </button>
-</div>
-
-<!-- Search Sheet -->
-<div class="sheet-bg" id="searchSheet" onclick="if(event.target===this) closeSheet('searchSheet')">
-  <div class="sheet" style="min-height:64dvh;">
-    <div class="handle"></div>
-    <input type="search" class="field" id="globalSearch" placeholder="Search calls & contacts..." oninput="renderSearch()">
-    <div id="searchResults"></div>
-  </div>
 </div>
 
 <!-- Add/Edit Contact Sheet -->
@@ -1319,7 +905,7 @@
     localStorage.setItem('ntu_settings', JSON.stringify(settings));
   }
 
-  /* ===== DAY -> SHAAM -> NIGHT INTERPOLATOR ===== */
+  /* ===== 120FPS BUTTER-SMOOTH rAF INTERPOLATED DAY -> SHAAM -> NIGHT ===== */
   function lerp(a, b, t) { return a + (b - a) * t; }
   function lerpRgb(c1, c2, t) { return `rgb(${Math.round(lerp(c1[0],c2[0],t))}, ${Math.round(lerp(c1[1],c2[1],t))}, ${Math.round(lerp(c1[2],c2[2],t))})`; }
   function lerpRgba(c1, c2, t) { return `rgba(${Math.round(lerp(c1[0],c2[0],t))}, ${Math.round(lerp(c1[1],c2[1],t))}, ${Math.round(lerp(c1[2],c2[2],t))}, ${(lerp(c1[3],c2[3],t)).toFixed(3)})`; }
@@ -1330,8 +916,11 @@
     night: { bg:[13,16,23],    surf:[21,25,35],    elev:[30,36,50],    ins:[10,12,18],    txt:[248,250,252], mut:[148,163,184], shD:[0,0,0,0.68],       shS:[0,0,0,0.42],       shL:[255,255,255,0.05], rim:[255,255,255,0.10], bgL:[42,58,98,0.38],    bgT:[24,32,56,0.35] }
   };
 
-  function applySky(val) {
-    const v = Math.max(0, Math.min(100, Number(val) || 0));
+  let curSky = Number(settings.sky) || 0;
+  let targetSky = curSky;
+  let skyRafId = null;
+
+  function renderSkyExact(v) {
     const r = document.documentElement.style;
     let a, b, t;
     if (v <= 50) { a = SKY.day; b = SKY.shaam; t = v / 50; }
@@ -1350,18 +939,95 @@
     r.setProperty('--rim-top', lerpRgba(a.rim, b.rim, t));
     r.setProperty('--bg-light', lerpRgba(a.bgL, b.bgL, t));
     r.setProperty('--bg-tint', lerpRgba(a.bgT, b.bgT, t));
-
-    document.getElementById('topSkySlider').value = v;
-    document.getElementById('setSkySlider').value = v;
-    document.getElementById('skyPctLbl').textContent = Math.round(v) + '%';
-    const phase = v < 22 ? 'Bright Day' : (v < 42 ? 'Afternoon' : (v < 65 ? 'Shaam (Dusk)' : (v < 85 ? 'Evening' : 'Deep Night')));
-    document.getElementById('skyPhaseLbl').textContent = phase;
   }
 
-  function setSkyLevel(v) { settings.sky = Number(v); applySky(settings.sky); saveAll(); }
+  function stepSkyLoop() {
+    const diff = targetSky - curSky;
+    if (Math.abs(diff) < 0.08) {
+      curSky = targetSky;
+      renderSkyExact(curSky);
+      skyRafId = null;
+      return;
+    }
+    curSky += diff * 0.16;
+    renderSkyExact(curSky);
+    skyRafId = requestAnimationFrame(stepSkyLoop);
+  }
+
+  function onSkySlide(val) {
+    targetSky = Math.max(0, Math.min(100, Number(val) || 0));
+    settings.sky = targetSky;
+    saveAll();
+    resetSkyAutoDissolve();
+    if (!skyRafId) skyRafId = requestAnimationFrame(stepSkyLoop);
+  }
+
+  /* ===== LIQUID DROPLET SPLIT / DISSOLVE GESTURE ON SETTINGS ORB (15s Timer) ===== */
+  const orbBtn = document.getElementById('btnSettingsOrb');
+  const skyPill = document.getElementById('skyDropPill');
+  const gooBridge = document.getElementById('gooBridge');
+  let skyHideTimer = null;
+  let orbPressTimer = null;
+  let orbStartX = 0;
+  let orbLongPressed = false;
+  let orbGestureConsumed = false;
+
+  function openSkyDroplet() {
+    buzz();
+    gooBridge.classList.add('pulse');
+    skyPill.classList.add('open');
+    setTimeout(() => gooBridge.classList.remove('pulse'), 320);
+    resetSkyAutoDissolve();
+  }
+
+  function dissolveSkyDroplet() {
+    clearTimeout(skyHideTimer);
+    gooBridge.classList.add('pulse');
+    skyPill.classList.remove('open');
+    setTimeout(() => gooBridge.classList.remove('pulse'), 320);
+  }
+
+  function resetSkyAutoDissolve() {
+    clearTimeout(skyHideTimer);
+    skyHideTimer = setTimeout(dissolveSkyDroplet, 15000);
+  }
+
+  orbBtn.addEventListener('pointerdown', (e) => {
+    orbStartX = e.clientX;
+    orbLongPressed = false;
+    orbGestureConsumed = false;
+    orbBtn.classList.add('holding');
+    clearTimeout(orbPressTimer);
+    orbPressTimer = setTimeout(() => {
+      orbLongPressed = true;
+      orbGestureConsumed = true;
+      openSkyDroplet();
+    }, 340);
+  });
+
+  orbBtn.addEventListener('pointermove', (e) => {
+    if (!orbBtn.classList.contains('holding')) return;
+    const dx = e.clientX - orbStartX;
+    if (dx < -18 && !orbGestureConsumed) {
+      clearTimeout(orbPressTimer);
+      orbGestureConsumed = true;
+      openSkyDroplet();
+    }
+  });
+
+  function endOrbPointer() {
+    clearTimeout(orbPressTimer);
+    orbBtn.classList.remove('holding');
+    if (!orbGestureConsumed) {
+      toggleSettingsView();
+    }
+  }
+  orbBtn.addEventListener('pointerup', endOrbPointer);
+  orbBtn.addEventListener('pointercancel', () => { clearTimeout(orbPressTimer); orbBtn.classList.remove('holding'); });
 
   function applySettings() {
-    applySky(settings.sky);
+    document.getElementById('topSkySlider').value = settings.sky || 0;
+    renderSkyExact(curSky);
     const acc = ACCENTS[settings.accentIdx || 0] || ACCENTS[0];
     document.documentElement.style.setProperty('--accent', acc.c1);
     document.documentElement.style.setProperty('--accent-2', acc.c2);
@@ -1427,7 +1093,7 @@
 
   function switchTab(tab, idx) {
     buzz(); curTab = tab; lastMainTab = tab; lastMainIdx = idx;
-    document.getElementById('btnSettingsOrb').classList.remove('active');
+    orbBtn.classList.remove('active');
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('view' + tab[0].toUpperCase() + tab.slice(1)).classList.add('active');
@@ -1446,7 +1112,7 @@
     buzz();
     if (curTab === 'settings') { switchTab(lastMainTab, lastMainIdx); return; }
     curTab = 'settings';
-    document.getElementById('btnSettingsOrb').classList.add('active');
+    orbBtn.classList.add('active');
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('viewSettings').classList.add('active');
     document.getElementById('topTitle').textContent = 'Settings';
@@ -1524,7 +1190,38 @@
     `).join('');
   }
 
-  /* ===== DEDICATED PROFILE VIEW (Call History + Separate Options Section) ===== */
+  /* ===== FULL-SCREEN ONE-STEP SMOOTH SEARCH ===== */
+  function openSearchOverlay() {
+    buzz();
+    const inp = document.getElementById('globalSearch');
+    inp.value = '';
+    renderSearch();
+    document.getElementById('searchOverlay').classList.add('open');
+    // Focus synchronously inside click handler so keyboard opens smoothly in one step!
+    inp.focus();
+  }
+  function closeSearchOverlay() {
+    buzz();
+    document.getElementById('globalSearch').blur();
+    document.getElementById('searchOverlay').classList.remove('open');
+  }
+  function renderSearch() {
+    const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+    const hits = contacts.filter(c => c.name.toLowerCase().includes(q) || c.number.includes(q));
+    document.getElementById('searchResults').innerHTML = hits.length ? hits.map(c => `
+      <div class="tactile-row" onclick="closeSearchOverlay(); openProfile('${c.number}','${esc(c.name)}')">
+        <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
+        <div class="row-mid">
+          <div class="row-name">${esc(c.name)}</div>
+          <div class="row-sub">${fmtNum(c.number)}</div>
+        </div>
+        <button class="call-orb" onclick="event.stopPropagation(); closeSearchOverlay(); placeCall('${c.number}','${esc(c.name)}')">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+      </div>`).join('') : '<div style="padding:26px;text-align:center;color:var(--muted);">No matches</div>';
+  }
+
+  /* ===== DEDICATED PROFILE VIEW ===== */
   function openProfile(num, fallbackName) {
     buzz();
     const key = normKey(num);
@@ -1541,12 +1238,7 @@
     switchProfTab(0);
     document.getElementById('profileOverlay').classList.add('open');
   }
-
-  function closeProfile() {
-    buzz();
-    document.getElementById('profileOverlay').classList.remove('open');
-  }
-
+  function closeProfile() { buzz(); document.getElementById('profileOverlay').classList.remove('open'); }
   function switchProfTab(idx) {
     document.getElementById('profTabHist').classList.toggle('active', idx === 0);
     document.getElementById('profTabOpts').classList.toggle('active', idx === 1);
@@ -1554,7 +1246,6 @@
     document.getElementById('profPaneOpts').classList.toggle('active', idx === 1);
     document.getElementById('profSegThumb').style.transform = `translate3d(${idx * 100}%, 0, 0)`;
   }
-
   function renderProfileContent() {
     if (!activeProfile) return;
     const key = normKey(activeProfile.number);
@@ -1568,7 +1259,6 @@
       <div class="p-stat"><div class="p-stat-val" style="color:var(--green)">${inC + outC}</div><div class="p-stat-lbl">Connected</div></div>
       <div class="p-stat"><div class="p-stat-val" style="color:var(--red)">${misC}</div><div class="p-stat-lbl">Missed</div></div>
     `;
-
     const hl = document.getElementById('profHistList');
     if (!logs.length) {
       hl.innerHTML = '<div style="padding:22px 0; text-align:center; font-size:13.5px; color:var(--muted);">No call history with this contact yet</div>';
@@ -1576,57 +1266,33 @@
       hl.innerHTML = logs.map(l => {
         const dotCol = l.type === 'missed' ? 'var(--red)' : (l.type === 'incoming' ? 'var(--green)' : 'var(--accent)');
         const dirTxt = l.type === 'missed' ? 'Missed Call' : (l.type === 'incoming' ? 'Incoming Call' : 'Outgoing Call');
-        return `
-          <div class="hist-item">
-            <div class="hist-dir">
-              <span class="hist-dot" style="background:${dotCol}"></span>
-              <span style="${l.type==='missed'?'color:var(--red)':''}">${dirTxt}</span>
-            </div>
-            <div style="font-size:12.5px; color:var(--muted);">${esc(l.time)}</div>
-          </div>`;
+        return `<div class="hist-item"><div class="hist-dir"><span class="hist-dot" style="background:${dotCol}"></span><span style="${l.type==='missed'?'color:var(--red)':''}">${dirTxt}</span></div><div style="font-size:12.5px; color:var(--muted);">${esc(l.time)}</div></div>`;
       }).join('');
     }
-
     const isPinned = pins.some(p => normKey(p) === key);
     const isBlk = blocked.includes(activeProfile.number);
     document.getElementById('optPinLbl').textContent = isPinned ? 'Unpin from Top' : 'Pin to Top';
     document.getElementById('optBlockLbl').textContent = isBlk ? 'Unblock Number' : 'Block Number';
   }
-
   function profAction(act) {
-    const c = activeProfile;
-    if (!c) return;
+    const c = activeProfile; if (!c) return;
     const key = normKey(c.number);
-    if (act === 'call') {
-      placeCall(c.number, c.name);
-      setTimeout(renderProfileContent, 200);
-    } else if (act === 'wa') {
-      openWA(c.number);
-    } else if (act === 'sms') {
-      window.location.href = 'sms:' + c.number;
-    } else if (act === 'copy') {
-      navigator.clipboard?.writeText(c.number);
-      showToast('Copied ' + c.number);
-    } else if (act === 'pin') {
-      if (pins.some(p => normKey(p) === key)) {
-        pins = pins.filter(p => normKey(p) !== key);
-        showToast('Unpinned');
-      } else {
-        pins.unshift(c.number);
-        showToast('Pinned to top');
-      }
+    if (act === 'call') { placeCall(c.number, c.name); setTimeout(renderProfileContent, 200); }
+    else if (act === 'wa') openWA(c.number);
+    else if (act === 'sms') window.location.href = 'sms:' + c.number;
+    else if (act === 'copy') { navigator.clipboard?.writeText(c.number); showToast('Copied ' + c.number); }
+    else if (act === 'pin') {
+      if (pins.some(p => normKey(p) === key)) { pins = pins.filter(p => normKey(p) !== key); showToast('Unpinned'); }
+      else { pins.unshift(c.number); showToast('Pinned to top'); }
       saveAll(); renderPins(); renderProfileContent();
-    } else if (act === 'edit') {
-      openContactForm(c.number, c);
-    } else if (act === 'clearHist') {
+    } else if (act === 'edit') openContactForm(c.number, c);
+    else if (act === 'clearHist') {
       if (confirm('Clear call history for ' + c.name + '?')) {
         history = history.filter(h => normKey(h.number) !== key);
         saveAll(); renderRecents(); renderProfileContent(); showToast('Cleared');
       }
-    } else if (act === 'block') {
-      toggleBlock(c.number);
-      renderProfileContent();
-    } else if (act === 'delete') {
+    } else if (act === 'block') { toggleBlock(c.number); renderProfileContent(); }
+    else if (act === 'delete') {
       if (confirm('Delete ' + c.name + '?')) {
         contacts = contacts.filter(x => normKey(x.number) !== key);
         pins = pins.filter(p => normKey(p) !== key);
@@ -1635,38 +1301,10 @@
     }
   }
 
-  /* Search Sheet */
-  function openSearchSheet() {
-    buzz();
-    document.getElementById('globalSearch').value = '';
-    document.getElementById('searchSheet').classList.add('open');
-    renderSearch();
-    setTimeout(() => document.getElementById('globalSearch').focus(), 120);
-  }
-  function renderSearch() {
-    const q = (document.getElementById('globalSearch').value || '').toLowerCase();
-    const hits = contacts.filter(c => c.name.toLowerCase().includes(q) || c.number.includes(q));
-    document.getElementById('searchResults').innerHTML = hits.length ? hits.map(c => `
-      <div class="tactile-row" onclick="closeSheet('searchSheet'); openProfile('${c.number}','${esc(c.name)}')">
-        <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
-        <div class="row-mid">
-          <div class="row-name">${esc(c.name)}</div>
-          <div class="row-sub">${fmtNum(c.number)}</div>
-        </div>
-        <button class="call-orb" onclick="event.stopPropagation(); closeSheet('searchSheet'); placeCall('${c.number}','${esc(c.name)}')">
-          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </button>
-      </div>`).join('') : '<div style="padding:22px;text-align:center;color:var(--muted);">No matches</div>';
-  }
-
   function renderBlocked() {
     const el = document.getElementById('blockedList');
     if (!blocked.length) { el.innerHTML = '<div class="set-row"><div style="font-size:13px;color:var(--muted);">No blocked numbers</div></div>'; return; }
-    el.innerHTML = blocked.map(n => `
-      <div class="set-row">
-        <div class="set-lbl">${fmtNum(n)}</div>
-        <button class="def-btn" style="padding:6px 12px;" onclick="toggleBlock('${n}')">Unblock</button>
-      </div>`).join('');
+    el.innerHTML = blocked.map(n => `<div class="set-row"><div class="set-lbl">${fmtNum(n)}</div><button class="def-btn" style="padding:6px 12px;" onclick="toggleBlock('${n}')">Unblock</button></div>`).join('');
   }
   function toggleBlock(num) {
     if (blocked.includes(num)) { blocked = blocked.filter(x => x !== num); showToast('Unblocked'); }
@@ -1674,7 +1312,6 @@
     saveAll(); renderBlocked(); renderContacts(); renderRecents();
   }
 
-  /* Keypad */
   function syncDial() {
     document.getElementById('dialInput').value = fmtNum(dialNum);
     const ms = document.getElementById('matchStrip');
@@ -1698,7 +1335,6 @@
     placeCall(dialNum, hit ? hit.name : dialNum);
   }
 
-  /* Guaranteed Calling Engine */
   async function placeCall(num, name) {
     const clean = String(num || '').replace(/[^\d+*#]/g, '');
     if (!clean) return;
@@ -1759,9 +1395,7 @@
     contacts = contacts.filter(c => c.number !== num);
     contacts.push({ name, number: num, note });
     saveAll(); closeSheet('formSheet'); renderContacts(); renderPins(); syncDial();
-    if (document.getElementById('profileOverlay').classList.contains('open')) {
-      openProfile(num, name);
-    }
+    if (document.getElementById('profileOverlay').classList.contains('open')) openProfile(num, name);
     showToast('Saved');
   }
   function openWA(num) { let n = String(num || '').replace(/\D/g, ''); if (n.length === 10) n = '91' + n; window.open('https://wa.me/' + n, '_blank'); }
