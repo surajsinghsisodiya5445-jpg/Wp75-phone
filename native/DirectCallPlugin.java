@@ -103,6 +103,7 @@ public class DirectCallPlugin extends Plugin {
         boolean voiceFocus = call.getBoolean("voiceFocus", true);
         boolean autoRecord = call.getBoolean("autoRecord", false);
         boolean glassMode = call.getBoolean("glassMode", true);
+        int uiMode = call.getInt("uiMode", glassMode ? 0 : 1);
         boolean announceCaller = call.getBoolean("announceCaller", false);
         boolean flashAlert = call.getBoolean("flashAlert", false);
         boolean vibrateConnect = call.getBoolean("vibrateConnect", true);
@@ -129,6 +130,7 @@ public class DirectCallPlugin extends Plugin {
             .putBoolean("voice_focus", voiceFocus)
             .putBoolean("auto_record", autoRecord)
             .putBoolean("glass_mode", glassMode)
+            .putInt("theme_ui_mode", Math.max(0, Math.min(9, uiMode)))
             .putBoolean("announce_caller", announceCaller)
             .putBoolean("flash_alert", flashAlert)
             .putBoolean("vibrate_connect", vibrateConnect)

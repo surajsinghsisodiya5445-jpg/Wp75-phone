@@ -11,14 +11,20 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.media.MediaRecorder;
@@ -98,7 +104,15 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
     private MediaRecorder mediaRecorder = null;
     private boolean isRecording = false;
     private boolean autoRecordTriggered = false;
+    private int uiMode = 0; // 0=Glass,1=Neu,2=Drop,3=Glow,4=Gradient,5=OuterGlow,6=InnerShadow,7=Bevel,8=Satin,9=Texture
     private boolean isGlassMode = true;
+    private static BitmapShader cachedGrainShader = null;
+    private FrameLayout rootView;
+    private AmbientBgDrawable rootBgDrawable;
+    private final java.util.List<TextView> moreRowsList = new java.util.ArrayList<>();
+    private final java.util.List<View> moreDivsList = new java.util.ArrayList<>();
+    private final java.util.List<View> themedViewsList = new java.util.ArrayList<>();
+    private int lastAppliedThemeHash = 0;
     private View moreSecondCallDiv1, moreSecondCallDiv2;
     private LinearLayout mainCallView, keypadView, incomingRow, activeGridWrap, morePanel;
     private NeoCircleBtn btnAudio, btnVideo, btnMute, btnMore, btnEnd, btnKeypad;
@@ -161,6 +175,11 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         isInForeground = true;
         WpInCallService.listener = this;
         WpInCallService.onUiVisibilityChanged(true);
+        loadLiveThemeFromPrefs();
+        int curThemeHash = (uiMode * 31) ^ colBg ^ colAccent ^ (hapticEnabled ? 1 : 0);
+        if (curThemeHash != lastAppliedThemeHash) {
+            applyDynamicThemeToAllViews();
+        }
         syncAudioStateFromService();
         Call call = WpInCallService.currentCall;
         if (call != null) {
@@ -255,7 +274,9 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         float sky = Math.max(0f, Math.min(100f, sp.getFloat("theme_sky", 0f)));
         int accIdx = Math.max(0, Math.min(ACCENTS.length - 1, sp.getInt("theme_accent_idx", 0)));
         hapticEnabled = sp.getBoolean("haptic_on", true);
-        isGlassMode = sp.getBoolean("glass_mode", true);
+        int fallbackMode = sp.getBoolean("glass_mode", true) ? 0 : 1;
+        uiMode = Math.max(0, Math.min(9, sp.getInt("theme_ui_mode", fallbackMode)));
+        isGlassMode = (uiMode == 0);
 
         colAccent = ACCENTS[accIdx][0];
         colAccent2 = ACCENTS[accIdx][1];
@@ -419,12 +440,9 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         FrameLayout root = new FrameLayout(this);
         root.setClipChildren(false);
         root.setClipToPadding(false);
-
-        GradientDrawable bg = new GradientDrawable(
-            GradientDrawable.Orientation.TR_BL,
-            new int[]{colBgLight, colBg, colBgBot}
-        );
-        root.setBackground(bg);
+        rootView = root;
+        rootBgDrawable = new AmbientBgDrawable();
+        root.setBackground(rootBgDrawable);
 
         // ========== PAGE A: MAIN CALL / INCOMING VIEW ==========
         mainCallView = new LinearLayout(this);
@@ -453,7 +471,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             buzz(v);
             boolean on = WpInCallService.toggleVoiceFocus();
             tvVoiceFocus.setText(on ? "Voice Focus ON" : "Voice Focus OFF");
-            tvVoiceFocus.setTextColor(on ? colAccent : colMuted);
+            tvVoiceFocus.setTextColor(uiMode == 4 ? Color.WHITE : (on ? colAccent : colMuted));
             Toast.makeText(this, on ? "Voice Focus ON" : "Voice Focus OFF", Toast.LENGTH_SHORT).show();
         });
         LinearLayout.LayoutParams vfLp = new LinearLayout.LayoutParams(
@@ -543,7 +561,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             buzz(v);
             isHeld = WpInCallService.toggleHold();
             moreHoldItem.setText(isHeld ? "Resume Call  •  On Hold" : "Hold Call");
-            moreHoldItem.setTextColor(isHeld ? COL_RED : colText);
+            moreHoldItem.setTextColor(isHeld ? (uiMode == 4 ? Color.parseColor("#FFE4E6") : COL_RED) : (uiMode == 4 ? Color.WHITE : colText));
         });
         morePanel.addView(moreHoldItem);
         morePanel.addView(makeDivider());
@@ -726,6 +744,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         ));
 
         wireActions();
+        applyDynamicThemeToAllViews();
         startAcceptPulse();
         return root;
     }
@@ -1086,27 +1105,241 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
     private TextView makeMoreRow(String text, View.OnClickListener click) {
         TextView tv = new TextView(this);
         tv.setText(text);
-        tv.setTextColor(colText);
+        tv.setTextColor(uiMode == 4 ? Color.WHITE : colText);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         tv.setPadding(dp(4), dp(12), dp(4), dp(12));
         tv.setOnClickListener(click);
+        moreRowsList.add(tv);
         return tv;
     }
 
     private View makeDivider() {
         View v = new View(this);
-        v.setBackgroundColor(colHairline);
+        v.setBackgroundColor(uiMode == 4 ? Color.argb(65, 255, 255, 255) : colHairline);
         v.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+        moreDivsList.add(v);
         return v;
     }
 
-    private GradientDrawable makeNeoPillDrawable(int fill, int stroke, int radiusDp) {
+    private static BitmapShader getGrainShader() {
+        if (cachedGrainShader == null) {
+            int s = 48;
+            Bitmap bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+            int seed = 108108;
+            int[] pixels = new int[s * s];
+            for (int i = 0; i < pixels.length; i++) {
+                seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                int bucket = (seed >> 16) & 7;
+                if (bucket == 0) pixels[i] = Color.argb(22, 255, 255, 255);
+                else if (bucket == 1) pixels[i] = Color.argb(12, 255, 255, 255);
+                else if (bucket == 2) pixels[i] = Color.argb(20, 0, 0, 0);
+                else if (bucket == 3) pixels[i] = Color.argb(11, 0, 0, 0);
+                else pixels[i] = Color.TRANSPARENT;
+            }
+            bmp.setPixels(pixels, 0, s, 0, 0, s, s);
+            cachedGrainShader = new BitmapShader(bmp, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+        }
+        return cachedGrainShader;
+    }
+
+    private Drawable makeModePillDrawable(int fallbackFill, int fallbackStroke, int radiusDp) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(fill);
         d.setCornerRadius(dp(radiusDp));
-        d.setStroke(dp(1), stroke);
+        switch (uiMode) {
+            case 0: // 3D Glass
+                d.setOrientation(GradientDrawable.Orientation.TL_BR);
+                d.setColors(new int[]{
+                    Color.argb(isLightSurface ? 128 : 80, 255, 255, 255),
+                    Color.argb(isLightSurface ? 46 : 26, 255, 255, 255),
+                    Color.argb(isLightSurface ? 82 : 48, 255, 255, 255)
+                });
+                d.setStroke(dp(1), Color.argb(isLightSurface ? 155 : 105, 255, 255, 255));
+                break;
+            case 2: // Drop Shadow
+                d.setColor(colSurfaceElev);
+                d.setStroke(dp(1), colHairline);
+                break;
+            case 3: // Glow Effect (Warm Amber)
+                d.setColor(colSurface);
+                d.setStroke(Math.max(1, Math.round(dpf(1.5f))), Color.argb(232, 255, 196, 98));
+                break;
+            case 4: // Gradient Overlay
+                d.setOrientation(GradientDrawable.Orientation.TL_BR);
+                d.setColors(new int[]{
+                    Color.parseColor("#7C5CE6"),
+                    Color.parseColor("#C850C0"),
+                    Color.parseColor("#FF9A62")
+                });
+                d.setStroke(dp(1), Color.argb(95, 255, 255, 255));
+                break;
+            case 5: // Outer Glow (Cool Blue)
+                d.setColor(colSurfaceElev);
+                d.setStroke(Math.max(1, Math.round(dpf(1.5f))), Color.argb(228, 96, 165, 250));
+                break;
+            case 6: // Inner Shadow
+                d.setColor(colInset);
+                d.setStroke(dp(1), colShadowDark);
+                break;
+            case 7: // Bevel & Emboss
+                d.setOrientation(GradientDrawable.Orientation.TL_BR);
+                d.setColors(new int[]{colSurfaceElev, colSurface, colInset});
+                d.setStroke(Math.max(1, Math.round(dpf(1.4f))), colRim);
+                break;
+            case 8: // Satin
+                d.setOrientation(GradientDrawable.Orientation.TL_BR);
+                d.setColors(new int[]{colInset, colSurfaceElev, colSurface, colSurfaceElev, colInset});
+                d.setStroke(dp(1), colRim);
+                break;
+            case 9: // Texture Overlay
+                return new TexturePillDrawable(dpf(radiusDp));
+            default: // Neumorphism (1)
+                d.setColor(fallbackFill);
+                d.setStroke(dp(1), fallbackStroke);
+                break;
+        }
         return d;
+    }
+
+    private Drawable makeNeoPillDrawable(int fill, int stroke, int radiusDp) {
+        return makeModePillDrawable(fill, stroke, radiusDp);
+    }
+
+    private class TexturePillDrawable extends Drawable {
+        private final float radiusPx;
+        private final Paint fillP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint grainP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint rimP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rf = new RectF();
+
+        TexturePillDrawable(float radiusPx) {
+            this.radiusPx = radiusPx;
+            grainP.setShader(getGrainShader());
+            rimP.setStyle(Paint.Style.STROKE);
+            rimP.setStrokeWidth(dpf(1));
+        }
+
+        @Override
+        public void draw(Canvas c) {
+            float ins = dpf(0.5f);
+            rf.set(ins, ins, getBounds().width() - ins, getBounds().height() - ins);
+            if (rf.width() <= 0 || rf.height() <= 0) return;
+            fillP.setColor(colSurface);
+            c.drawRoundRect(rf, radiusPx, radiusPx, fillP);
+            c.drawRoundRect(rf, radiusPx, radiusPx, grainP);
+            rimP.setColor(colHairline);
+            c.drawRoundRect(rf, radiusPx, radiusPx, rimP);
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    private void applyDynamicThemeToAllViews() {
+        lastAppliedThemeHash = (uiMode * 31) ^ colBg ^ colAccent ^ (hapticEnabled ? 1 : 0);
+        setupWindow();
+        if (rootBgDrawable != null) rootBgDrawable.invalidateSelf();
+        if (rootView != null) rootView.invalidate();
+
+        boolean isGrad = (uiMode == 4);
+        boolean vfOn = WpInCallService.isVoiceFocusOn;
+        float elev = (uiMode == 6 || uiMode == 0) ? 0f : (uiMode == 2 ? dp(5) : dp(3));
+
+        if (tvVoiceFocus != null) {
+            tvVoiceFocus.setBackground(makeModePillDrawable(colSurface, colRim, 99));
+            tvVoiceFocus.setTextColor(isGrad ? Color.WHITE : (vfOn ? colAccent : colMuted));
+            tvVoiceFocus.setElevation(elev);
+        }
+        if (tvStatus != null) {
+            tvStatus.setBackground(makeModePillDrawable(colSurface, colRim, 99));
+            tvStatus.setTextColor(isGrad ? Color.WHITE : colMuted);
+            tvStatus.setElevation(elev);
+        }
+        if (tvSecondCallPill != null) {
+            tvSecondCallPill.setBackground(makeModePillDrawable(colSurface, colRim, 99));
+            tvSecondCallPill.setTextColor(isGrad ? Color.WHITE : colAccent);
+            tvSecondCallPill.setElevation(elev);
+        }
+        if (btnQuickReply != null) {
+            btnQuickReply.setBackground(makeModePillDrawable(colSurface, colRim, 99));
+            btnQuickReply.setTextColor(isGrad ? Color.WHITE : colText);
+            btnQuickReply.setElevation(elev);
+        }
+        if (tvName != null) tvName.setTextColor(colText);
+        if (tvNumber != null) tvNumber.setTextColor(colMuted);
+        if (tvPadCaller != null) tvPadCaller.setTextColor(colText);
+        if (tvPadStatus != null) tvPadStatus.setTextColor(colMuted);
+        if (tvDtmfDisplay != null) {
+            tvDtmfDisplay.setTextColor(colText);
+            tvDtmfDisplay.setHintTextColor(colMuted);
+        }
+
+        for (TextView tv : moreRowsList) {
+            if (tv == moreHoldItem && isHeld) {
+                tv.setTextColor(isGrad ? Color.parseColor("#FFE4E6") : COL_RED);
+            } else if (tv == moreRecordItem && isRecording) {
+                tv.setTextColor(isGrad ? Color.parseColor("#FFE4E6") : COL_RED);
+            } else {
+                tv.setTextColor(isGrad ? Color.WHITE : colText);
+            }
+        }
+        int divCol = isGrad ? Color.argb(65, 255, 255, 255) : colHairline;
+        for (View div : moreDivsList) {
+            div.setBackgroundColor(divCol);
+        }
+        for (View v : themedViewsList) {
+            if (v instanceof NeoCardView) ((NeoCardView) v).refreshShaders();
+            else if (v instanceof NeoKeyBtn) ((NeoKeyBtn) v).refreshShaders();
+            else if (v instanceof NeoCircleBtn) ((NeoCircleBtn) v).refreshShaders();
+            v.invalidate();
+        }
+    }
+
+    // ===== AMBIENT MODE-AWARE BACKGROUND DRAWABLE (Matches index.html's 10 modes!) =====
+    private class AmbientBgDrawable extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private int lastW = -1, lastH = -1, lastHash = 0;
+        private LinearGradient baseGrad;
+        private RadialGradient g1, g2, g3, g4;
+
+        private void ensureShaders(int w, int h) {
+            int hash = (uiMode * 31) ^ colBg ^ colBgLight ^ colBgBot;
+            if (w == lastW && h == lastH && hash == lastHash && baseGrad != null) return;
+            lastW = w; lastH = h; lastHash = hash;
+            baseGrad = new LinearGradient(w, 0, 0, h, new int[]{colBgLight, colBg, colBgBot}, null, Shader.TileMode.CLAMP);
+            g1 = g2 = g3 = g4 = null;
+            if (uiMode == 0) { // 3D Glass colorful ambient blobs
+                g1 = new RadialGradient(w * 0.14f, h * 0.12f, Math.max(w, h) * 0.56f, Color.argb(96, 56, 189, 248), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+                g2 = new RadialGradient(w * 0.88f, h * 0.22f, Math.max(w, h) * 0.54f, Color.argb(90, 168, 85, 247), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+                g3 = new RadialGradient(w * 0.78f, h * 0.86f, Math.max(w, h) * 0.56f, Color.argb(80, 251, 146, 60), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+                g4 = new RadialGradient(w * 0.18f, h * 0.84f, Math.max(w, h) * 0.52f, Color.argb(70, 236, 72, 153), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+            } else if (uiMode == 3) { // Warm Glow aura
+                g1 = new RadialGradient(w * 0.50f, h * 0.10f, Math.max(w, h) * 0.55f, Color.argb(54, 251, 191, 36), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+                g2 = new RadialGradient(w * 0.85f, h * 0.88f, Math.max(w, h) * 0.52f, Color.argb(52, 251, 146, 60), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+            } else if (uiMode == 5) { // Cool Outer Glow aura
+                g1 = new RadialGradient(w * 0.20f, h * 0.15f, Math.max(w, h) * 0.55f, Color.argb(58, 96, 165, 250), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+                g2 = new RadialGradient(w * 0.80f, h * 0.85f, Math.max(w, h) * 0.52f, Color.argb(52, 56, 189, 248), Color.TRANSPARENT, Shader.TileMode.CLAMP);
+            }
+        }
+
+        @Override
+        public void draw(Canvas c) {
+            int w = getBounds().width();
+            int h = getBounds().height();
+            if (w <= 0 || h <= 0) return;
+            ensureShaders(w, h);
+            paint.setShader(baseGrad);
+            c.drawRect(0, 0, w, h, paint);
+            if (g1 != null) { paint.setShader(g1); c.drawRect(0, 0, w, h, paint); }
+            if (g2 != null) { paint.setShader(g2); c.drawRect(0, 0, w, h, paint); }
+            if (g3 != null) { paint.setShader(g3); c.drawRect(0, 0, w, h, paint); }
+            if (g4 != null) { paint.setShader(g4); c.drawRect(0, 0, w, h, paint); }
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
     }
 
     private String readTelecomContactName(Call.Details details) {
@@ -1148,7 +1381,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         isHeld = (state == Call.STATE_HOLDING);
         if (moreHoldItem != null) {
             moreHoldItem.setText(isHeld ? "Resume Call  •  On Hold" : "Hold Call");
-            moreHoldItem.setTextColor(isHeld ? COL_RED : colText);
+            moreHoldItem.setTextColor(isHeld ? (uiMode == 4 ? Color.parseColor("#FFE4E6") : COL_RED) : (uiMode == 4 ? Color.WHITE : colText));
         }
         if (isMoreOpen) refreshSecondCallOptions();
 
@@ -1461,7 +1694,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             isRecording = true;
             if (moreRecordItem != null) {
                 moreRecordItem.setText("Stop Recording  •  REC");
-                moreRecordItem.setTextColor(COL_RED);
+                moreRecordItem.setTextColor(uiMode == 4 ? Color.parseColor("#FFE4E6") : COL_RED);
             }
             Toast.makeText(this, "Recording started", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
@@ -1479,7 +1712,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         isRecording = false;
         if (moreRecordItem != null) {
             moreRecordItem.setText("Record Call");
-            moreRecordItem.setTextColor(colText);
+            moreRecordItem.setTextColor(uiMode == 4 ? Color.WHITE : colText);
         }
     }
 
@@ -1520,55 +1753,191 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private float dpf(float v) { return v * getResources().getDisplayMetrics().density; }
 
-    // ===== 1. NEO-TACTILE CARD =====
+    // ===== 1. MODE-AWARE CONTROL CARD (All 10 Graphic Effects + Cached Shaders + Crisp Glass/InnerShadow) =====
     private class NeoCardView extends LinearLayout {
-        private final Paint darkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint lightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pAlt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pRim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rect = new RectF();
+        private final RectF innerRect = new RectF();
+        private final Path clipPath = new Path();
+        private LinearGradient cachedGrad = null;
+        private int lastW = -1, lastH = -1, lastHash = 0;
 
         NeoCardView(Context ctx) {
             super(ctx);
             setWillNotDraw(false);
             setLayerType(LAYER_TYPE_SOFTWARE, null);
+            themedViewsList.add(this);
+        }
+
+        void refreshShaders() {
+            lastHash = 0;
+            cachedGrad = null;
+            invalidate();
+        }
+
+        private void ensureShader(float r) {
+            int w = getWidth(), h = getHeight();
+            int hash = (uiMode * 31) ^ colSurface ^ colInset ^ colSurfaceElev;
+            if (w == lastW && h == lastH && hash == lastHash && cachedGrad != null) return;
+            lastW = w; lastH = h; lastHash = hash;
+            float pad = dpf(12);
+            rect.set(pad, pad, w - pad, h - pad);
+            float outset = dpf(4.5f);
+            innerRect.set(rect.left - outset, rect.top - outset, rect.right + outset, rect.bottom + outset);
+            clipPath.reset();
+            clipPath.addRoundRect(rect, r, r, Path.Direction.CW);
+            if (uiMode == 0) {
+                cachedGrad = new LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+                    new int[]{Color.argb(isLightSurface ? 128 : 80, 255, 255, 255), Color.argb(isLightSurface ? 32 : 20, 255, 255, 255), Color.argb(isLightSurface ? 84 : 52, 255, 255, 255)},
+                    new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
+            } else if (uiMode == 4) {
+                cachedGrad = new LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+                    new int[]{Color.parseColor("#7C5CE6"), Color.parseColor("#C850C0"), Color.parseColor("#FF9A62")},
+                    null, Shader.TileMode.CLAMP);
+            } else if (uiMode == 7) {
+                cachedGrad = new LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+                    new int[]{colSurfaceElev, colSurface, colInset}, null, Shader.TileMode.CLAMP);
+            } else if (uiMode == 8) {
+                cachedGrad = new LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+                    new int[]{colInset, colSurfaceElev, colSurface, colSurfaceElev, colInset},
+                    new float[]{0f, 0.24f, 0.50f, 0.76f, 1f}, Shader.TileMode.CLAMP);
+            } else {
+                cachedGrad = new LinearGradient(rect.right, rect.top, rect.left, rect.bottom,
+                    colSurfaceElev, colSurface, Shader.TileMode.CLAMP);
+            }
         }
 
         @Override
         protected void onDraw(Canvas c) {
-            float pad = dpf(12);
-            rect.set(pad, pad, getWidth() - pad, getHeight() - pad);
             float r = dpf(24);
+            ensureShader(r);
 
-            lightPaint.setStyle(Paint.Style.FILL);
-            lightPaint.setColor(colSurface);
-            lightPaint.setShadowLayer(dpf(12), dpf(5), -dpf(5), colShadowLight);
-            c.drawRoundRect(rect, r, r, lightPaint);
+            pFill.setStyle(Paint.Style.FILL);
+            pFill.setShader(null);
+            pFill.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
+            pAlt.setStyle(Paint.Style.FILL);
+            pAlt.setShader(null);
+            pAlt.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
+            pRim.setStyle(Paint.Style.STROKE);
+            pRim.setStrokeWidth(dpf(1.2f));
+            pRim.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
 
-            darkPaint.setStyle(Paint.Style.FILL);
-            darkPaint.setShader(new LinearGradient(rect.right, rect.top, rect.left, rect.bottom,
-                colSurfaceElev, colSurface, Shader.TileMode.CLAMP));
-            darkPaint.setShadowLayer(dpf(14), -dpf(6), dpf(8), colShadowDark);
-            c.drawRoundRect(rect, r, r, darkPaint);
-
-            rimPaint.setStyle(Paint.Style.STROKE);
-            rimPaint.setStrokeWidth(dpf(1.2f));
-            rimPaint.setColor(colRim);
-            c.drawRoundRect(rect, r, r, rimPaint);
+            switch (uiMode) {
+                case 0: // Crystal-Clear 3D Glass (outer rim shadow only -> never muddy grey center!)
+                    pAlt.setStyle(Paint.Style.STROKE);
+                    pAlt.setStrokeWidth(dpf(2.4f));
+                    pAlt.setColor(Color.argb(isLightSurface ? 45 : 70, 255, 255, 255));
+                    pAlt.setShadowLayer(dpf(9), 0, dpf(4.5f), Color.argb(38, 0, 0, 0));
+                    c.drawRoundRect(rect, r, r, pAlt);
+                    pFill.setShader(cachedGrad);
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setColor(Color.argb(isLightSurface ? 165 : 115, 255, 255, 255));
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                case 2: // Drop Shadow
+                    pFill.setColor(colSurfaceElev);
+                    pFill.setShadowLayer(dpf(10), 0, dpf(6), Color.argb(58, 15, 23, 42));
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setColor(colHairline);
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                case 3: // Glow Effect (Warm Amber)
+                    pFill.setColor(colSurface);
+                    pFill.setShadowLayer(dpf(10), 0, 0, Color.argb(118, 255, 174, 62));
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setStrokeWidth(dpf(1.6f));
+                    pRim.setColor(Color.argb(232, 255, 196, 98));
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                case 4: // Gradient Overlay
+                    pFill.setShader(cachedGrad);
+                    pFill.setShadowLayer(dpf(10), 0, dpf(5), Color.argb(82, 124, 92, 230));
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setColor(Color.argb(95, 255, 255, 255));
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                case 5: // Outer Glow (Cool Blue)
+                    pFill.setColor(colSurfaceElev);
+                    pFill.setShadowLayer(dpf(10), 0, 0, Color.argb(128, 96, 165, 250));
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setStrokeWidth(dpf(1.6f));
+                    pRim.setColor(Color.argb(238, 255, 255, 255));
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                case 6: // Silky Debossed Inner Shadow (outset stroke clipped -> zero hard dark edge!)
+                    pFill.setColor(colSurface);
+                    c.drawRoundRect(rect, r, r, pFill);
+                    c.save();
+                    c.clipPath(clipPath);
+                    pAlt.setStyle(Paint.Style.STROKE);
+                    pAlt.setStrokeWidth(dpf(9));
+                    pAlt.setColor(Color.TRANSPARENT);
+                    pAlt.setShadowLayer(dpf(7), dpf(4.5f), dpf(4.5f), colShadowDark);
+                    c.drawRoundRect(innerRect, r + dpf(4.5f), r + dpf(4.5f), pAlt);
+                    pAlt.setShadowLayer(dpf(6), -dpf(3.5f), -dpf(3.5f), colShadowLight);
+                    c.drawRoundRect(innerRect, r + dpf(4.5f), r + dpf(4.5f), pAlt);
+                    c.restore();
+                    pRim.setColor(colHairline);
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                case 7: // Bevel & Emboss (3D raised hardware edge)
+                    pFill.setShader(cachedGrad);
+                    pFill.setShadowLayer(dpf(9), 0, dpf(5), Color.argb(56, 15, 23, 42));
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setStrokeWidth(dpf(2.0f));
+                    pRim.setColor(colRim);
+                    c.drawRoundRect(rect, r, r, pRim);
+                    pAlt.setStyle(Paint.Style.STROKE);
+                    pAlt.setStrokeWidth(dpf(3.2f));
+                    pAlt.setColor(colShadowDark);
+                    c.drawLine(rect.left + r * 0.7f, rect.bottom, rect.right - r * 0.7f, rect.bottom, pAlt);
+                    break;
+                case 8: // Satin Effect
+                    pFill.setShader(cachedGrad);
+                    pFill.setShadowLayer(dpf(9), 0, dpf(4), colShadowDark);
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setColor(colRim);
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                case 9: // Texture Overlay (Cached Paper Grain BitmapShader)
+                    pFill.setColor(colSurface);
+                    pFill.setShadowLayer(dpf(9), 0, dpf(4), colShadowDark);
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pAlt.setShader(getGrainShader());
+                    c.drawRoundRect(rect, r, r, pAlt);
+                    pRim.setColor(colHairline);
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+                default: // Neumorphism (1)
+                    pAlt.setColor(colSurface);
+                    pAlt.setShadowLayer(dpf(9), dpf(4), -dpf(4), colShadowLight);
+                    c.drawRoundRect(rect, r, r, pAlt);
+                    pFill.setShader(cachedGrad);
+                    pFill.setShadowLayer(dpf(10), -dpf(4), dpf(6), colShadowDark);
+                    c.drawRoundRect(rect, r, r, pFill);
+                    pRim.setColor(colRim);
+                    c.drawRoundRect(rect, r, r, pRim);
+                    break;
+            }
             super.onDraw(c);
         }
     }
 
-    // ===== 2. NEO-TACTILE DIALER KEY (Exact match to index.html) =====
+    // ===== 2. MODE-AWARE DIALER KEY (All 10 Graphic Effects + Cached Shaders) =====
     private class NeoKeyBtn extends View {
         private final String numText, subText;
         private boolean pressed = false;
+        private LinearGradient cachedGrad = null;
+        private int lastW = -1, lastH = -1, lastHash = 0;
 
-        private final Paint darkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint lightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pAlt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pRim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint numPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path clipPath = new Path();
 
         NeoKeyBtn(Context ctx, String numText, String subText) {
             super(ctx);
@@ -1576,28 +1945,64 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             this.subText = subText != null ? subText : "";
             setLayerType(LAYER_TYPE_SOFTWARE, null);
             setClickable(true);
+            themedViewsList.add(this);
 
-            numPaint.setColor(colText);
             numPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 27, getResources().getDisplayMetrics()));
             numPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             numPaint.setTextAlign(Paint.Align.CENTER);
 
-            subPaint.setColor(colMuted);
             subPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 9, getResources().getDisplayMetrics()));
             subPaint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
             subPaint.setLetterSpacing(0.12f);
             subPaint.setTextAlign(Paint.Align.CENTER);
+            refreshShaders();
+        }
+
+        void refreshShaders() {
+            lastHash = 0;
+            cachedGrad = null;
+            numPaint.setColor(uiMode == 4 ? Color.WHITE : colText);
+            subPaint.setColor(uiMode == 4 ? Color.argb(220, 255, 255, 255) : colMuted);
+            invalidate();
+        }
+
+        private void ensureShader(float cx, float cy, float rad) {
+            int w = getWidth(), h = getHeight();
+            int hash = (uiMode * 31) ^ colSurface ^ colInset ^ colSurfaceElev;
+            if (w == lastW && h == lastH && hash == lastHash && cachedGrad != null) return;
+            lastW = w; lastH = h; lastHash = hash;
+            clipPath.reset();
+            clipPath.addCircle(cx, cy, rad, Path.Direction.CW);
+            if (uiMode == 0) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{Color.argb(isLightSurface ? 128 : 82, 255, 255, 255), Color.argb(isLightSurface ? 32 : 20, 255, 255, 255), Color.argb(isLightSurface ? 82 : 52, 255, 255, 255)},
+                    new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
+            } else if (uiMode == 4) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{Color.parseColor("#7C5CE6"), Color.parseColor("#C850C0"), Color.parseColor("#FF9A62")},
+                    null, Shader.TileMode.CLAMP);
+            } else if (uiMode == 7) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{colSurfaceElev, colSurface, colInset}, null, Shader.TileMode.CLAMP);
+            } else if (uiMode == 8) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{colInset, colSurfaceElev, colSurface, colSurfaceElev, colInset},
+                    new float[]{0f, 0.25f, 0.50f, 0.75f, 1f}, Shader.TileMode.CLAMP);
+            } else {
+                cachedGrad = new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
+                    colSurfaceElev, colSurface, Shader.TileMode.CLAMP);
+            }
         }
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 pressed = true;
-                animate().scaleX(0.92f).scaleY(0.92f).setDuration(70).start();
+                animate().scaleX(0.92f).scaleY(0.92f).setDuration(65).start();
                 invalidate();
             } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
                 pressed = false;
-                animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+                animate().scaleX(1f).scaleY(1f).setDuration(115).start();
                 invalidate();
             }
             return super.onTouchEvent(e);
@@ -1608,33 +2013,118 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             float cx = getWidth() / 2f;
             float cy = getHeight() / 2f;
             float rad = dpf(27);
+            float outRad = rad + dpf(4.0f);
+            ensureShader(cx, cy, rad);
+
+            pFill.setStyle(Paint.Style.FILL);
+            pFill.setShader(null);
+            pFill.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
+            pAlt.setStyle(Paint.Style.FILL);
+            pAlt.setShader(null);
+            pAlt.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
+            pRim.setStyle(Paint.Style.STROKE);
+            pRim.setStrokeWidth(dpf(1.2f));
+            pRim.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
 
             if (pressed) {
-                fillPaint.setStyle(Paint.Style.FILL);
-                fillPaint.setColor(colInset);
-                fillPaint.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
-                c.drawCircle(cx, cy, rad, fillPaint);
-
-                rimPaint.setStyle(Paint.Style.STROKE);
-                rimPaint.setStrokeWidth(dpf(1.5f));
-                rimPaint.setColor(colHairline);
-                c.drawCircle(cx, cy, rad - dpf(1), rimPaint);
+                pFill.setColor(uiMode == 0 ? Color.argb(105, 255, 255, 255) : (uiMode == 4 ? Color.parseColor("#6E4AD8") : colInset));
+                c.drawCircle(cx, cy, rad, pFill);
+                pRim.setColor(uiMode == 3 ? Color.argb(230, 255, 196, 98) : (uiMode == 5 ? Color.argb(230, 96, 165, 250) : colHairline));
+                c.drawCircle(cx, cy, rad - dpf(1), pRim);
             } else {
-                lightPaint.setStyle(Paint.Style.FILL);
-                lightPaint.setColor(colSurface);
-                lightPaint.setShadowLayer(dpf(8), dpf(3.5f), -dpf(3.5f), colShadowLight);
-                c.drawCircle(cx, cy, rad, lightPaint);
-
-                darkPaint.setStyle(Paint.Style.FILL);
-                darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
-                    colSurfaceElev, colSurface, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(9), -dpf(3.5f), dpf(5), colShadowDark);
-                c.drawCircle(cx, cy, rad, darkPaint);
-
-                rimPaint.setStyle(Paint.Style.STROKE);
-                rimPaint.setStrokeWidth(dpf(1.2f));
-                rimPaint.setColor(colRim);
-                c.drawCircle(cx, cy, rad, rimPaint);
+                switch (uiMode) {
+                    case 0: // Crystal-Clear 3D Glass
+                        pAlt.setStyle(Paint.Style.STROKE);
+                        pAlt.setStrokeWidth(dpf(2.0f));
+                        pAlt.setColor(Color.argb(isLightSurface ? 45 : 70, 255, 255, 255));
+                        pAlt.setShadowLayer(dpf(7), 0, dpf(3.5f), Color.argb(36, 0, 0, 0));
+                        c.drawCircle(cx, cy, rad, pAlt);
+                        pFill.setShader(cachedGrad);
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setColor(Color.argb(isLightSurface ? 165 : 115, 255, 255, 255));
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 2: // Drop Shadow
+                        pFill.setColor(colSurfaceElev);
+                        pFill.setShadowLayer(dpf(8), 0, dpf(4.5f), Color.argb(56, 15, 23, 42));
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setColor(colHairline);
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 3: // Glow Effect
+                        pFill.setColor(colSurface);
+                        pFill.setShadowLayer(dpf(8), 0, 0, Color.argb(122, 255, 174, 62));
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setStrokeWidth(dpf(1.5f));
+                        pRim.setColor(Color.argb(232, 255, 196, 98));
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 4: // Gradient Overlay
+                        pFill.setShader(cachedGrad);
+                        pFill.setShadowLayer(dpf(7), 0, dpf(3.5f), Color.argb(80, 124, 92, 230));
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setColor(Color.argb(95, 255, 255, 255));
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 5: // Outer Glow
+                        pFill.setColor(colSurfaceElev);
+                        pFill.setShadowLayer(dpf(8), 0, 0, Color.argb(128, 96, 165, 250));
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setStrokeWidth(dpf(1.5f));
+                        pRim.setColor(Color.argb(240, 255, 255, 255));
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 6: // Silky Debossed Inner Shadow
+                        pFill.setColor(colSurface);
+                        c.drawCircle(cx, cy, rad, pFill);
+                        c.save();
+                        c.clipPath(clipPath);
+                        pAlt.setStyle(Paint.Style.STROKE);
+                        pAlt.setStrokeWidth(dpf(8));
+                        pAlt.setColor(Color.TRANSPARENT);
+                        pAlt.setShadowLayer(dpf(6), dpf(3.8f), dpf(3.8f), colShadowDark);
+                        c.drawCircle(cx, cy, outRad, pAlt);
+                        pAlt.setShadowLayer(dpf(5), -dpf(3.0f), -dpf(3.0f), colShadowLight);
+                        c.drawCircle(cx, cy, outRad, pAlt);
+                        c.restore();
+                        pRim.setColor(colHairline);
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 7: // Bevel & Emboss
+                        pFill.setShader(cachedGrad);
+                        pFill.setShadowLayer(dpf(7), 0, dpf(4), Color.argb(56, 15, 23, 42));
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setStrokeWidth(dpf(1.8f));
+                        pRim.setColor(colRim);
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 8: // Satin
+                        pFill.setShader(cachedGrad);
+                        pFill.setShadowLayer(dpf(7), 0, dpf(3.5f), colShadowDark);
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setColor(colRim);
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    case 9: // Texture Overlay
+                        pFill.setColor(colSurface);
+                        pFill.setShadowLayer(dpf(7), 0, dpf(3.5f), colShadowDark);
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pAlt.setShader(getGrainShader());
+                        c.drawCircle(cx, cy, rad, pAlt);
+                        pRim.setColor(colHairline);
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                    default: // Neumorphism (1)
+                        pAlt.setColor(colSurface);
+                        pAlt.setShadowLayer(dpf(8), dpf(3.5f), -dpf(3.5f), colShadowLight);
+                        c.drawCircle(cx, cy, rad, pAlt);
+                        pFill.setShader(cachedGrad);
+                        pFill.setShadowLayer(dpf(9), -dpf(3.5f), dpf(5), colShadowDark);
+                        c.drawCircle(cx, cy, rad, pFill);
+                        pRim.setColor(colRim);
+                        c.drawCircle(cx, cy, rad, pRim);
+                        break;
+                }
             }
 
             if (subText.isEmpty()) {
@@ -1665,7 +2155,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
-                animate().scaleX(0.88f).scaleY(0.88f).setDuration(70).start();
+                animate().scaleX(0.88f).scaleY(0.88f).setDuration(65).start();
             } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
                 animate().scaleX(1f).scaleY(1f).setDuration(110).start();
             }
@@ -1674,6 +2164,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
 
         @Override
         protected void onDraw(Canvas c) {
+            icoPaint.setColor(colMuted);
             float cx = getWidth() / 2f;
             float cy = getHeight() / 2f;
             float s = dpf(10);
@@ -1692,7 +2183,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         }
     }
 
-    // ===== 4. NEO-TACTILE CIRCLE BUTTON =====
+    // ===== 4. MODE-AWARE CIRCLE BUTTON (All 10 Graphic Effects + Cached Shaders) =====
     private class NeoCircleBtn extends View {
         static final int ICON_SPEAKER = 1;
         static final int ICON_VIDEO = 2;
@@ -1711,12 +2202,16 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         private final float diameterPx;
         private boolean active = false;
         private boolean pressed = false;
+        private LinearGradient cachedGrad = null;
+        private LinearGradient cachedSpecialGrad = null;
+        private int lastW = -1, lastH = -1, lastHash = 0;
 
-        private final Paint lightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint darkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pLight = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pDark = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pRim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint icoPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF oval = new RectF();
+        private final Path clipPath = new Path();
 
         NeoCircleBtn(Context ctx, int iconType, int style, float diameterPx) {
             super(ctx);
@@ -1725,19 +2220,64 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             this.diameterPx = diameterPx;
             setLayerType(LAYER_TYPE_SOFTWARE, null);
             setClickable(true);
+            themedViewsList.add(this);
         }
 
         void setActive(boolean a) { this.active = a; invalidate(); }
+
+        void refreshShaders() {
+            lastHash = 0;
+            cachedGrad = null;
+            cachedSpecialGrad = null;
+            invalidate();
+        }
+
+        private void ensureShaders(float cx, float cy, float rad) {
+            int w = getWidth(), h = getHeight();
+            int hash = (uiMode * 31) ^ colSurface ^ colInset ^ colSurfaceElev ^ colAccent;
+            if (w == lastW && h == lastH && hash == lastHash && cachedGrad != null) return;
+            lastW = w; lastH = h; lastHash = hash;
+            clipPath.reset();
+            clipPath.addCircle(cx, cy, rad, Path.Direction.CW);
+
+            if (style == STYLE_RED) {
+                cachedSpecialGrad = new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad, COL_RED, COL_RED_2, Shader.TileMode.CLAMP);
+            } else if (style == STYLE_GREEN) {
+                cachedSpecialGrad = new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad, COL_GREEN, COL_GREEN_2, Shader.TileMode.CLAMP);
+            } else {
+                cachedSpecialGrad = new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad, colAccent, colAccent2, Shader.TileMode.CLAMP);
+            }
+
+            if (uiMode == 0) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{Color.argb(isLightSurface ? 128 : 82, 255, 255, 255), Color.argb(isLightSurface ? 32 : 20, 255, 255, 255), Color.argb(isLightSurface ? 82 : 52, 255, 255, 255)},
+                    new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
+            } else if (uiMode == 4) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{Color.parseColor("#7C5CE6"), Color.parseColor("#C850C0"), Color.parseColor("#FF9A62")},
+                    null, Shader.TileMode.CLAMP);
+            } else if (uiMode == 7) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{colSurfaceElev, colSurface, colInset}, null, Shader.TileMode.CLAMP);
+            } else if (uiMode == 8) {
+                cachedGrad = new LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad,
+                    new int[]{colInset, colSurfaceElev, colSurface, colSurfaceElev, colInset},
+                    new float[]{0f, 0.25f, 0.50f, 0.75f, 1f}, Shader.TileMode.CLAMP);
+            } else {
+                cachedGrad = new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
+                    colSurfaceElev, colSurface, Shader.TileMode.CLAMP);
+            }
+        }
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 pressed = true;
-                animate().scaleX(0.91f).scaleY(0.91f).setDuration(75).start();
+                animate().scaleX(0.91f).scaleY(0.91f).setDuration(65).start();
                 invalidate();
             } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
                 pressed = false;
-                animate().scaleX(1f).scaleY(1f).setDuration(125).start();
+                animate().scaleX(1f).scaleY(1f).setDuration(120).start();
                 invalidate();
             }
             return super.onTouchEvent(e);
@@ -1748,51 +2288,126 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             float cx = getWidth() / 2f;
             float cy = getHeight() / 2f;
             float rad = diameterPx / 2f;
+            float outRad = rad + dpf(4.25f);
+            ensureShaders(cx, cy, rad);
 
-            darkPaint.setStyle(Paint.Style.FILL);
-            darkPaint.setShader(null);
+            pDark.setStyle(Paint.Style.FILL);
+            pDark.setShader(null);
+            pDark.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
+            pLight.setStyle(Paint.Style.FILL);
+            pLight.setShader(null);
+            pLight.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
+            pRim.setStyle(Paint.Style.STROKE);
+            pRim.setStrokeWidth(dpf(1.2f));
+            pRim.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
 
             if (style == STYLE_RED) {
-                darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
-                    COL_RED, COL_RED_2, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(9), -dpf(3), dpf(5), COL_RED_SHADOW);
-                c.drawCircle(cx, cy, rad, darkPaint);
-                rimPaint.setColor(Color.parseColor("#55FFFFFF"));
+                pDark.setShader(cachedSpecialGrad);
+                pDark.setShadowLayer(dpf(9), -dpf(2), dpf(4.5f), COL_RED_SHADOW);
+                c.drawCircle(cx, cy, rad, pDark);
+                pRim.setColor(Color.parseColor("#66FFFFFF"));
             } else if (style == STYLE_GREEN) {
-                darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
-                    COL_GREEN, COL_GREEN_2, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(9), -dpf(3), dpf(5), COL_GREEN_SHADOW);
-                c.drawCircle(cx, cy, rad, darkPaint);
-                rimPaint.setColor(Color.parseColor("#55FFFFFF"));
+                pDark.setShader(cachedSpecialGrad);
+                pDark.setShadowLayer(dpf(9), -dpf(2), dpf(4.5f), COL_GREEN_SHADOW);
+                c.drawCircle(cx, cy, rad, pDark);
+                pRim.setColor(Color.parseColor("#66FFFFFF"));
             } else if (active) {
-                darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
-                    colAccent, colAccent2, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(9), -dpf(3), dpf(5), colAccentShadow);
-                c.drawCircle(cx, cy, rad, darkPaint);
-                rimPaint.setColor(Color.parseColor("#66FFFFFF"));
+                pDark.setShader(cachedSpecialGrad);
+                pDark.setShadowLayer(dpf(9), -dpf(2), dpf(4.5f), colAccentShadow);
+                c.drawCircle(cx, cy, rad, pDark);
+                pRim.setColor(Color.parseColor("#77FFFFFF"));
             } else if (pressed) {
-                darkPaint.setColor(colInset);
-                darkPaint.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
-                c.drawCircle(cx, cy, rad, darkPaint);
-                rimPaint.setColor(colHairline);
+                pDark.setColor(uiMode == 0 ? Color.argb(105, 255, 255, 255) : (uiMode == 4 ? Color.parseColor("#6E4AD8") : colInset));
+                c.drawCircle(cx, cy, rad, pDark);
+                pRim.setColor(colHairline);
             } else {
-                lightPaint.setStyle(Paint.Style.FILL);
-                lightPaint.setColor(colSurface);
-                lightPaint.setShadowLayer(dpf(8), dpf(3.5f), -dpf(3.5f), colShadowLight);
-                c.drawCircle(cx, cy, rad, lightPaint);
-
-                darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
-                    colSurfaceElev, colSurface, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(9), -dpf(3.5f), dpf(5), colShadowDark);
-                c.drawCircle(cx, cy, rad, darkPaint);
-                rimPaint.setColor(colRim);
+                switch (uiMode) {
+                    case 0: // Crystal-Clear 3D Glass
+                        pLight.setStyle(Paint.Style.STROKE);
+                        pLight.setStrokeWidth(dpf(2.2f));
+                        pLight.setColor(Color.argb(isLightSurface ? 45 : 70, 255, 255, 255));
+                        pLight.setShadowLayer(dpf(8), 0, dpf(4), Color.argb(36, 0, 0, 0));
+                        c.drawCircle(cx, cy, rad, pLight);
+                        pDark.setShader(cachedGrad);
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setColor(Color.argb(isLightSurface ? 165 : 115, 255, 255, 255));
+                        break;
+                    case 2: // Drop Shadow
+                        pDark.setColor(colSurfaceElev);
+                        pDark.setShadowLayer(dpf(9), 0, dpf(5), Color.argb(58, 15, 23, 42));
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setColor(colHairline);
+                        break;
+                    case 3: // Glow Effect (Warm Amber)
+                        pDark.setColor(colSurface);
+                        pDark.setShadowLayer(dpf(9), 0, 0, Color.argb(122, 255, 174, 62));
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setStrokeWidth(dpf(1.5f));
+                        pRim.setColor(Color.argb(232, 255, 196, 98));
+                        break;
+                    case 4: // Gradient Overlay
+                        pDark.setShader(cachedGrad);
+                        pDark.setShadowLayer(dpf(8), 0, dpf(4), Color.argb(82, 124, 92, 230));
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setColor(Color.argb(95, 255, 255, 255));
+                        break;
+                    case 5: // Outer Glow (Cool Blue)
+                        pDark.setColor(colSurfaceElev);
+                        pDark.setShadowLayer(dpf(9), 0, 0, Color.argb(128, 96, 165, 250));
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setStrokeWidth(dpf(1.5f));
+                        pRim.setColor(Color.argb(240, 255, 255, 255));
+                        break;
+                    case 6: // Silky Debossed Inner Shadow
+                        pDark.setColor(colSurface);
+                        c.drawCircle(cx, cy, rad, pDark);
+                        c.save();
+                        c.clipPath(clipPath);
+                        pLight.setStyle(Paint.Style.STROKE);
+                        pLight.setStrokeWidth(dpf(8.5f));
+                        pLight.setColor(Color.TRANSPARENT);
+                        pLight.setShadowLayer(dpf(6.5f), dpf(4.0f), dpf(4.0f), colShadowDark);
+                        c.drawCircle(cx, cy, outRad, pLight);
+                        pLight.setShadowLayer(dpf(5.5f), -dpf(3.2f), -dpf(3.2f), colShadowLight);
+                        c.drawCircle(cx, cy, outRad, pLight);
+                        c.restore();
+                        pRim.setColor(colHairline);
+                        break;
+                    case 7: // Bevel & Emboss
+                        pDark.setShader(cachedGrad);
+                        pDark.setShadowLayer(dpf(8), 0, dpf(4.5f), Color.argb(56, 15, 23, 42));
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setStrokeWidth(dpf(1.8f));
+                        pRim.setColor(colRim);
+                        break;
+                    case 8: // Satin
+                        pDark.setShader(cachedGrad);
+                        pDark.setShadowLayer(dpf(8), 0, dpf(4), colShadowDark);
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setColor(colRim);
+                        break;
+                    case 9: // Texture Overlay
+                        pDark.setColor(colSurface);
+                        pDark.setShadowLayer(dpf(8), 0, dpf(4), colShadowDark);
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pLight.setShader(getGrainShader());
+                        c.drawCircle(cx, cy, rad, pLight);
+                        pRim.setColor(colHairline);
+                        break;
+                    default: // Neumorphism (1)
+                        pLight.setColor(colSurface);
+                        pLight.setShadowLayer(dpf(8), dpf(3.5f), -dpf(3.5f), colShadowLight);
+                        c.drawCircle(cx, cy, rad, pLight);
+                        pDark.setShader(cachedGrad);
+                        pDark.setShadowLayer(dpf(9), -dpf(3.5f), dpf(5), colShadowDark);
+                        c.drawCircle(cx, cy, rad, pDark);
+                        pRim.setColor(colRim);
+                        break;
+                }
             }
+            c.drawCircle(cx, cy, rad, pRim);
 
-            rimPaint.setStyle(Paint.Style.STROKE);
-            rimPaint.setStrokeWidth(dpf(1.2f));
-            c.drawCircle(cx, cy, rad, rimPaint);
-
-            int strokeCol = (style != STYLE_NEUTRAL || active) ? Color.WHITE : colText;
+            int strokeCol = (style != STYLE_NEUTRAL || active || uiMode == 4) ? Color.WHITE : colText;
             icoPaint.setColor(strokeCol);
             icoPaint.setStyle(Paint.Style.STROKE);
             icoPaint.setStrokeWidth(dpf(diameterPx < dpf(58) ? 1.9f : 2.15f));
