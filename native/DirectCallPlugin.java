@@ -58,6 +58,23 @@ public class DirectCallPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void isDefaultDialer(PluginCall call) {
+        boolean isDef = false;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                RoleManager rm = (RoleManager) getContext().getSystemService(Context.ROLE_SERVICE);
+                if (rm != null) isDef = rm.isRoleHeld(RoleManager.ROLE_DIALER);
+            } else {
+                TelecomManager tm = (TelecomManager) getContext().getSystemService(Context.TELECOM_SERVICE);
+                if (tm != null) isDef = getContext().getPackageName().equals(tm.getDefaultDialerPackage());
+            }
+        } catch (Exception ignored) {}
+        JSObject ret = new JSObject();
+        ret.put("isDefault", isDef);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
     public void requestNotificationPermission(PluginCall call) {
         if (Build.VERSION.SDK_INT >= 33) {
             if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -72,8 +89,21 @@ public class DirectCallPlugin extends Plugin {
     @PluginMethod
     public void syncPrefs(PluginCall call) {
         String blocked = call.getString("blocked", "");
+        String pinned = call.getString("pinned", "");
         boolean flip = call.getBoolean("flipSilence", true);
-        String replies = call.getString("quickReplies", "Call you back shortly|Busy right now");
+        boolean blockUnknown = call.getBoolean("blockUnknown", false);
+        boolean spamPrefix = call.getBoolean("spamPrefixGuard", true);
+        boolean quietHours = call.getBoolean("quietHours", false);
+        boolean repeatBypass = call.getBoolean("repeatBypass", true);
+        boolean autoAnswerBt = call.getBoolean("autoAnswerBt", false);
+        boolean autoSpeakerOut = call.getBoolean("autoSpeakerOut", false);
+        boolean autoMuteAns = call.getBoolean("autoMuteAnswer", false);
+        boolean raiseAnswer = call.getBoolean("raiseToAnswer", false);
+        boolean minuteMinder = call.getBoolean("minuteMinder", false);
+        boolean announceCaller = call.getBoolean("announceCaller", false);
+        boolean flashAlert = call.getBoolean("flashAlert", false);
+        boolean vibrateConnect = call.getBoolean("vibrateConnect", true);
+        String replies = call.getString("quickReplies", "Call you back shortly|Busy right now|In a meeting, will call later|On my way");
         float sky = call.getFloat("sky", 0f);
         int accentIdx = call.getInt("accentIdx", 0);
         boolean haptic = call.getBoolean("haptic", true);
@@ -82,7 +112,20 @@ public class DirectCallPlugin extends Plugin {
         SharedPreferences sp = getContext().getSharedPreferences("wp_phone_prefs", Context.MODE_PRIVATE);
         sp.edit()
             .putString("blocked_csv", blocked != null ? blocked : "")
+            .putString("pinned_csv", pinned != null ? pinned : "")
             .putBoolean("flip_silence", flip)
+            .putBoolean("block_unknown", blockUnknown)
+            .putBoolean("spam_prefix_guard", spamPrefix)
+            .putBoolean("quiet_hours", quietHours)
+            .putBoolean("repeat_bypass", repeatBypass)
+            .putBoolean("auto_answer_bt", autoAnswerBt)
+            .putBoolean("auto_speaker_out", autoSpeakerOut)
+            .putBoolean("auto_mute_answer", autoMuteAns)
+            .putBoolean("raise_to_answer", raiseAnswer)
+            .putBoolean("minute_minder", minuteMinder)
+            .putBoolean("announce_caller", announceCaller)
+            .putBoolean("flash_alert", flashAlert)
+            .putBoolean("vibrate_connect", vibrateConnect)
             .putString("quick_replies", replies != null ? replies : "")
             .putFloat("theme_sky", sky)
             .putInt("theme_accent_idx", accentIdx)
@@ -312,6 +355,32 @@ public class DirectCallPlugin extends Plugin {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    @PluginMethod
+    public void deleteCallLog(PluginCall call) {
+        String id = call.getString("id", "");
+        if (id == null || id.trim().isEmpty()) {
+            JSObject ret = new JSObject();
+            ret.put("deleted", false);
+            call.resolve(ret);
+            return;
+        }
+        ioExec.execute(() -> {
+            int rows = 0;
+            try {
+                if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.WRITE_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
+                    rows = getContext().getContentResolver().delete(
+                        CallLog.Calls.CONTENT_URI,
+                        CallLog.Calls._ID + "=?",
+                        new String[]{id.trim()}
+                    );
+                }
+            } catch (Exception ignored) {}
+            JSObject ret = new JSObject();
+            ret.put("deleted", rows > 0);
+            call.resolve(ret);
+        });
     }
 
     @PluginMethod

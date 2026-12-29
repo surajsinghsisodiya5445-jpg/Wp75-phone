@@ -2,6 +2,9 @@ package com.suraj.wpphone;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -29,17 +32,21 @@ import android.telecom.VideoProfile;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.lang.reflect.Method;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -79,7 +86,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
     private final ExecutorService ioPool = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private TextView tvStatus, tvName, tvNumber, tvDtmfDisplay;
+    private TextView tvStatus, tvName, tvNumber, tvDtmfDisplay, tvSecondCallPill, btnQuickReply;
     private TextView lblAudio, tvPadCaller, tvPadStatus;
     private TextView moreHoldItem, moreAudioItem, moreSwapItem, moreMergeItem;
     private View moreSecondCallDiv1, moreSecondCallDiv2;
@@ -94,6 +101,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
     private boolean isKeypadOpen = false;
     private boolean isMoreOpen = false;
     private long callStartMs = 0L;
+    private long lastNameTapMs = 0L;
 
     private String currentNumber = "";
     private String currentFormattedNum = "";
@@ -148,6 +156,35 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         if (call != null) {
             bindCall(call);
         }
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+            Call c = WpInCallService.currentCall;
+            if (c != null && c.getState() == Call.STATE_RINGING) {
+                WpInCallService.silenceRinger(this);
+                Toast.makeText(this, "Ringer silenced", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (isKeypadOpen) {
+            toggleKeypad(false);
+            return;
+        }
+        if (isMoreOpen) {
+            isMoreOpen = false;
+            morePanel.setVisibility(View.GONE);
+            btnMore.setActive(false);
+            return;
+        }
+        // Minimize active call cleanly so Samsung/Android Green Status Bar Chip stays active
+        moveTaskToBack(true);
     }
 
     @Override
@@ -422,6 +459,25 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         numLp.topMargin = dp(6);
         mainCallView.addView(tvNumber, numLp);
 
+        tvSecondCallPill = new TextView(this);
+        tvSecondCallPill.setTextColor(colAccent);
+        tvSecondCallPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        tvSecondCallPill.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        tvSecondCallPill.setGravity(Gravity.CENTER);
+        tvSecondCallPill.setPadding(dp(16), dp(7), dp(16), dp(7));
+        tvSecondCallPill.setBackground(makeNeoPillDrawable(colSurface, colRim, 99));
+        tvSecondCallPill.setElevation(dp(3));
+        tvSecondCallPill.setVisibility(View.GONE);
+        tvSecondCallPill.setOnClickListener(v -> {
+            buzz(v);
+            WpInCallService.swapCalls();
+        });
+        LinearLayout.LayoutParams secLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        secLp.topMargin = dp(14);
+        mainCallView.addView(tvSecondCallPill, secLp);
+
         mainCallView.addView(new View(this), new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ));
@@ -475,6 +531,13 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         moreSecondCallDiv2.setVisibility(View.GONE);
         morePanel.addView(moreSecondCallDiv2);
 
+        TextView moreNote = makeMoreRow("Quick Call Note", v -> {
+            buzz(v);
+            openQuickNoteDialog();
+        });
+        morePanel.addView(moreNote);
+        morePanel.addView(makeDivider());
+
         TextView moreAdd = makeMoreRow("Add Call / Open Dialer", v -> {
             buzz(v);
             Intent i = new Intent(this, MainActivity.class);
@@ -489,6 +552,27 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         mpLp.bottomMargin = dp(18);
         mainCallView.addView(morePanel, mpLp);
 
+        // INCOMING QUICK REPLY PILL (iOS & Android Reject with SMS)
+        btnQuickReply = new TextView(this);
+        btnQuickReply.setText("Reply with Message");
+        btnQuickReply.setTextColor(colText);
+        btnQuickReply.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        btnQuickReply.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        btnQuickReply.setGravity(Gravity.CENTER);
+        btnQuickReply.setPadding(dp(20), dp(10), dp(20), dp(10));
+        btnQuickReply.setBackground(makeNeoPillDrawable(colSurface, colRim, 99));
+        btnQuickReply.setElevation(dp(3));
+        btnQuickReply.setVisibility(View.GONE);
+        btnQuickReply.setOnClickListener(v -> {
+            buzz(v);
+            openQuickReplyDialog();
+        });
+        LinearLayout.LayoutParams qrLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        qrLp.bottomMargin = dp(24);
+        mainCallView.addView(btnQuickReply, qrLp);
+
         // INCOMING CALL ROW (Decline Red + Accept Green)
         incomingRow = new LinearLayout(this);
         incomingRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -497,20 +581,20 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         incomingRow.setClipChildren(false);
         incomingRow.setClipToPadding(false);
 
-        btnIncomingDecline = new NeoCircleBtn(this, NeoCircleBtn.ICON_END, NeoCircleBtn.STYLE_RED, dp(72));
+        btnIncomingDecline = new NeoCircleBtn(this, NeoCircleBtn.ICON_END, NeoCircleBtn.STYLE_RED, dp(68));
         btnIncomingDecline.setOnClickListener(v -> {
             buzz(v);
             WpInCallService.endOrRejectCall();
             finish();
         });
-        incomingRow.addView(wrapWithLabel(btnIncomingDecline, "Decline", 58, dp(90), null));
+        incomingRow.addView(wrapWithLabel(btnIncomingDecline, "Decline", 36, dp(104), null));
 
-        btnIncomingAccept = new NeoCircleBtn(this, NeoCircleBtn.ICON_ACCEPT, NeoCircleBtn.STYLE_GREEN, dp(72));
+        btnIncomingAccept = new NeoCircleBtn(this, NeoCircleBtn.ICON_ACCEPT, NeoCircleBtn.STYLE_GREEN, dp(68));
         btnIncomingAccept.setOnClickListener(v -> {
             buzz(v);
             WpInCallService.answerCall();
         });
-        incomingRow.addView(wrapWithLabel(btnIncomingAccept, "Accept", 0, dp(90), null));
+        incomingRow.addView(wrapWithLabel(btnIncomingAccept, "Accept", 0, dp(104), null));
         mainCallView.addView(incomingRow);
 
         // ACTIVE 6-ICON GRID (Audio | Video Call | Mute  /  More | End | Keypad)
@@ -526,15 +610,15 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         row1.setClipChildren(false);
         row1.setClipToPadding(false);
 
-        btnAudio = new NeoCircleBtn(this, NeoCircleBtn.ICON_SPEAKER, NeoCircleBtn.STYLE_NEUTRAL, dp(70));
-        btnVideo = new NeoCircleBtn(this, NeoCircleBtn.ICON_VIDEO, NeoCircleBtn.STYLE_NEUTRAL, dp(70));
-        btnMute = new NeoCircleBtn(this, NeoCircleBtn.ICON_MUTE, NeoCircleBtn.STYLE_NEUTRAL, dp(70));
+        btnAudio = new NeoCircleBtn(this, NeoCircleBtn.ICON_SPEAKER, NeoCircleBtn.STYLE_NEUTRAL, dp(66));
+        btnVideo = new NeoCircleBtn(this, NeoCircleBtn.ICON_VIDEO, NeoCircleBtn.STYLE_NEUTRAL, dp(66));
+        btnMute = new NeoCircleBtn(this, NeoCircleBtn.ICON_MUTE, NeoCircleBtn.STYLE_NEUTRAL, dp(66));
 
         TextView[] audioLblHolder = new TextView[1];
-        row1.addView(wrapWithLabel(btnAudio, "Audio", 14, dp(88), audioLblHolder));
+        row1.addView(wrapWithLabel(btnAudio, "Audio", 4, dp(102), audioLblHolder));
         lblAudio = audioLblHolder[0];
-        row1.addView(wrapWithLabel(btnVideo, "Video Call", 14, dp(88), null));
-        row1.addView(wrapWithLabel(btnMute, "Mute", 0, dp(88), null));
+        row1.addView(wrapWithLabel(btnVideo, "Video Call", 4, dp(102), null));
+        row1.addView(wrapWithLabel(btnMute, "Mute", 0, dp(102), null));
         activeGridWrap.addView(row1);
 
         LinearLayout row2 = new LinearLayout(this);
@@ -548,13 +632,13 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         r2Lp.topMargin = dp(12);
         row2.setLayoutParams(r2Lp);
 
-        btnMore = new NeoCircleBtn(this, NeoCircleBtn.ICON_MORE, NeoCircleBtn.STYLE_NEUTRAL, dp(70));
-        btnEnd = new NeoCircleBtn(this, NeoCircleBtn.ICON_END, NeoCircleBtn.STYLE_RED, dp(70));
-        btnKeypad = new NeoCircleBtn(this, NeoCircleBtn.ICON_KEYPAD, NeoCircleBtn.STYLE_NEUTRAL, dp(70));
+        btnMore = new NeoCircleBtn(this, NeoCircleBtn.ICON_MORE, NeoCircleBtn.STYLE_NEUTRAL, dp(66));
+        btnEnd = new NeoCircleBtn(this, NeoCircleBtn.ICON_END, NeoCircleBtn.STYLE_RED, dp(66));
+        btnKeypad = new NeoCircleBtn(this, NeoCircleBtn.ICON_KEYPAD, NeoCircleBtn.STYLE_NEUTRAL, dp(66));
 
-        row2.addView(wrapWithLabel(btnMore, "More", 14, dp(88), null));
-        row2.addView(wrapWithLabel(btnEnd, "End", 14, dp(88), null));
-        row2.addView(wrapWithLabel(btnKeypad, "Keypad", 0, dp(88), null));
+        row2.addView(wrapWithLabel(btnMore, "More", 4, dp(102), null));
+        row2.addView(wrapWithLabel(btnEnd, "End", 4, dp(102), null));
+        row2.addView(wrapWithLabel(btnKeypad, "Keypad", 0, dp(102), null));
         activeGridWrap.addView(row2);
 
         mainCallView.addView(activeGridWrap);
@@ -667,7 +751,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
                 final char digit = numTxt.charAt(0);
                 NeoKeyBtn keyBtn = new NeoKeyBtn(this, numTxt, subTxt);
                 keyBtn.setOnClickListener(v -> sendDtmf(digit, v));
-                LinearLayout.LayoutParams kLp = new LinearLayout.LayoutParams(dp(78), dp(78));
+                LinearLayout.LayoutParams kLp = new LinearLayout.LayoutParams(dp(82), dp(82));
                 if (c < 2) kLp.rightMargin = dp(14);
                 kRow.addView(keyBtn, kLp);
             }
@@ -690,17 +774,17 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
 
         btnPadSpeaker = new NeoCircleBtn(this, NeoCircleBtn.ICON_SPEAKER, NeoCircleBtn.STYLE_NEUTRAL, dp(52));
         btnPadSpeaker.setOnClickListener(v -> onAudioButtonTap(v));
-        LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(dp(72), dp(72));
+        LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(dp(86), dp(86));
         spLp.rightMargin = dp(20);
         botRow.addView(btnPadSpeaker, spLp);
 
-        btnPadEnd = new NeoCircleBtn(this, NeoCircleBtn.ICON_END, NeoCircleBtn.STYLE_RED, dp(68));
+        btnPadEnd = new NeoCircleBtn(this, NeoCircleBtn.ICON_END, NeoCircleBtn.STYLE_RED, dp(64));
         btnPadEnd.setOnClickListener(v -> {
             buzz(v);
             WpInCallService.endOrRejectCall();
             finish();
         });
-        LinearLayout.LayoutParams peLp = new LinearLayout.LayoutParams(dp(84), dp(84));
+        LinearLayout.LayoutParams peLp = new LinearLayout.LayoutParams(dp(100), dp(100));
         peLp.rightMargin = dp(20);
         botRow.addView(btnPadEnd, peLp);
 
@@ -709,7 +793,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             buzz(v);
             toggleKeypad(false);
         });
-        botRow.addView(btnPadHide, new LinearLayout.LayoutParams(dp(72), dp(72)));
+        botRow.addView(btnPadHide, new LinearLayout.LayoutParams(dp(86), dp(86)));
 
         wrap.addView(botRow, brLp);
         return wrap;
@@ -746,6 +830,22 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             Toast.makeText(this, "Carrier video call not available", Toast.LENGTH_SHORT).show();
         });
 
+        // Double-tap Caller Name -> Copy Number
+        tvName.setOnClickListener(v -> {
+            long now = System.currentTimeMillis();
+            if (now - lastNameTapMs < 400L && currentNumber != null && !currentNumber.isEmpty()) {
+                buzz(v);
+                try {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Phone", currentNumber));
+                    Toast.makeText(this, "Copied " + currentFormattedNum, Toast.LENGTH_SHORT).show();
+                } catch (Exception ignored) {}
+                lastNameTapMs = 0L;
+            } else {
+                lastNameTapMs = now;
+            }
+        });
+
         btnMute.setOnClickListener(v -> {
             buzz(v);
             isMuted = WpInCallService.toggleMute();
@@ -755,6 +855,14 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
                 am.setMicrophoneMute(isMuted);
             }
             btnMute.setActive(isMuted);
+        });
+
+        // Long-press Mute -> Direct Hold / Resume Call
+        btnMute.setOnLongClickListener(v -> {
+            buzz(v);
+            isHeld = WpInCallService.toggleHold();
+            Toast.makeText(this, isHeld ? "Call On Hold" : "Call Resumed", Toast.LENGTH_SHORT).show();
+            return true;
         });
 
         btnMore.setOnClickListener(v -> {
@@ -771,9 +879,33 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             finish();
         });
 
+        // Long-press End -> End Call & Open WhatsApp for this caller
+        btnEnd.setOnLongClickListener(v -> {
+            buzz(v);
+            String digits = currentNumber != null ? currentNumber.replaceAll("\\D", "") : "";
+            WpInCallService.endOrRejectCall();
+            if (!digits.isEmpty()) {
+                if (digits.length() == 10) digits = "91" + digits;
+                try {
+                    Intent wa = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + digits));
+                    wa.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(wa);
+                } catch (Exception ignored) {}
+            }
+            finish();
+            return true;
+        });
+
         btnKeypad.setOnClickListener(v -> {
             buzz(v);
             toggleKeypad(true);
+        });
+
+        // Long-press Keypad -> Minimize Call to Green Status Bar Chip
+        btnKeypad.setOnLongClickListener(v -> {
+            buzz(v);
+            moveTaskToBack(true);
+            return true;
         });
     }
 
@@ -874,7 +1006,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        lLp.topMargin = dp(2);
+        lLp.topMargin = -dp(8);
         wrap.addView(lbl, lLp);
         if (outLbl != null && outLbl.length > 0) outLbl[0] = lbl;
         return wrap;
@@ -950,14 +1082,26 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         if (isMoreOpen) refreshSecondCallOptions();
 
         String status;
+        String secondLbl = WpInCallService.getSecondaryCallLabel();
+        if (tvSecondCallPill != null) {
+            if (secondLbl != null) {
+                tvSecondCallPill.setText(secondLbl + "  •  Swap");
+                tvSecondCallPill.setVisibility(View.VISIBLE);
+            } else {
+                tvSecondCallPill.setVisibility(View.GONE);
+            }
+        }
+
         if (state == Call.STATE_RINGING) {
             incomingRow.setVisibility(View.VISIBLE);
+            if (btnQuickReply != null) btnQuickReply.setVisibility(View.VISIBLE);
             activeGridWrap.setVisibility(View.GONE);
             morePanel.setVisibility(View.GONE);
             if (isKeypadOpen) toggleKeypad(false);
             status = "Incoming Call";
         } else if (state == Call.STATE_ACTIVE) {
             incomingRow.setVisibility(View.GONE);
+            if (btnQuickReply != null) btnQuickReply.setVisibility(View.GONE);
             activeGridWrap.setVisibility(View.VISIBLE);
             if (callStartMs == 0L) callStartMs = System.currentTimeMillis();
             long sec = Math.max(0L, (System.currentTimeMillis() - callStartMs) / 1000L);
@@ -967,6 +1111,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             return;
         } else {
             incomingRow.setVisibility(View.GONE);
+            if (btnQuickReply != null) btnQuickReply.setVisibility(View.GONE);
             activeGridWrap.setVisibility(View.VISIBLE);
             status = (state == Call.STATE_HOLDING) ? "On Hold" : "Calling...";
         }
@@ -1020,9 +1165,10 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             : (!currentFormattedNum.isEmpty() ? currentFormattedNum : "Unknown");
         currentStatusText = status;
 
-        tvName.setText(currentDisplayName);
-        tvNumber.setText(currentDisplayName.equals(currentFormattedNum) ? "" : currentFormattedNum);
-        tvStatus.setText(status);
+        if (!currentDisplayName.equals(tvName.getText().toString())) tvName.setText(currentDisplayName);
+        String subNum = currentDisplayName.equals(currentFormattedNum) ? "" : currentFormattedNum;
+        if (!subNum.equals(tvNumber.getText().toString())) tvNumber.setText(subNum);
+        if (!status.equals(tvStatus.getText().toString())) tvStatus.setText(status);
 
         if (tvPadCaller != null) tvPadCaller.setText(currentDisplayName);
         if (tvPadStatus != null) tvPadStatus.setText(status);
@@ -1064,6 +1210,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
     private void lookupContactNameAsync(String phone, String key) {
         if (phone == null || phone.isEmpty() || key.isEmpty()) return;
         lookupInFlightKey = key;
+        if (ioPool.isShutdown()) return;
         ioPool.execute(() -> {
             String found = queryPhoneLookup(phone);
             if (found == null && key.length() == 10) found = queryPhoneLookup(key);
@@ -1119,6 +1266,60 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             }
         } catch (Exception ignored) {}
         return null;
+    }
+
+    private void openQuickReplyDialog() {
+        SharedPreferences sp = getSharedPreferences("wp_phone_prefs", Context.MODE_PRIVATE);
+        String raw = sp.getString("quick_replies", "Call you back shortly|Busy right now|In a meeting, will call later|On my way");
+        String[] items = (raw != null && !raw.trim().isEmpty())
+            ? raw.split("\\|")
+            : new String[]{"Call you back shortly", "Busy right now", "In a meeting", "On my way"};
+        try {
+            new AlertDialog.Builder(this)
+                .setTitle("Reject with Message")
+                .setItems(items, (dialog, which) -> {
+                    String msg = items[which].trim();
+                    WpInCallService.rejectWithMessage(msg);
+                    Toast.makeText(this, "Sent: " + msg, Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+        } catch (Exception ignored) {}
+    }
+
+    private void openQuickNoteDialog() {
+        try {
+            final EditText input = new EditText(this);
+            input.setHint("Write note for " + currentDisplayName + "...");
+            input.setPadding(dp(20), dp(14), dp(20), dp(14));
+            new AlertDialog.Builder(this)
+                .setTitle("Quick Call Note")
+                .setView(input)
+                .setPositiveButton("Save", (dialog, which) -> {
+                    String txt = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (txt.isEmpty()) return;
+                    saveInCallNote(currentNumber, currentDisplayName, txt);
+                    Toast.makeText(this, "Note saved to contact", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+        } catch (Exception ignored) {}
+    }
+
+    private void saveInCallNote(String num, String name, String note) {
+        try {
+            SharedPreferences sp = getSharedPreferences("wp_phone_prefs", Context.MODE_PRIVATE);
+            String existing = sp.getString("incall_notes_json", "[]");
+            JSONArray arr = new JSONArray(existing != null && !existing.isEmpty() ? existing : "[]");
+            JSONObject obj = new JSONObject();
+            obj.put("number", num != null ? num : "");
+            obj.put("name", name != null ? name : "");
+            obj.put("note", note);
+            obj.put("ts", System.currentTimeMillis());
+            arr.put(obj);
+            sp.edit().putString("incall_notes_json", arr.toString()).apply();
+        } catch (Exception ignored) {}
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -1211,7 +1412,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         protected void onDraw(Canvas c) {
             float cx = getWidth() / 2f;
             float cy = getHeight() / 2f;
-            float rad = dpf(31);
+            float rad = dpf(27);
 
             if (pressed) {
                 fillPaint.setStyle(Paint.Style.FILL);
@@ -1226,13 +1427,13 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             } else {
                 lightPaint.setStyle(Paint.Style.FILL);
                 lightPaint.setColor(colSurface);
-                lightPaint.setShadowLayer(dpf(10), dpf(5), -dpf(5), colShadowLight);
+                lightPaint.setShadowLayer(dpf(8), dpf(3.5f), -dpf(3.5f), colShadowLight);
                 c.drawCircle(cx, cy, rad, lightPaint);
 
                 darkPaint.setStyle(Paint.Style.FILL);
                 darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
                     colSurfaceElev, colSurface, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(12), -dpf(5), dpf(7), colShadowDark);
+                darkPaint.setShadowLayer(dpf(9), -dpf(3.5f), dpf(5), colShadowDark);
                 c.drawCircle(cx, cy, rad, darkPaint);
 
                 rimPaint.setStyle(Paint.Style.STROKE);
@@ -1359,19 +1560,19 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             if (style == STYLE_RED) {
                 darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
                     COL_RED, COL_RED_2, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(12), -dpf(4), dpf(7), COL_RED_SHADOW);
+                darkPaint.setShadowLayer(dpf(9), -dpf(3), dpf(5), COL_RED_SHADOW);
                 c.drawCircle(cx, cy, rad, darkPaint);
                 rimPaint.setColor(Color.parseColor("#55FFFFFF"));
             } else if (style == STYLE_GREEN) {
                 darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
                     COL_GREEN, COL_GREEN_2, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(12), -dpf(4), dpf(7), COL_GREEN_SHADOW);
+                darkPaint.setShadowLayer(dpf(9), -dpf(3), dpf(5), COL_GREEN_SHADOW);
                 c.drawCircle(cx, cy, rad, darkPaint);
                 rimPaint.setColor(Color.parseColor("#55FFFFFF"));
             } else if (active) {
                 darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
                     colAccent, colAccent2, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(12), -dpf(4), dpf(6), colAccentShadow);
+                darkPaint.setShadowLayer(dpf(9), -dpf(3), dpf(5), colAccentShadow);
                 c.drawCircle(cx, cy, rad, darkPaint);
                 rimPaint.setColor(Color.parseColor("#66FFFFFF"));
             } else if (pressed) {
@@ -1382,12 +1583,12 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             } else {
                 lightPaint.setStyle(Paint.Style.FILL);
                 lightPaint.setColor(colSurface);
-                lightPaint.setShadowLayer(dpf(10), dpf(5), -dpf(5), colShadowLight);
+                lightPaint.setShadowLayer(dpf(8), dpf(3.5f), -dpf(3.5f), colShadowLight);
                 c.drawCircle(cx, cy, rad, lightPaint);
 
                 darkPaint.setShader(new LinearGradient(cx + rad, cy - rad, cx - rad, cy + rad,
                     colSurfaceElev, colSurface, Shader.TileMode.CLAMP));
-                darkPaint.setShadowLayer(dpf(12), -dpf(5), dpf(7), colShadowDark);
+                darkPaint.setShadowLayer(dpf(9), -dpf(3.5f), dpf(5), colShadowDark);
                 c.drawCircle(cx, cy, rad, darkPaint);
                 rimPaint.setColor(colRim);
             }

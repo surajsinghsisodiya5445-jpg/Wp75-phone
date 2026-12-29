@@ -1,17 +1,31 @@
 package com.suraj.wpphone;
 
 import android.app.KeyguardManager;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.Person;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.ContactsContract;
+import android.speech.tts.TextToSpeech;
 import android.telecom.Call;
 import android.telecom.CallAudioState;
 import android.telecom.InCallService;
@@ -19,9 +33,13 @@ import android.telecom.TelecomManager;
 import android.telecom.VideoProfile;
 import androidx.core.app.NotificationCompat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
-public class WpInCallService extends InCallService {
+public class WpInCallService extends InCallService implements SensorEventListener {
     public static WpInCallService instance;
     public static final List<Call> activeCalls = new ArrayList<>();
     public static Call currentCall;
@@ -29,8 +47,38 @@ public class WpInCallService extends InCallService {
     public static boolean isMuted = false;
 
     private static final String CH_INCOMING = "wp_call_incoming";
-    private static final String CH_ONGOING = "wp_call_ongoing";
+    private static final String CH_ONGOING = "wp_call_ongoing_v2";
     private static final int NOTIF_ID = 7501;
+
+    private long activeCallStartMs = 0L;
+    private int lastKnownState = -1;
+
+    // Flip-to-Silence & Raise-to-Answer
+    private SensorManager sensorManager;
+    private Sensor accelSensor;
+    private Sensor proxSensor;
+    private boolean flipArmed = false;
+    private boolean flipListening = false;
+    private boolean proxListening = false;
+    private boolean isPhoneUpright = false;
+    private boolean raiseArmed = false;
+    private boolean currentCallWasOutgoing = false;
+    private boolean currentCallWasIncoming = false;
+
+    // Repeat Caller Bypass (last 10 digits -> last ring timestamp)
+    private static final Map<String, Long> recentIncomingTs = new HashMap<>();
+
+    // Flashlight Alert on Incoming Call
+    private final Handler serviceHandler = new Handler(Looper.getMainLooper());
+    private CameraManager cameraManager;
+    private String backCameraId = null;
+    private boolean flashLoopActive = false;
+    private boolean torchOn = false;
+
+    // Caller Name Voice Announcement (TTS)
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private String pendingAnnounceText = null;
 
     public interface CallStateListener {
         void onCallStateChanged(Call call, int state);
@@ -38,16 +86,85 @@ public class WpInCallService extends InCallService {
         void onCallRemoved();
     }
 
+    private final Runnable flashRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!flashLoopActive || currentCall == null || currentCall.getState() != Call.STATE_RINGING) {
+                stopFlashAlert();
+                return;
+            }
+            setTorch(!torchOn);
+            serviceHandler.postDelayed(this, torchOn ? 220L : 520L);
+        }
+    };
+
+    private final Runnable autoAnswerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (currentCall != null && currentCall.getState() == Call.STATE_RINGING) {
+                CallAudioState st = getCallAudioState();
+                int route = st != null ? st.getRoute() : 0;
+                int mask = st != null ? st.getSupportedRouteMask() : 0;
+                boolean hasHeadset = (route == CallAudioState.ROUTE_BLUETOOTH || route == CallAudioState.ROUTE_WIRED_HEADSET
+                    || (mask & CallAudioState.ROUTE_BLUETOOTH) != 0 || (mask & CallAudioState.ROUTE_WIRED_HEADSET) != 0);
+                if (hasHeadset) {
+                    answerCall();
+                }
+            }
+        }
+    };
+
+    private final Runnable minuteMinderRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (currentCall != null && currentCall.getState() == Call.STATE_ACTIVE) {
+                if (prefs().getBoolean("minute_minder", false)) {
+                    vibratePulseForce(22L);
+                }
+                serviceHandler.postDelayed(this, 5 * 60 * 1000L);
+            }
+        }
+    };
+
     private final Call.Callback callCallback = new Call.Callback() {
         @Override
         public void onStateChanged(Call call, int state) {
             super.onStateChanged(call, state);
+            if (state != Call.STATE_RINGING) {
+                stopRingingHelpers();
+            }
+            if (state == Call.STATE_ACTIVE) {
+                if (activeCallStartMs == 0L) activeCallStartMs = System.currentTimeMillis();
+                if (lastKnownState != Call.STATE_ACTIVE) {
+                    vibratePulse(35L);
+                    if (currentCallWasOutgoing && prefs().getBoolean("auto_speaker_out", false)) {
+                        try { setAudioRoute(CallAudioState.ROUTE_SPEAKER); } catch (Exception ignored) {}
+                    }
+                    if (currentCallWasIncoming && prefs().getBoolean("auto_mute_answer", false)) {
+                        try { isMuted = true; setMuted(true); } catch (Exception ignored) {}
+                    }
+                    serviceHandler.removeCallbacks(minuteMinderRunnable);
+                    if (prefs().getBoolean("minute_minder", false)) {
+                        serviceHandler.postDelayed(minuteMinderRunnable, 5 * 60 * 1000L);
+                    }
+                }
+            } else if (state == Call.STATE_DISCONNECTED) {
+                if (lastKnownState == Call.STATE_ACTIVE || lastKnownState == Call.STATE_DIALING) {
+                    vibratePulse(45L);
+                }
+            }
+            lastKnownState = state;
+
             if (call == currentCall) updateCallNotification(call, state);
             if (listener != null) listener.onCallStateChanged(call, state);
+
             if (state == Call.STATE_DISCONNECTED) {
                 activeCalls.remove(call);
                 if (currentCall == call) currentCall = activeCalls.isEmpty() ? null : activeCalls.get(0);
                 if (currentCall == null) {
+                    activeCallStartMs = 0L;
+                    lastKnownState = -1;
+                    stopRingingHelpers();
                     cancelCallNotification();
                     if (listener != null) listener.onCallRemoved();
                 } else {
@@ -63,15 +180,213 @@ public class WpInCallService extends InCallService {
         super.onCreate();
         instance = this;
         createChannels();
+        initSensorsAndTorch();
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
+        stopRingingHelpers();
+        serviceHandler.removeCallbacksAndMessages(null);
+        shutdownTts();
         cancelCallNotification();
         activeCalls.clear();
         currentCall = null;
+        activeCallStartMs = 0L;
+        lastKnownState = -1;
         instance = null;
+    }
+
+    private void initSensorsAndTorch() {
+        try {
+            sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            if (sensorManager != null) {
+                accelSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+                proxSensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY);
+            }
+        } catch (Exception ignored) {}
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                cameraManager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+                if (cameraManager != null) {
+                    for (String id : cameraManager.getCameraIdList()) {
+                        CameraCharacteristics cc = cameraManager.getCameraCharacteristics(id);
+                        Boolean hasFlash = cc.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                        Integer facing = cc.get(CameraCharacteristics.LENS_FACING);
+                        if (Boolean.TRUE.equals(hasFlash) && facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
+                            backCameraId = id;
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences("wp_phone_prefs", Context.MODE_PRIVATE);
+    }
+
+    private void vibratePulse(long ms) {
+        if (!prefs().getBoolean("vibrate_connect", true)) return;
+        vibratePulseForce(ms);
+    }
+
+    private void vibratePulseForce(long ms) {
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+            } else {
+                v.vibrate(ms);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    // ===== FLIP TO SILENCE =====
+    private void startFlipToSilence() {
+        boolean wantFlip = prefs().getBoolean("flip_silence", true);
+        boolean wantRaise = prefs().getBoolean("raise_to_answer", false);
+        if ((!wantFlip && !wantRaise) || sensorManager == null) return;
+        if (!flipListening && accelSensor != null) {
+            flipArmed = false;
+            isPhoneUpright = false;
+            raiseArmed = false;
+            flipListening = true;
+            try { sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_NORMAL); }
+            catch (Exception ignored) { flipListening = false; }
+        }
+        if (wantRaise && !proxListening && proxSensor != null) {
+            proxListening = true;
+            try { sensorManager.registerListener(this, proxSensor, SensorManager.SENSOR_DELAY_NORMAL); }
+            catch (Exception ignored) { proxListening = false; }
+        }
+    }
+
+    private void stopFlipToSilence() {
+        if ((!flipListening && !proxListening) || sensorManager == null) return;
+        flipListening = false;
+        proxListening = false;
+        flipArmed = false;
+        isPhoneUpright = false;
+        raiseArmed = false;
+        try { sensorManager.unregisterListener(this); } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onSensorChanged(SensorEvent event) {
+        if (event == null || event.values == null || event.values.length == 0) return;
+        if (currentCall == null || currentCall.getState() != Call.STATE_RINGING) {
+            stopFlipToSilence();
+            return;
+        }
+        if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER && event.values.length >= 3) {
+            float y = event.values[1];
+            float z = event.values[2];
+            isPhoneUpright = (Math.abs(y) > 6.5f);
+            if (prefs().getBoolean("flip_silence", true)) {
+                if (z > 6.0f) {
+                    flipArmed = true;
+                } else if (flipArmed && z < -7.2f) {
+                    silenceRinger(this);
+                    stopFlashAlert();
+                    stopFlipToSilence();
+                }
+            }
+        } else if (event.sensor.getType() == Sensor.TYPE_PROXIMITY) {
+            float dist = event.values[0];
+            float maxR = proxSensor != null ? proxSensor.getMaximumRange() : 5f;
+            boolean nearEar = dist < Math.min(3f, maxR);
+            if (!nearEar) {
+                raiseArmed = true; // Not in pocket; armed for lift-to-ear
+            } else if (raiseArmed && isPhoneUpright && prefs().getBoolean("raise_to_answer", false)) {
+                raiseArmed = false;
+                answerCall();
+            }
+        }
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+
+    // ===== FLASHLIGHT ALERT =====
+    private void startFlashAlert() {
+        if (!prefs().getBoolean("flash_alert", false) || backCameraId == null) return;
+        if (flashLoopActive) return;
+        flashLoopActive = true;
+        serviceHandler.removeCallbacks(flashRunnable);
+        serviceHandler.postDelayed(flashRunnable, 200L);
+    }
+
+    private void stopFlashAlert() {
+        flashLoopActive = false;
+        serviceHandler.removeCallbacks(flashRunnable);
+        if (torchOn) setTorch(false);
+    }
+
+    private void setTorch(boolean on) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || cameraManager == null || backCameraId == null) return;
+        try {
+            cameraManager.setTorchMode(backCameraId, on);
+            torchOn = on;
+        } catch (Exception ignored) {
+            torchOn = false;
+        }
+    }
+
+    // ===== CALLER NAME ANNOUNCEMENT (TTS) =====
+    private void announceCallerIfEnabled(String name) {
+        if (!prefs().getBoolean("announce_caller", false)) return;
+        if (name == null || name.trim().isEmpty()) return;
+        final String spoken = "Incoming call from " + name.trim();
+        try {
+            if (tts == null) {
+                pendingAnnounceText = spoken;
+                tts = new TextToSpeech(this, status -> {
+                    if (status == TextToSpeech.SUCCESS) {
+                        ttsReady = true;
+                        try { tts.setLanguage(new Locale("en", "IN")); } catch (Exception ignored) {}
+                        if (pendingAnnounceText != null && currentCall != null && currentCall.getState() == Call.STATE_RINGING) {
+                            speakNow(pendingAnnounceText);
+                        }
+                        pendingAnnounceText = null;
+                    }
+                });
+            } else if (ttsReady) {
+                speakNow(spoken);
+            } else {
+                pendingAnnounceText = spoken;
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void speakNow(String text) {
+        try {
+            if (tts != null && ttsReady) {
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "wp_caller_tts");
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void stopTts() {
+        pendingAnnounceText = null;
+        try { if (tts != null) tts.stop(); } catch (Exception ignored) {}
+    }
+
+    private void shutdownTts() {
+        stopTts();
+        try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {}
+        tts = null;
+        ttsReady = false;
+    }
+
+    private void stopRingingHelpers() {
+        serviceHandler.removeCallbacks(autoAnswerRunnable);
+        stopFlipToSilence();
+        stopFlashAlert();
+        stopTts();
     }
 
     @Override
@@ -85,11 +400,6 @@ public class WpInCallService extends InCallService {
         }
     }
 
-    /**
-     * Called by WpInCallActivity onResume / onPause.
-     * - When full-screen call UI is visible: downgrade to silent CH_ONGOING so no grey heads-up popup covers the caller name.
-     * - When user leaves to another app during a ringing call: show the useful CH_INCOMING heads-up popup!
-     */
     public static void onUiVisibilityChanged(boolean uiVisible) {
         if (instance == null || currentCall == null) return;
         instance.updateCallNotification(currentCall, currentCall.getState());
@@ -101,13 +411,15 @@ public class WpInCallService extends InCallService {
         if (nm == null) return;
 
         NotificationChannel incoming = new NotificationChannel(CH_INCOMING, "Incoming Calls", NotificationManager.IMPORTANCE_HIGH);
-        incoming.setSound(null, null); // System telecom plays the real ringtone
+        incoming.setSound(null, null);
         incoming.enableVibration(false);
         nm.createNotificationChannel(incoming);
 
-        NotificationChannel ongoing = new NotificationChannel(CH_ONGOING, "Ongoing Calls", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel ongoing = new NotificationChannel(CH_ONGOING, "Ongoing Calls", NotificationManager.IMPORTANCE_DEFAULT);
         ongoing.setSound(null, null);
         ongoing.enableVibration(false);
+        ongoing.setShowBadge(false);
+        ongoing.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ongoing);
     }
 
@@ -127,15 +439,58 @@ public class WpInCallService extends InCallService {
         return d.length() > 10 ? d.substring(d.length() - 10) : d;
     }
 
-    private boolean isNumberBlocked(String num) {
+    private boolean isPinnedVip(String num) {
         String t = tail10(num);
         if (t.isEmpty()) return false;
-        SharedPreferences sp = getSharedPreferences("wp_phone_prefs", Context.MODE_PRIVATE);
-        String csv = sp.getString("blocked_csv", "");
+        String csv = prefs().getString("pinned_csv", "");
         if (csv == null || csv.isEmpty()) return false;
         for (String item : csv.split(",")) {
             if (t.equals(tail10(item))) return true;
         }
+        return false;
+    }
+
+    private boolean isSpamTelemarketerPrefix(String num) {
+        if (num == null) return false;
+        String d = num.replaceAll("\\D", "");
+        if (d.startsWith("91") && d.length() > 10) d = d.substring(2);
+        return d.startsWith("140") || d.startsWith("1600");
+    }
+
+    private boolean isNightQuietHours() {
+        int hr = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        return (hr >= 23 || hr < 7);
+    }
+
+    private boolean checkAndRecordRepeatCaller(String num) {
+        String t = tail10(num);
+        if (t.isEmpty()) return false;
+        long now = System.currentTimeMillis();
+        if (recentIncomingTs.size() > 30) recentIncomingTs.clear();
+        Long prev = recentIncomingTs.get(t);
+        recentIncomingTs.put(t, now);
+        return prev != null && (now - prev) <= 3 * 60 * 1000L;
+    }
+
+    private boolean isNumberBlocked(String num) {
+        String t = tail10(num);
+        if (t.isEmpty()) return false;
+        String csv = prefs().getString("blocked_csv", "");
+        if (csv == null || csv.isEmpty()) return false;
+        for (String item : csv.split(",")) {
+            if (t.equals(tail10(item))) return true;
+        }
+        return false;
+    }
+
+    private boolean isSavedContact(String num) {
+        if (num == null || num.isEmpty()) return false;
+        try {
+            Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(num));
+            try (Cursor c = getContentResolver().query(uri, new String[]{ContactsContract.PhoneLookup._ID}, null, null, null)) {
+                return c != null && c.moveToFirst();
+            }
+        } catch (Exception ignored) {}
         return false;
     }
 
@@ -153,6 +508,21 @@ public class WpInCallService extends InCallService {
         return num;
     }
 
+    public static String getSecondaryCallLabel() {
+        if (instance == null || activeCalls.size() < 2) return null;
+        for (Call c : activeCalls) {
+            if (c != currentCall) {
+                String num = (c.getDetails() != null && c.getDetails().getHandle() != null)
+                    ? c.getDetails().getHandle().getSchemeSpecificPart() : "";
+                String nm = isConference(c) ? "Conference" : instance.quickLookupName(num);
+                String st = c.getState() == Call.STATE_HOLDING ? "On Hold"
+                    : (c.getState() == Call.STATE_RINGING ? "Waiting" : "Active");
+                return nm + " • " + st;
+            }
+        }
+        return null;
+    }
+
     private void updateCallNotification(Call call, int state) {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -163,15 +533,52 @@ public class WpInCallService extends InCallService {
         String title = isConference(call) ? "Conference Call" : quickLookupName(num);
 
         Intent fullIntent = new Intent(this, WpInCallActivity.class);
-        fullIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        fullIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent contentPi = PendingIntent.getActivity(this, 10, fullIntent, flags);
 
         boolean ringing = (state == Call.STATE_RINGING);
-        // Only pop up heads-up banner if ringing AND our full-screen call screen is NOT already open!
         boolean showHeadsUpPopup = ringing && !WpInCallActivity.isInForeground;
-
         String channel = showHeadsUpPopup ? CH_INCOMING : CH_ONGOING;
+
+        PendingIntent ansPi = PendingIntent.getBroadcast(this, 11, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_ANSWER), flags);
+        PendingIntent decPi = PendingIntent.getBroadcast(this, 12, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_DECLINE), flags);
+        PendingIntent endPi = PendingIntent.getBroadcast(this, 13, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_DECLINE), flags);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                Person caller = new Person.Builder()
+                    .setName(title)
+                    .setImportant(true)
+                    .build();
+
+                Notification.Builder nb = new Notification.Builder(this, channel)
+                    .setSmallIcon(android.R.drawable.sym_action_call)
+                    .setContentIntent(contentPi)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setCategory(Notification.CATEGORY_CALL)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setColor(Color.parseColor("#16A34A"))
+                    .setColorized(true);
+
+                if (ringing) {
+                    nb.setStyle(Notification.CallStyle.forIncomingCall(caller, decPi, ansPi));
+                    if (isScreenLockedOrOff()) {
+                        nb.setFullScreenIntent(contentPi, true);
+                    }
+                } else {
+                    nb.setStyle(Notification.CallStyle.forOngoingCall(caller, endPi));
+                    if (state == Call.STATE_ACTIVE && activeCallStartMs > 0L) {
+                        nb.setUsesChronometer(true);
+                        nb.setWhen(activeCallStartMs);
+                    }
+                }
+                nm.notify(NOTIF_ID, nb.build());
+                return;
+            } catch (Exception ignored) {}
+        }
+
         NotificationCompat.Builder nb = new NotificationCompat.Builder(this, channel)
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle(title)
@@ -180,26 +587,28 @@ public class WpInCallService extends InCallService {
             .setOnlyAlertOnce(true)
             .setSilent(!showHeadsUpPopup)
             .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setColor(Color.parseColor("#16A34A"))
+            .setColorized(true)
             .setContentIntent(contentPi)
-            .setPriority(showHeadsUpPopup ? NotificationCompat.PRIORITY_MAX : NotificationCompat.PRIORITY_LOW);
+            .setPriority(showHeadsUpPopup ? NotificationCompat.PRIORITY_MAX : NotificationCompat.PRIORITY_DEFAULT);
 
         if (ringing) {
-            // Only attach fullScreenIntent when screen is locked/off; otherwise user gets clean popup in other apps
-            if (isScreenLockedOrOff()) {
-                nb.setFullScreenIntent(contentPi, true);
-            }
-            PendingIntent ansPi = PendingIntent.getBroadcast(this, 11, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_ANSWER), flags);
-            PendingIntent decPi = PendingIntent.getBroadcast(this, 12, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_DECLINE), flags);
+            if (isScreenLockedOrOff()) nb.setFullScreenIntent(contentPi, true);
             nb.addAction(0, "Answer", ansPi);
             nb.addAction(0, "Decline", decPi);
         } else {
-            PendingIntent endPi = PendingIntent.getBroadcast(this, 13, new Intent(this, WpCallActionReceiver.class).setAction(WpCallActionReceiver.ACTION_DECLINE), flags);
+            if (state == Call.STATE_ACTIVE && activeCallStartMs > 0L) {
+                nb.setUsesChronometer(true);
+                nb.setWhen(activeCallStartMs);
+            }
             nb.addAction(0, "End Call", endPi);
         }
         try { nm.notify(NOTIF_ID, nb.build()); } catch (Exception ignored) {}
     }
 
     private void cancelCallNotification() {
+        serviceHandler.removeCallbacks(minuteMinderRunnable);
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.cancel(NOTIF_ID);
@@ -213,30 +622,60 @@ public class WpInCallService extends InCallService {
         if (call.getDetails() != null && call.getDetails().getHandle() != null) {
             num = call.getDetails().getHandle().getSchemeSpecificPart();
         }
-        if (call.getState() == Call.STATE_RINGING && isNumberBlocked(num)) {
-            call.reject(false, null);
-            return;
+        boolean ringing = (call.getState() == Call.STATE_RINGING);
+        boolean isRepeat = ringing && checkAndRecordRepeatCaller(num);
+        boolean allowRepeatBypass = prefs().getBoolean("repeat_bypass", true) && isRepeat;
+
+        if (ringing) {
+            if (isNumberBlocked(num)) {
+                call.reject(false, null);
+                return;
+            }
+            if (prefs().getBoolean("spam_prefix_guard", true) && isSpamTelemarketerPrefix(num) && !isSavedContact(num)) {
+                call.reject(false, null);
+                return;
+            }
+            if (prefs().getBoolean("block_unknown", false) && !allowRepeatBypass && !isSavedContact(num)) {
+                call.reject(false, null);
+                return;
+            }
         }
         if (!activeCalls.contains(call)) activeCalls.add(call);
         currentCall = call;
         isMuted = false;
+        currentCallWasIncoming = ringing;
+        currentCallWasOutgoing = !ringing;
+        lastKnownState = call.getState();
+        activeCallStartMs = (call.getState() == Call.STATE_ACTIVE) ? System.currentTimeMillis() : 0L;
         call.registerCallback(callCallback);
 
-        boolean ringing = (call.getState() == Call.STATE_RINGING);
+        if (ringing) {
+            boolean quietNow = prefs().getBoolean("quiet_hours", false) && isNightQuietHours() && !isPinnedVip(num) && !allowRepeatBypass;
+            if (quietNow) {
+                serviceHandler.postDelayed(() -> silenceRinger(this), 250L);
+            } else {
+                startFlipToSilence();
+                startFlashAlert();
+                announceCallerIfEnabled(quickLookupName(num));
+            }
+            if (prefs().getBoolean("auto_answer_bt", false)) {
+                serviceHandler.removeCallbacks(autoAnswerRunnable);
+                serviceHandler.postDelayed(autoAnswerRunnable, 3000L);
+            }
+        }
+
         boolean shouldOpenFullScreen = !ringing
             || isScreenLockedOrOff()
             || MainActivity.isAppForeground
             || WpInCallActivity.isInForeground;
 
         if (shouldOpenFullScreen) {
-            // Mark foreground intent first so notification stays silent instead of popping a grey box over our UI
             WpInCallActivity.isInForeground = true;
             updateCallNotification(call, call.getState());
             Intent intent = new Intent(this, WpInCallActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             try { startActivity(intent); } catch (Exception ignored) {}
         } else {
-            // User is actively inside another app (WhatsApp, YouTube, etc.): show heads-up pop-up instead of interrupting!
             updateCallNotification(call, call.getState());
         }
 
@@ -250,6 +689,9 @@ public class WpInCallService extends InCallService {
         activeCalls.remove(call);
         if (currentCall == call) currentCall = activeCalls.isEmpty() ? null : activeCalls.get(0);
         if (currentCall == null) {
+            activeCallStartMs = 0L;
+            lastKnownState = -1;
+            stopRingingHelpers();
             cancelCallNotification();
             if (listener != null) listener.onCallRemoved();
         } else {
@@ -263,9 +705,16 @@ public class WpInCallService extends InCallService {
         return call.getDetails().hasProperty(Call.Details.PROPERTY_CONFERENCE) || (call.getChildren() != null && !call.getChildren().isEmpty());
     }
 
-    public static void answerCall() { if (currentCall != null) currentCall.answer(VideoProfile.STATE_AUDIO_ONLY); }
+    public static void answerCall() {
+        if (instance != null) instance.stopRingingHelpers();
+        if (currentCall != null) currentCall.answer(VideoProfile.STATE_AUDIO_ONLY);
+    }
 
     public static void silenceRinger(Context ctx) {
+        if (instance != null) {
+            instance.stopFlashAlert();
+            instance.stopTts();
+        }
         try {
             TelecomManager tm = (TelecomManager) ctx.getSystemService(Context.TELECOM_SERVICE);
             if (tm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) tm.silenceRinger();
@@ -273,6 +722,7 @@ public class WpInCallService extends InCallService {
     }
 
     public static void endOrRejectCall() {
+        if (instance != null) instance.stopRingingHelpers();
         if (currentCall != null) {
             if (currentCall.getState() == Call.STATE_RINGING) currentCall.reject(false, null);
             else currentCall.disconnect();
@@ -280,6 +730,7 @@ public class WpInCallService extends InCallService {
     }
 
     public static void rejectWithMessage(String msg) {
+        if (instance != null) instance.stopRingingHelpers();
         if (currentCall != null && currentCall.getState() == Call.STATE_RINGING) currentCall.reject(true, msg);
     }
 
