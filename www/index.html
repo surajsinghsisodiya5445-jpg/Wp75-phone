@@ -581,10 +581,7 @@
   .toast { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translate3d(-50%, -24px, 0); background: var(--surface-elev); color: var(--text); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; box-shadow: var(--neu-card); transition: opacity 0.2s ease, transform 0.26s var(--ease); z-index: 300; }
   .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
 
-  /* ===== ALL 10 GRAPHIC EFFECT MODES (120fps Hardware-Friendly, Zero SVG Filter Cost) ===== */
-  :root {
-    --grain-tile: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAIS0lEQVR42m2au5rkKhCDi/4mgMyEvP/DOTQZZJxgJO/fdWaS7m3buKirJLacc0ZE7FLKExE9Ip6IaOecWkqJiNjnnKuUMiPiioipa1ufzzmnl1JqRNx6Nkop65zTSilX/P5NfS7fExF8/jnnDL1zRsT7vNabEXHpuan7VtGi7ZxTI6Lq4SsiAhvYelnVYrcWX3p+RMSOCBsT+v7eI0eF1p1yCjd8nXM2nu3Y3D7nXLKtYp36sVdKKU8p5ZbHtn6/tejSgzeu1XNOt3flmdBL/X3B8I3PpWeaNrL0zNZn1/dmT9vryhRv9P5ERIuIfs5p+n7rxjsihrze5MWmjQx9bhm4tDA3MfT81v2BqDZF9NK/o5SylYYREY9/t8edShHRtOHf332XQ4Y66PD+UDTs8V1KCeQx87/qt9vppRS0gZtpYIOV/9PppPW+alJrLNkWEbHfCMig7p3pRS5AR8NG2MgFI7rytGqt5o3D4EdrPuec0Lse1oWu37LLDr3k3EsOqYrs9ZM6yU6emS7Qc850CrjQnKv6PuBl33Nr3ama8bXGlHOuu2nI4xfSJkopbg4TqbY/ynHn9EJxXvLwtFfdhWRIV64ueXsilW6nJYx0CriIA7VR3R71uXTfhFOrnFjPOb4/Pn4ZimaiF4dudl+uqb12pdaSUVupNJTLjzxd0eFseFdtRCnF6WjDXV+XMuSWXe+/ZUMt8v6Ux28WtV7s1lZzIZ5zpvL9cgQ8MzBTnKJN11ngbhShDft62Ns2FG19oIHsokUqhtPl4cUc9LTGcGpopYGJaQ9udJOG6f3OCAy4iW430ck4Px50w/G2+VxIHvXI0xca5KmbDKjY9E7tlsPRw8iFagc4CrmFu6N9ZYgd/8GiSzn3Go9J6UIPGffo2mAvV3q9aWPsohdXGu+acXHjcwCHdUdc/x667hp7c52T9t2hFuiYxEOGc3q/Rel10t9I99CDXq9zWuv3TttyV/PfDwDaUs6uNHEvT0NMQqdFTWlQ9fzAHNieF5j0bgAbLfY1Xr8/dAIi+TrlnBMfhNUvbMYmmnxb3ggMkKapPFGwkV66YczbSTRHJu5bAIRDzWQjWo1tXhGbwmzzgy4zZNilbuPCq+rn65wznaMeJqWUCbRqQDjl8YnC9IYMCTwTOmeQ5gq7X2AuBGbJFx8YKKSJ9se/hvRyQd7uBqnNsngbejuj7Tp7ACQH+MbA8LIjNzdUStkFA+tO7dRDyeRmo7V14PpOA90uMYDYtzuG4Be0MKvzcEQn9LMNbM6DMz7I66FFlnOfkCKF75ERQ5vaMPxRJDZhijz6MHo0NM2RPJsMK7qRq+0sHPFkTYbN8kgF9v9iYAhtBX8O8Iea1jQ870gNDsUNUtQTNuJav5w55SP/KupgcJICSgcmsmEI83f9VRNutchxp54N60xjQIqVeHb7pAH0Eg2Ecaj7OEoPiI8pZU8bfqGHgRkK0/D75d1IQU7rB9+r8p6p9AsvMFheEkL+68KCMZwHNYEtd5wntcCeOhRTdan+JtjehudXwmsEfb+DDIPl/qs36/vrAUgoGxHryNOOyGZB4Ia6YOx1m6gbRuNdb3o7Jc0VSin1g50aazg9rDRkjjzPOQ6ji9CDawG4OR1J/Enie6orKxMXnLYhCvQ8yM45tXCgUH1wyO0JbJKhvlOaVPKHhJ2s3lHU4vs2+rujvMkNXhIjUnXOiQL80dnO9IBv9jB6aSb470itkR6t2DQHE4nNV7cBzVyQPSMRp/3SVFfzX54HffwCY9xUVt0wqZ/kFHeqiWawkh5EAhNJk3pZGHSmtws9ifnsxFW/hCZ3AwyamlCp4bZFWXcTQhDjnglYURH1J23mgm77pu4P2hPB0gPJr0PSc4fK3mWhbtSMPTbBCS4j3STaXql+Btu3mZ427c72j1JCxphZ9lPoXrLv3EQKXehWppU7FT1RpK8vgL4JHWihqy0M0Q2Zf1kXCuARd4AA5zUvvSH9Reou04WpF1GI5csNJxYg+o0NmuW51zfxg8eRhYo9Sin7A+3H2uadcm4D02wZ++ozibybyb1IEzrQpQ1SCCB9rTg8WcRjRskJWO6IWB9SwCRsfdG4tKgR6dTGJ+DDy5/RYbrgs53VgHuMBDaFYeqvEIsDkD0iYlharFCnO1sjeu8gEnV+ogM1pMWVjqF8xvCkqdwROXKCpWi56/kZR7Hp91kwLNgOOWSepBhwMH1pSESTCVIPMj6k6P0HnM+CmY+eKHHWdO4WI0kYLuABqD3gtS8tB6LX/7QhCFE96U6OVheK5bWGTOA7Gjbbzjnjg0MIv8BFfGcW5JACqW7kcbOa4Q2SAgKad0qDOPTwtW4gCXsGulBTGl2WVXYSsYxNGgDUK4WblCDdOo9VIZc/6cBkAtd0qhhuAq4Bb8SFCtJzJx2rOlwtFeFIR6MtpVkknX8wtGmO8LipWU5E+uTmwWeYdu89TN+SmFcQESa1gKckL17KhYsi/5/SjXfxuPV1FMAaz6IDZ2LEXDUi/skqpJQeSDxoMEFJc2JBQjemp1Ln6ToSr9hgY90nMKaK0JAqDvhWUsEjIupPAl8bRU1KN9M5r8mGofgEZPCE3aWUgdN1D6SaDst96Hels7Wvk5x0JvHP2dBiKBc2aKP7D92IRX8nGJ55geFA43EUuPXG4UWjwIB38sj3i+kVADKebZEx7T/IRz4Cokd5xnWlk8lB1QNnaoGIT/IBp1UmXZ7iX/K6jL75/x7Ukys6RiBSAf0o0vzwPRuGOFrGVjV9biJSSP5UTMgQXz4w4G3C14b8239M0Zs1xIMKa6dJlOJxLmFxxQy503lA16YorXTzlv8AaNBxDTJkkVoAAAAASUVORK5CYII=");
-  }
+  /* ===== 3 CLEAN UI MODES (120fps Hardware-Friendly, Zero Heavy Filters) ===== */
 
   /* ===== MODE 01: 3D GLASS EFFECT (Crystal-Clear Translucent Fill + Diagonal Sheen + Selective Blur) ===== */
   body.glass-mode .bg-canvas {
@@ -595,7 +592,6 @@
       radial-gradient(55% 45% at 18% 84%, rgba(236, 72, 153, 0.26) 0%, transparent 62%),
       var(--bg);
   }
-  /* Fast layered glass (no backdrop-filter blur) on scrolling rows & 12 keypad keys -> 120fps */
   body.glass-mode .tactile-row,
   body.glass-mode .pin-card,
   body.glass-mode .neu-card,
@@ -621,7 +617,6 @@
       0 5px 14px rgba(0, 0, 0, 0.12),
       inset 0 0 22px rgba(255, 255, 255, 0.36);
   }
-  /* Real smooth backdrop-filter ONLY on static floating chrome (Dock, Search Orb, Top Orb, Sky Pill, Toast, Sheet) */
   body.glass-mode .tactile-dock,
   body.glass-mode .search-orb,
   body.glass-mode .top-orb,
@@ -664,291 +659,10 @@
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.12);
   }
 
-  /* ===== MODE 02: NEUMORPHISM (uses default :root tactile variables cleanly) ===== */
+  /* ===== MODE 02: NEUMORPHISM (default :root soft dual-shadow tactile variables) ===== */
   body.mode-neu .bg-canvas { opacity: 1; }
 
-  /* ===== MODE 03: DROP SHADOW (Clean Flat Elevated + Sharp Directional Shadow) ===== */
-  body.mode-drop .tactile-row,
-  body.mode-drop .pin-card,
-  body.mode-drop .neu-card,
-  body.mode-drop .p-stat,
-  body.mode-drop .emerg-btn,
-  body.mode-drop .tactile-dock,
-  body.mode-drop .search-orb,
-  body.mode-drop .top-orb,
-  body.mode-drop .sky-drop-pill,
-  body.mode-drop .key,
-  body.mode-drop .sim-btn,
-  body.mode-drop .prof-qbtn:not(.primary),
-  body.mode-drop .toast {
-    background: var(--surface-elev);
-    border: 1px solid var(--hairline);
-    box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.22), 0 4px 8px -2px rgba(15, 23, 42, 0.10);
-  }
-  body.mode-drop .tactile-row:active,
-  body.mode-drop .pin-card:active,
-  body.mode-drop .key:active,
-  body.mode-drop .key.pressed {
-    box-shadow: 0 3px 8px -2px rgba(15, 23, 42, 0.24);
-    transform: scale(0.96);
-  }
-  body.mode-drop .dock-thumb,
-  body.mode-drop .prof-seg-thumb,
-  body.mode-drop .f-pill.active,
-  body.mode-drop .call-orb,
-  body.mode-drop .match-pill {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.15);
-  }
-  body.mode-drop .search-box-full,
-  body.mode-drop .field,
-  body.mode-drop .prof-seg,
-  body.mode-drop .neo-range {
-    background: var(--surface-inset);
-    border: 1px solid var(--hairline);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-  }
-  body.mode-drop .sheet {
-    background: var(--surface-elev);
-    box-shadow: 0 -14px 36px rgba(15, 23, 42, 0.24);
-  }
-
-  /* ===== MODE 04: GLOW EFFECT (Warm Luminous Golden-Amber Outline & Inner Aura) ===== */
-  body.mode-glow .bg-canvas {
-    background:
-      radial-gradient(60% 45% at 50% 10%, rgba(251, 191, 36, 0.18) 0%, transparent 65%),
-      radial-gradient(55% 45% at 85% 88%, rgba(251, 146, 60, 0.18) 0%, transparent 65%),
-      var(--bg);
-  }
-  body.mode-glow .tactile-row,
-  body.mode-glow .pin-card,
-  body.mode-glow .neu-card,
-  body.mode-glow .p-stat,
-  body.mode-glow .emerg-btn,
-  body.mode-glow .tactile-dock,
-  body.mode-glow .search-orb,
-  body.mode-glow .top-orb,
-  body.mode-glow .sky-drop-pill,
-  body.mode-glow .key,
-  body.mode-glow .sim-btn,
-  body.mode-glow .prof-qbtn:not(.primary),
-  body.mode-glow .toast {
-    background: var(--surface);
-    border: 1.5px solid rgba(255, 196, 98, 0.92);
-    box-shadow:
-      0 0 13px rgba(255, 174, 62, 0.44),
-      inset 0 0 12px rgba(255, 198, 105, 0.24);
-  }
-  body.mode-glow .tactile-row:active,
-  body.mode-glow .pin-card:active,
-  body.mode-glow .key:active,
-  body.mode-glow .key.pressed {
-    box-shadow:
-      0 0 20px rgba(255, 174, 62, 0.68),
-      inset 0 0 18px rgba(255, 198, 105, 0.36);
-  }
-  body.mode-glow .dock-thumb,
-  body.mode-glow .prof-seg-thumb,
-  body.mode-glow .f-pill.active,
-  body.mode-glow .call-orb,
-  body.mode-glow .match-pill {
-    background: var(--surface-elev);
-    border: 1px solid rgba(255, 196, 98, 0.85);
-    box-shadow: 0 0 11px rgba(255, 174, 62, 0.38);
-  }
-  body.mode-glow .search-box-full,
-  body.mode-glow .field,
-  body.mode-glow .prof-seg,
-  body.mode-glow .neo-range {
-    background: var(--surface-inset);
-    border: 1px solid rgba(255, 196, 98, 0.58);
-    box-shadow: inset 0 0 8px rgba(255, 174, 62, 0.16);
-  }
-  body.mode-glow .sheet {
-    background: var(--surface);
-    border-top: 1.5px solid rgba(255, 196, 98, 0.92);
-    box-shadow: 0 -8px 28px rgba(255, 174, 62, 0.34), inset 0 0 16px rgba(255, 198, 105, 0.18);
-  }
-
-  /* ===== MODE 05: GRADIENT OVERLAY (Vibrant Purple -> Orchid -> Peach/Orange Cards, Crisp White Text) ===== */
-  body.mode-gradient .tactile-row,
-  body.mode-gradient .pin-card,
-  body.mode-gradient .neu-card,
-  body.mode-gradient .p-stat,
-  body.mode-gradient .emerg-btn,
-  body.mode-gradient .tactile-dock,
-  body.mode-gradient .search-orb,
-  body.mode-gradient .top-orb,
-  body.mode-gradient .sky-drop-pill,
-  body.mode-gradient .key,
-  body.mode-gradient .sim-btn,
-  body.mode-gradient .prof-qbtn:not(.primary),
-  body.mode-gradient .toast {
-    background: linear-gradient(135deg, #7C5CE6 0%, #C850C0 52%, #FF9A62 100%);
-    color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.30);
-    box-shadow: 0 9px 20px rgba(124, 92, 230, 0.30), inset 0 1px 1.5px rgba(255, 255, 255, 0.40);
-  }
-  body.mode-gradient .top-orb,
-  body.mode-gradient .search-orb,
-  body.mode-gradient .emerg-btn {
-    color: #FFFFFF;
-  }
-  body.mode-gradient .top-orb.active {
-    color: #FFFFFF;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 8px 18px rgba(124, 92, 230, 0.36);
-  }
-  body.mode-gradient .tactile-row .row-name,
-  body.mode-gradient .pin-card .pin-name,
-  body.mode-gradient .neu-card .set-lbl,
-  body.mode-gradient .emerg-btn span,
-  body.mode-gradient .row-sub,
-  body.mode-gradient .row-time,
-  body.mode-gradient .p-stat-lbl,
-  body.mode-gradient .key-sub,
-  body.mode-gradient .dock-btn,
-  body.mode-gradient .opt-row,
-  body.mode-gradient .hist-dir,
-  body.mode-gradient .slider-head,
-  body.mode-gradient .sky-ico,
-  body.mode-gradient #syncStatusTxt {
-    color: #FFFFFF;
-  }
-  body.mode-gradient .row-sub,
-  body.mode-gradient .row-time,
-  body.mode-gradient .p-stat-lbl,
-  body.mode-gradient .key-sub,
-  body.mode-gradient .emerg-btn span,
-  body.mode-gradient .dock-btn:not(.active) {
-    color: rgba(255, 255, 255, 0.86);
-  }
-  body.mode-gradient .row-name.missed {
-    color: #FFE4E6;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
-  }
-  body.mode-gradient .set-row,
-  body.mode-gradient .opt-row,
-  body.mode-gradient .hist-item {
-    border-bottom-color: rgba(255, 255, 255, 0.24);
-  }
-  body.mode-gradient .dock-thumb,
-  body.mode-gradient .prof-seg-thumb,
-  body.mode-gradient .call-orb,
-  body.mode-gradient .opt-ico,
-  body.mode-gradient .match-pill,
-  body.mode-gradient #uiModeCount {
-    background: rgba(255, 255, 255, 0.28) !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.44);
-    box-shadow: none;
-  }
-  body.mode-gradient .f-pill.active {
-    background: linear-gradient(135deg, #7C5CE6 0%, #C850C0 100%);
-    color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    box-shadow: 0 4px 12px rgba(124, 92, 230, 0.28);
-  }
-  body.mode-gradient .neu-card .set-row span[style*="var(--accent)"],
-  body.mode-gradient .opt-row span[style*="var(--muted)"] {
-    color: #FFFFFF !important;
-  }
-  body.mode-gradient .tag-pill {
-    background: rgba(255, 255, 255, 0.26);
-    color: #FFFFFF;
-  }
-  body.mode-gradient .tag-pill.blk {
-    background: rgba(255, 59, 48, 0.82);
-    color: #FFFFFF;
-  }
-  body.mode-gradient .neo-toggle:not(.on),
-  body.mode-gradient .neo-range {
-    background: rgba(0, 0, 0, 0.24);
-    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.26);
-  }
-  body.mode-gradient .search-box-full,
-  body.mode-gradient .prof-seg {
-    background: linear-gradient(135deg, rgba(124, 92, 230, 0.16), rgba(200, 80, 192, 0.14));
-    border: 1px solid rgba(168, 85, 247, 0.30);
-    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
-  }
-  body.mode-gradient .sheet {
-    background: linear-gradient(150deg, #6E4AD8 0%, #B842AE 56%, #EB8352 100%);
-    color: #FFFFFF;
-    border-top: 1px solid rgba(255, 255, 255, 0.36);
-    box-shadow: 0 -14px 36px rgba(124, 92, 230, 0.35);
-  }
-  body.mode-gradient .sheet .field {
-    background: rgba(255, 255, 255, 0.22);
-    color: #FFFFFF;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
-  }
-  body.mode-gradient .sheet .field::placeholder {
-    color: rgba(255, 255, 255, 0.80);
-  }
-  body.mode-gradient .sheet div[style*="color:var(--muted)"] {
-    color: rgba(255, 255, 255, 0.86) !important;
-  }
-
-  /* ===== MODE 06: OUTER GLOW (Crisp Cool Sky-Blue / White Luminous Halo) ===== */
-  body.mode-outer .bg-canvas {
-    background:
-      radial-gradient(60% 45% at 20% 15%, rgba(96, 165, 250, 0.20) 0%, transparent 65%),
-      radial-gradient(55% 45% at 80% 85%, rgba(56, 189, 248, 0.18) 0%, transparent 65%),
-      var(--bg);
-  }
-  body.mode-outer .tactile-row,
-  body.mode-outer .pin-card,
-  body.mode-outer .neu-card,
-  body.mode-outer .p-stat,
-  body.mode-outer .emerg-btn,
-  body.mode-outer .tactile-dock,
-  body.mode-outer .search-orb,
-  body.mode-outer .top-orb,
-  body.mode-outer .sky-drop-pill,
-  body.mode-outer .key,
-  body.mode-outer .sim-btn,
-  body.mode-outer .prof-qbtn:not(.primary),
-  body.mode-outer .toast {
-    background: var(--surface-elev);
-    border: 1.5px solid rgba(255, 255, 255, 0.94);
-    box-shadow:
-      0 0 0 1px rgba(96, 165, 250, 0.34),
-      0 0 15px rgba(96, 165, 250, 0.50),
-      0 5px 12px rgba(59, 130, 246, 0.18);
-  }
-  body.mode-outer .tactile-row:active,
-  body.mode-outer .pin-card:active,
-  body.mode-outer .key:active,
-  body.mode-outer .key.pressed {
-    box-shadow:
-      0 0 22px rgba(56, 189, 248, 0.72),
-      0 0 0 1.5px rgba(255, 255, 255, 0.96);
-  }
-  body.mode-outer .dock-thumb,
-  body.mode-outer .prof-seg-thumb,
-  body.mode-outer .f-pill.active,
-  body.mode-outer .call-orb,
-  body.mode-outer .match-pill {
-    background: var(--surface);
-    border: 1px solid rgba(147, 197, 253, 0.80);
-    box-shadow: 0 0 11px rgba(96, 165, 250, 0.40);
-  }
-  body.mode-outer .search-box-full,
-  body.mode-outer .field,
-  body.mode-outer .prof-seg,
-  body.mode-outer .neo-range {
-    background: var(--surface-inset);
-    border: 1px solid rgba(96, 165, 250, 0.46);
-    box-shadow: 0 0 8px rgba(96, 165, 250, 0.18);
-  }
-  body.mode-outer .sheet {
-    background: var(--surface-elev);
-    border-top: 1.5px solid rgba(255, 255, 255, 0.94);
-    box-shadow: 0 -10px 30px rgba(96, 165, 250, 0.36);
-  }
-
-  /* ===== MODE 07: INNER SHADOW (Recessed Debossed Carved-In Tray Look) ===== */
+  /* ===== MODE 03: INNER SHADOW (formerly #07 — Recessed Debossed Carved-In Tray Look) ===== */
   body.mode-inner .tactile-row,
   body.mode-inner .pin-card,
   body.mode-inner .neu-card,
@@ -987,150 +701,6 @@
     box-shadow: inset 3px 3px 7px var(--sh-soft), inset -2px -2px 6px var(--sh-light);
   }
 
-  /* ===== MODE 08: BEVEL & EMBOSS (Chunky 3D Raised Hardware Key Look) ===== */
-  body.mode-bevel .tactile-row,
-  body.mode-bevel .pin-card,
-  body.mode-bevel .neu-card,
-  body.mode-bevel .p-stat,
-  body.mode-bevel .emerg-btn,
-  body.mode-bevel .tactile-dock,
-  body.mode-bevel .search-orb,
-  body.mode-bevel .top-orb,
-  body.mode-bevel .sky-drop-pill,
-  body.mode-bevel .key,
-  body.mode-bevel .sim-btn,
-  body.mode-bevel .prof-qbtn:not(.primary),
-  body.mode-bevel .toast {
-    background: linear-gradient(155deg, var(--surface-elev) 0%, var(--surface) 60%, var(--surface-inset) 100%);
-    border-top: 2px solid var(--rim-top);
-    border-left: 1.5px solid var(--rim-top);
-    border-right: 1.5px solid var(--sh-soft);
-    border-bottom: 4px solid var(--sh-dark);
-    box-shadow:
-      inset 1.5px 1.5px 2px var(--rim-top),
-      inset -2px -2px 5px var(--sh-soft),
-      0 9px 16px -4px rgba(15, 23, 42, 0.22);
-  }
-  body.mode-bevel .tactile-row:active,
-  body.mode-bevel .pin-card:active,
-  body.mode-bevel .key:active,
-  body.mode-bevel .key.pressed {
-    transform: translate3d(0, 2.5px, 0) scale(0.98);
-    border-bottom-width: 1.5px;
-    box-shadow:
-      inset 2px 2px 6px var(--sh-dark),
-      0 2px 6px rgba(15, 23, 42, 0.18);
-  }
-  body.mode-bevel .dock-thumb,
-  body.mode-bevel .prof-seg-thumb,
-  body.mode-bevel .f-pill.active,
-  body.mode-bevel .call-orb,
-  body.mode-bevel .match-pill {
-    background: linear-gradient(145deg, var(--surface-elev), var(--surface));
-    border-top: 1.5px solid var(--rim-top);
-    border-bottom: 2.5px solid var(--sh-dark);
-    box-shadow: 0 3px 8px var(--sh-soft);
-  }
-
-  /* ===== MODE 09: SATIN EFFECT (Silky Diagonal Metallic-Pearl Wave Sheen — Zero filter cost!) ===== */
-  body.mode-satin .tactile-row,
-  body.mode-satin .pin-card,
-  body.mode-satin .neu-card,
-  body.mode-satin .p-stat,
-  body.mode-satin .emerg-btn,
-  body.mode-satin .tactile-dock,
-  body.mode-satin .search-orb,
-  body.mode-satin .top-orb,
-  body.mode-satin .sky-drop-pill,
-  body.mode-satin .key,
-  body.mode-satin .sim-btn,
-  body.mode-satin .prof-qbtn:not(.primary),
-  body.mode-satin .toast {
-    background: linear-gradient(
-      128deg,
-      var(--surface-inset) 0%,
-      var(--surface-elev) 20%,
-      var(--surface) 38%,
-      var(--surface-elev) 56%,
-      var(--surface-inset) 74%,
-      var(--surface-elev) 92%,
-      var(--surface) 100%
-    );
-    border: 1px solid var(--rim-top);
-    box-shadow:
-      0 10px 22px -6px var(--sh-dark),
-      inset 0 1px 2px var(--rim-top),
-      inset 0 -2px 6px var(--sh-soft);
-  }
-  body.mode-satin .tactile-row:active,
-  body.mode-satin .pin-card:active,
-  body.mode-satin .key:active,
-  body.mode-satin .key.pressed {
-    transform: scale(0.96);
-    box-shadow:
-      0 4px 12px -4px var(--sh-dark),
-      inset 0 3px 10px var(--sh-soft);
-  }
-  body.mode-satin .dock-thumb,
-  body.mode-satin .prof-seg-thumb,
-  body.mode-satin .f-pill.active,
-  body.mode-satin .call-orb,
-  body.mode-satin .match-pill {
-    background: linear-gradient(135deg, var(--surface-elev) 0%, var(--surface) 50%, var(--surface-elev) 100%);
-    border: 1px solid var(--rim-top);
-    box-shadow: 0 4px 10px var(--sh-soft);
-  }
-  body.mode-satin .sheet {
-    background: linear-gradient(135deg, var(--surface-inset) 0%, var(--surface-elev) 36%, var(--surface) 68%, var(--surface-elev) 100%);
-  }
-
-  /* ===== MODE 10: TEXTURE OVERLAY (Pre-baked 48x48 GPU-Cached PNG Paper Grain Tile — 120fps!) ===== */
-  body.mode-texture .tactile-row,
-  body.mode-texture .pin-card,
-  body.mode-texture .neu-card,
-  body.mode-texture .p-stat,
-  body.mode-texture .emerg-btn,
-  body.mode-texture .tactile-dock,
-  body.mode-texture .search-orb,
-  body.mode-texture .top-orb,
-  body.mode-texture .sky-drop-pill,
-  body.mode-texture .key,
-  body.mode-texture .sim-btn,
-  body.mode-texture .prof-qbtn:not(.primary),
-  body.mode-texture .toast {
-    background-color: var(--surface);
-    background-image: var(--grain-tile);
-    background-repeat: repeat;
-    background-size: 48px 48px;
-    border: 1px solid var(--hairline);
-    box-shadow: 0 8px 20px -4px var(--sh-dark), inset 0 1px 1px var(--rim-top);
-  }
-  body.mode-texture .tactile-row:active,
-  body.mode-texture .pin-card:active,
-  body.mode-texture .key:active,
-  body.mode-texture .key.pressed {
-    transform: scale(0.96);
-    box-shadow: inset 0 3px 8px var(--sh-soft);
-  }
-  body.mode-texture .dock-thumb,
-  body.mode-texture .prof-seg-thumb,
-  body.mode-texture .f-pill.active,
-  body.mode-texture .call-orb,
-  body.mode-texture .match-pill {
-    background-color: var(--surface-elev);
-    background-image: var(--grain-tile);
-    background-repeat: repeat;
-    background-size: 48px 48px;
-    border: 1px solid var(--hairline);
-    box-shadow: 0 3px 10px var(--sh-soft);
-  }
-  body.mode-texture .sheet {
-    background-color: var(--sheet-bg);
-    background-image: var(--grain-tile);
-    background-repeat: repeat;
-    background-size: 48px 48px;
-  }
-
 </style>
 </head>
 <body>
@@ -1158,8 +728,8 @@
 
   <!-- Filter Pills -->
   <div class="pill-filter-row" id="filterRow">
-    <button class="f-pill active" id="fltAll" onclick="setFilter('all')">All</button>
-    <button class="f-pill" id="fltMissed" onclick="setFilter('missed')">Missed <span class="f-badge" id="missedBadge">2</span></button>
+    <button class="f-pill active" id="fltAll" onclick="if(!wasFltAllLong) setFilter('all')">All</button>
+    <button class="f-pill" id="fltMissed" onclick="if(!wasFltMisLong) setFilter('missed')">Missed <span class="f-badge" id="missedBadge">2</span></button>
     <button class="f-pill" id="fltOutgoing" onclick="setFilter('outgoing')">Outgoing</button>
     <button class="f-pill" id="fltIncoming" onclick="setFilter('incoming')">Incoming</button>
   </div>
@@ -1211,8 +781,8 @@
           <button class="key" data-k="#"><span class="key-num">#</span><span class="key-sub">&nbsp;</span></button>
         </div>
         <div class="call-row">
-          <button class="sim-btn" id="simBtn" onclick="toggleSim()">SIM 1</button>
-          <button class="btn-call" onclick="callFromKeypad()">
+          <button class="sim-btn" id="simBtn" onclick="if(!wasSimLong) toggleSim()">SIM 1</button>
+          <button class="btn-call" id="btnPadCall" onclick="if(!wasCallBtnLong) callFromKeypad()">
             <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
           <button class="btn-del" id="btnDialDel">
@@ -1236,11 +806,12 @@
 
       <div class="sec-lbl">Display & Layout</div>
       <div class="neu-card">
-        <div class="set-row" id="rowUiMode" onclick="cycleUiMode()" style="cursor:pointer;"><div class="set-lbl" id="uiModeName">01. 3D Glass Effect</div><span id="uiModeCount" style="color:var(--accent);font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;background:var(--surface-inset);white-space:nowrap;">1 / 10</span></div>
+        <div class="set-row" id="rowUiMode" onclick="cycleUiMode()" style="cursor:pointer;"><div class="set-lbl" id="uiModeName">01. 3D Glass Effect</div><span id="uiModeCount" style="color:var(--accent);font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;background:var(--surface-inset);white-space:nowrap;">1 / 3</span></div>
         <div class="set-row"><div class="set-lbl">Compact Keypad</div><div class="neo-toggle" id="tglCompact" onclick="toggleSetting('compact')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Large Text</div><div class="neo-toggle" id="tglLargeText" onclick="toggleSetting('largeText')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Show Avatars</div><div class="neo-toggle" id="tglAvatars" onclick="toggleSetting('showAvatars')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Emergency Strip</div><div class="neo-toggle" id="tglEmerg" onclick="toggleSetting('showEmerg')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Mask Numbers (Privacy)</div><div class="neo-toggle" id="tglMaskNum" onclick="toggleSetting('maskNumbers')"><div class="knob"></div></div></div>
       </div>
 
       <div class="sec-lbl">Smart Call Features (iOS + Android)</div>
@@ -1248,6 +819,17 @@
         <div class="set-row"><div class="set-lbl">Voice Focus (Clear Mic)</div><div class="neo-toggle" id="tglVoiceFocus" onclick="toggleSetting('voiceFocus')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Auto-Record Calls</div><div class="neo-toggle" id="tglAutoRec" onclick="toggleSetting('autoRecord')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Auto-Clear Keypad</div><div class="neo-toggle" id="tglAutoClear" onclick="toggleSetting('autoClearPad')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Auto SIM Memory</div><div class="neo-toggle" id="tglSimMem" onclick="toggleSetting('autoSimMemory')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Smart Auto-Priority Pins</div><div class="neo-toggle" id="tglAutoPins" onclick="toggleSetting('smartAutoPins')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Auto-Speaker Off-Ear</div><div class="neo-toggle" id="tglOffEar" onclick="toggleSetting('autoSpeakerOffEar')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Smart Audio Guard (BT)</div><div class="neo-toggle" id="tglAudioGuard" onclick="toggleSetting('smartAudioGuard')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Pocket Touch Shield</div><div class="neo-toggle" id="tglPocket" onclick="toggleSetting('pocketShield')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Gentle Ring Volume Ramp</div><div class="neo-toggle" id="tglRingRamp" onclick="toggleSetting('ringRamp')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Safe Swap Mute (2nd Call)</div><div class="neo-toggle" id="tglSwapMute" onclick="toggleSetting('safeSwapMute')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Call Summary Toast</div><div class="neo-toggle" id="tglSummary" onclick="toggleSetting('callSummaryToast')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Smart Redial Assist</div><div class="neo-toggle" id="tglRedial" onclick="toggleSetting('smartRedialAssist')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Missed Call Nudge</div><div class="neo-toggle" id="tglMissNudge" onclick="toggleSetting('missedNudge')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Smart Spam Score</div><div class="neo-toggle" id="tglSpamScore" onclick="toggleSetting('smartSpamScore')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Auto Day–Shaam–Night</div><div class="neo-toggle" id="tglAutoSky" onclick="toggleSetting('autoSky')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Smart Call Grouping</div><div class="neo-toggle" id="tglGroup" onclick="toggleSetting('groupCalls')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Flip Phone to Silence</div><div class="neo-toggle" id="tglFlip" onclick="toggleSetting('flipSilence')"><div class="knob"></div></div></div>
@@ -1263,6 +845,7 @@
         <div class="set-row"><div class="set-lbl">Repeat Caller Bypass</div><div class="neo-toggle" id="tglRepBy" onclick="toggleSetting('repeatBypass')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Spam Prefix Guard (140)</div><div class="neo-toggle" id="tglSpamPre" onclick="toggleSetting('spamPrefixGuard')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Block Unknown Callers</div><div class="neo-toggle" id="tglBlkUnk" onclick="toggleSetting('blockUnknown')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Block Foreign Calls (+XX)</div><div class="neo-toggle" id="tglBlkFor" onclick="toggleSetting('blockForeign')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Swipe to Call / WhatsApp</div><div class="neo-toggle" id="tglSwipe" onclick="toggleSetting('swipeActions')"><div class="knob"></div></div></div>
         <div class="set-row" onclick="openSpeedDialSheet()" style="cursor:pointer;"><div class="set-lbl">Speed Dial (Keys 2–9)</div><span style="color:var(--accent);font-weight:700;">›</span></div>
         <div class="set-row" onclick="openRepliesSheet()" style="cursor:pointer;"><div class="set-lbl">Quick Reject SMS</div><span style="color:var(--accent);font-weight:700;">›</span></div>
@@ -1275,6 +858,7 @@
         <div class="set-row"><div class="set-lbl">Unsaved Caller Tag</div><div class="neo-toggle" id="tglSpam" onclick="toggleSetting('spamGuard')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">System Call Fallback</div><div class="neo-toggle" id="tglTel" onclick="toggleSetting('telFallback')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Auto-Sync Contacts</div><div class="neo-toggle" id="tglAutosync" onclick="toggleSetting('autosync')"><div class="knob"></div></div></div>
+        <div class="set-row" id="rowCallLimit" onclick="cycleCallLimit()" style="cursor:pointer;"><div class="set-lbl">Auto-End Call Timer</div><span id="callLimitVal" style="color:var(--accent);font-weight:700;font-size:12.5px;">Off</span></div>
       </div>
 
       <div class="sec-lbl">Sound & Haptics</div>
@@ -1293,6 +877,11 @@
         <div class="set-row" onclick="oneTapSyncAll()" style="cursor:pointer;"><div class="set-lbl">Sync Contacts & Log</div><span style="color:var(--accent);font-weight:700;">↻</span></div>
         <div class="set-row" onclick="triggerVcfImport()" style="cursor:pointer;"><div class="set-lbl">Import .VCF / .JSON</div><span style="color:var(--accent);font-weight:700;">📂</span></div>
         <div class="set-row" onclick="deduplicateContacts()" style="cursor:pointer;"><div class="set-lbl">Clean Duplicate Contacts</div><span style="color:var(--accent);font-weight:700;">✦</span></div>
+        <div class="set-row" onclick="openInsightsSheet()" style="cursor:pointer;"><div class="set-lbl">Call Insights &amp; Stats</div><span style="color:var(--accent);font-weight:700;">◔ ›</span></div>
+        <div class="set-row" onclick="openErrorLogSheet()" style="cursor:pointer;"><div class="set-lbl">Error Log &amp; Crash Report</div><span id="errLogBadge" style="color:var(--muted);font-weight:700;font-size:12.5px;">0 ›</span></div>
+        <div class="set-row" onclick="openRecordingsSheet()" style="cursor:pointer;"><div class="set-lbl">Call Recordings</div><span style="color:var(--accent);font-weight:700;">♪ ›</span></div>
+        <div class="set-row" onclick="exportCallLogCsv()" style="cursor:pointer;"><div class="set-lbl">Export Call Log (.CSV)</div><span style="color:var(--accent);font-weight:700;">⬇</span></div>
+        <div class="set-row" id="rowLogRet" onclick="cycleLogRetention()" style="cursor:pointer;"><div class="set-lbl">Auto-Clean Old Logs</div><span id="logRetVal" style="color:var(--accent);font-weight:700;font-size:12.5px;">Off</span></div>
         <div class="set-row" onclick="exportBackup()" style="cursor:pointer;"><div class="set-lbl">Export Backup</div><span style="color:var(--accent);font-weight:700;">⬇</span></div>
         <div class="set-row" onclick="clearHistory()" style="cursor:pointer;"><div class="set-lbl" style="color:var(--red);">Clear Call History</div><span>🗑</span></div>
       </div>
@@ -1379,7 +968,7 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Calls
     </button>
-    <button class="dock-btn" data-idx="1" onclick="switchTab('contacts', 1)">
+    <button class="dock-btn" id="dockContacts" data-idx="1" onclick="if(!wasContactsLong) switchTab('contacts', 1)">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
       Contacts
     </button>
@@ -1441,7 +1030,104 @@
   </div>
 </div>
 
+<!-- Call Recordings Manager Sheet -->
+<div class="sheet-bg" id="recordingsSheet" onclick="if(event.target===this){ stopRecPlayback(); closeSheet('recordingsSheet'); }">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="font-size:20px;font-weight:700;">Call Recordings</div>
+      <button class="def-btn" style="padding:6px 12px;" onclick="stopRecPlayback(); closeSheet('recordingsSheet')">Close</button>
+    </div>
+    <div id="recordingsList" style="font-size:13.5px;color:var(--muted);"></div>
+  </div>
+</div>
+
+<!-- Smart Call Insights & Analytics Sheet -->
+<div class="sheet-bg" id="insightsSheet" onclick="if(event.target===this) closeSheet('insightsSheet')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="font-size:20px;font-weight:700;">Call Insights</div>
+      <button class="def-btn" style="padding:6px 12px;" onclick="closeSheet('insightsSheet')">Close</button>
+    </div>
+    <div id="insightsBody"></div>
+  </div>
+</div>
+
+<!-- Offline Error Log & Crash Report Sheet -->
+<div class="sheet-bg" id="errorLogSheet" onclick="if(event.target===this) closeSheet('errorLogSheet')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div style="font-size:20px;font-weight:700;">Error Log</div>
+      <button class="def-btn" style="padding:6px 12px;" onclick="closeSheet('errorLogSheet')">Close</button>
+    </div>
+    <div id="errMetaTxt" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.45;">Loading device info...</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="def-btn" style="flex:1;background:var(--accent);color:#FFF;padding:9px 8px;" onclick="copyErrorReport()">Copy Report</button>
+      <button class="def-btn" style="padding:9px 12px;background:var(--surface-elev);color:var(--text);" onclick="exportErrorReport()">Save .TXT</button>
+      <button class="def-btn" style="padding:9px 12px;background:rgba(255,59,48,0.14);color:var(--red);" onclick="clearAllErrorLogs()">Clear</button>
+    </div>
+    <div id="errHintTxt" style="font-size:12px;color:var(--muted);margin-bottom:10px;">Dikkat aane par Copy Report karke chat mein paste kar do. Personal contacts ya calls isme save nahi hote.</div>
+    <div id="errorLogList" style="font-size:12.5px;color:var(--muted);"></div>
+  </div>
+</div>
+
 <script>
+  /* ===== OFFLINE ERROR LOG & CRASH CATCHER (Max 40 entries, 10s dedupe, zero personal data) ===== */
+  const ERR_STORE_KEY = 'ntu_err_logs';
+  const ERR_MAX_ITEMS = 40;
+  let lastNativeErrMeta = { appVersion: 'Web', versionCode: 0, deviceInfo: navigator.userAgent.slice(0, 90), logs: [] };
+  let lastErrBadgeTs = 0;
+
+  function loadJsErrLogs() {
+    try {
+      const raw = localStorage.getItem(ERR_STORE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && typeof x === 'object' && x.msg) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function recordJsError(tag, errOrMsg, detail = '') {
+    try {
+      const rawTag = String(tag || 'JS').slice(0, 48);
+      const msg = String((errOrMsg && errOrMsg.message) ? errOrMsg.message : (errOrMsg || 'Unknown error')).slice(0, 260);
+      let det = String(detail || (errOrMsg && errOrMsg.stack) || '').replace(/\s+/g, ' ').trim();
+      if (det.length > 260) det = det.slice(0, 260);
+      const now = Date.now();
+      const arr = loadJsErrLogs();
+      if (arr.length && arr[0].tag === rawTag && arr[0].msg === msg && (now - Number(arr[0].ts || 0)) < 10000) {
+        arr[0].count = Number(arr[0].count || 1) + 1;
+        arr[0].ts = now;
+      } else {
+        arr.unshift({ ts: now, source: 'JS', tag: rawTag, msg, detail: det, count: 1 });
+        if (arr.length > ERR_MAX_ITEMS) arr.length = ERR_MAX_ITEMS;
+      }
+      localStorage.setItem(ERR_STORE_KEY, JSON.stringify(arr));
+      if (now - lastErrBadgeTs > 600) {
+        lastErrBadgeTs = now;
+        updateErrorBadge();
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener('error', (ev) => {
+    try {
+      const loc = ev.filename ? `${ev.filename.split('/').pop()}:${ev.lineno || 0}:${ev.colno || 0}` : '';
+      recordJsError('JS_ERROR', ev.error || ev.message || 'Script error', loc || (ev.error && ev.error.stack) || '');
+    } catch (e) {}
+  });
+
+  window.addEventListener('unhandledrejection', (ev) => {
+    try {
+      const r = ev.reason;
+      recordJsError('PROMISE_ERR', (r && r.message) ? r.message : String(r || 'Unhandled rejection'), (r && r.stack) || '');
+    } catch (e) {}
+  });
+
   const ACCENTS = [
     { c1: "#007AFF", c2: "#0055D4", glow: "rgba(0,122,255,0.38)" },
     { c1: "#10B981", c2: "#059669", glow: "rgba(16,185,129,0.38)" },
@@ -1480,10 +1166,28 @@
     { id: 6, name: "Maa", number: "9810001122", type: "incoming", time: "Yesterday, 1:05 PM" }
   ];
 
-  let contacts = JSON.parse(localStorage.getItem('ntu_contacts') || 'null') || defaultContacts;
-  let history = JSON.parse(localStorage.getItem('ntu_history') || 'null') || defaultHistory;
-  let pins = JSON.parse(localStorage.getItem('ntu_pins') || 'null') || ["9313139292", "9810001122", "8287744022", "9811223344"];
-  let blocked = JSON.parse(localStorage.getItem('ntu_blocked') || '[]');
+  function safeLoadJson(key, fallback, validator) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (validator && !validator(parsed)) return fallback;
+      return parsed;
+    } catch (e) {
+      try { localStorage.removeItem(key); } catch (_) {}
+      return fallback;
+    }
+  }
+  let contacts = safeLoadJson('ntu_contacts', defaultContacts, Array.isArray)
+    .filter(c => c && typeof c === 'object' && c.number)
+    .map(c => ({ name: String(c.name || c.number).trim(), number: String(c.number).trim(), note: String(c.note || '').trim() }));
+  let history = safeLoadJson('ntu_history', defaultHistory, Array.isArray)
+    .filter(h => h && typeof h === 'object' && h.number);
+  let pins = safeLoadJson('ntu_pins', ["9313139292", "9810001122", "8287744022", "9811223344"], Array.isArray)
+    .filter(p => typeof p === 'string' && p.trim().length >= 3);
+  let blocked = safeLoadJson('ntu_blocked', [], Array.isArray)
+    .filter(b => typeof b === 'string' && b.trim().length >= 3);
+  let simMemory = safeLoadJson('ntu_sim_mem', {}, o => o && typeof o === 'object' && !Array.isArray(o));
   const defaultSettings = {
     sky: 0, accentIdx: 0, uiMode: 0, glassMode: true, compact: false, largeText: false, showAvatars: true,
     confirmCall: false, formatNum: true, spamGuard: true, showEmerg: false,
@@ -1494,27 +1198,26 @@
     autoSky: false, groupCalls: true, raiseToAnswer: false, autoAnswerBt: false,
     autoSpeakerOut: false, autoMuteAnswer: false, minuteMinder: false,
     quietHours: false, repeatBypass: true, spamPrefixGuard: true,
+    blockForeign: false, maskNumbers: false, callLimitMins: 0, logRetentionDays: 0, missedSeenTs: 0,
+    autoSimMemory: true, smartAutoPins: true, autoSpeakerOffEar: false, smartAudioGuard: true,
+    pocketShield: true, ringRamp: false, safeSwapMute: false, callSummaryToast: true,
+    smartRedialAssist: true, missedNudge: true, smartSpamScore: true,
     quickReplies: "Call you back shortly|Busy right now|In a meeting, will call later|On my way"
   };
   const UI_MODES = [
-    { cls: 'glass-mode',    name: '01. 3D Glass Effect' },
-    { cls: 'mode-neu',      name: '02. Neumorphism' },
-    { cls: 'mode-drop',     name: '03. Drop Shadow' },
-    { cls: 'mode-glow',     name: '04. Glow Effect' },
-    { cls: 'mode-gradient', name: '05. Gradient Overlay' },
-    { cls: 'mode-outer',    name: '06. Outer Glow' },
-    { cls: 'mode-inner',    name: '07. Inner Shadow' },
-    { cls: 'mode-bevel',    name: '08. Bevel & Emboss' },
-    { cls: 'mode-satin',    name: '09. Satin Effect' },
-    { cls: 'mode-texture',  name: '10. Texture Overlay' }
+    { cls: 'glass-mode', name: '01. 3D Glass Effect' },
+    { cls: 'mode-neu',   name: '02. Neumorphism' },
+    { cls: 'mode-inner', name: '03. Inner Shadow' }
   ];
-  let _savedSettings = JSON.parse(localStorage.getItem('ntu_settings') || '{}');
+  let _savedSettings = safeLoadJson('ntu_settings', {}, o => o && typeof o === 'object' && !Array.isArray(o));
   let settings = Object.assign({}, defaultSettings, _savedSettings);
-  if (typeof _savedSettings.uiMode !== 'number' || _savedSettings.uiMode < 0 || _savedSettings.uiMode >= UI_MODES.length) {
+  if (_savedSettings.uiMode === 6) {
+    settings.uiMode = 2; // Keep previously selected #07 Inner Shadow
+  } else if (typeof _savedSettings.uiMode !== 'number' || _savedSettings.uiMode < 0 || _savedSettings.uiMode >= UI_MODES.length) {
     settings.uiMode = (_savedSettings.glassMode === false) ? 1 : 0;
   }
   settings.glassMode = (settings.uiMode === 0);
-  let speedDial = JSON.parse(localStorage.getItem('ntu_speed') || '{}');
+  let speedDial = safeLoadJson('ntu_speed', {}, o => o && typeof o === 'object' && !Array.isArray(o));
 
   // O(1) Lookup + Precomputed T9 Index (Handles 1,000+ contacts in <1ms)
   let contactByKey = new Map();
@@ -1537,12 +1240,16 @@
       const c = contacts[i];
       const k = normKey(c.number);
       if (k) contactByKey.set(k, c);
+      const words = String(c.name || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const initStr = words.map(w => w[0]).join('');
       t9Index.push({
         c,
         nameL: String(c.name || '').toLowerCase(),
         noteL: String(c.note || '').toLowerCase(),
         numClean: String(c.number || '').replace(/\D/g, ''),
-        t9: toT9(c.name)
+        t9: toT9(c.name),
+        initStr,
+        initT9: toT9(initStr)
       });
     }
   }
@@ -1551,6 +1258,7 @@
   let lastMainTab = 'calls';
   let lastMainIdx = 0;
   let filter = 'all';
+  let todayOnly = false;
   let dialNum = '';
   let activeProfile = null;
   let editingOldNum = null;
@@ -1570,6 +1278,15 @@
           blocked: blocked.join(','),
           pinned: pins.join(','),
           blockUnknown: !!settings.blockUnknown,
+          blockForeign: !!settings.blockForeign,
+          callLimitMins: Number(settings.callLimitMins || 0),
+          maskNumbers: !!settings.maskNumbers,
+          autoSpeakerOffEar: !!settings.autoSpeakerOffEar,
+          pocketShield: !!settings.pocketShield,
+          ringRamp: !!settings.ringRamp,
+          smartAudioGuard: !!settings.smartAudioGuard,
+          callSummaryToast: !!settings.callSummaryToast,
+          safeSwapMute: !!settings.safeSwapMute,
           spamPrefixGuard: !!settings.spamPrefixGuard,
           quietHours: !!settings.quietHours,
           repeatBypass: !!settings.repeatBypass,
@@ -1628,6 +1345,7 @@
       localStorage.setItem('ntu_blocked', JSON.stringify(blocked));
       localStorage.setItem('ntu_settings', JSON.stringify(settings));
       localStorage.setItem('ntu_speed', JSON.stringify(speedDial));
+      localStorage.setItem('ntu_sim_mem', JSON.stringify(simMemory));
     } catch (e) {}
     clearTimeout(contactsSaveTimer);
     contactsSaveTimer = setTimeout(() => {
@@ -1784,6 +1502,10 @@
     document.getElementById('simBtn').textContent = 'SIM ' + settings.sim;
     document.getElementById('volSlider').value = settings.toneVol || 60;
     document.getElementById('volVal').textContent = (settings.toneVol || 60) + '%';
+    const clEl = document.getElementById('callLimitVal');
+    if (clEl) clEl.textContent = settings.callLimitMins ? `${settings.callLimitMins} min` : 'Off';
+    const lrEl = document.getElementById('logRetVal');
+    if (lrEl) lrEl.textContent = settings.logRetentionDays ? `${settings.logRetentionDays} days` : 'Off';
 
     const map = {
       tglCompact: settings.compact, tglLargeText: settings.largeText,
@@ -1798,7 +1520,11 @@
       tglFlash: settings.flashAlert, tglVibConn: settings.vibrateConnect,
       tglMinMind: settings.minuteMinder, tglQuiet: settings.quietHours,
       tglRepBy: settings.repeatBypass, tglSpamPre: settings.spamPrefixGuard,
-      tglBlkUnk: settings.blockUnknown, tglSwipe: settings.swipeActions
+      tglBlkUnk: settings.blockUnknown, tglBlkFor: settings.blockForeign, tglMaskNum: settings.maskNumbers, tglSwipe: settings.swipeActions,
+      tglSimMem: settings.autoSimMemory, tglAutoPins: settings.smartAutoPins, tglOffEar: settings.autoSpeakerOffEar,
+      tglAudioGuard: settings.smartAudioGuard, tglPocket: settings.pocketShield, tglRingRamp: settings.ringRamp,
+      tglSwapMute: settings.safeSwapMute, tglSummary: settings.callSummaryToast, tglRedial: settings.smartRedialAssist,
+      tglMissNudge: settings.missedNudge, tglSpamScore: settings.smartSpamScore
     };
     Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', !!map[id]); });
 
@@ -1818,7 +1544,7 @@
   }
   function toggleSetting(k) {
     settings[k] = !settings[k]; saveSettingsOnly(); applySettings(); buzz();
-    if (k === 'formatNum' || k === 'spamGuard' || k === 'groupCalls') { dirtyRecents = true; dirtyContacts = true; renderRecents(); renderContacts(); syncDial(); }
+    if (k === 'formatNum' || k === 'spamGuard' || k === 'groupCalls' || k === 'maskNumbers' || k === 'smartAutoPins' || k === 'smartSpamScore') { dirtyRecents = true; dirtyContacts = true; renderRecents(); renderContacts(); syncDial(); }
     if (k === 'autoSky' && settings.autoSky) applyAutoSkyByTime();
   }
   function setToneVol(v) { settings.toneVol = Number(v); saveSettingsOnly(); document.getElementById('volVal').textContent = v + '%'; }
@@ -1849,6 +1575,185 @@
     if (/^\+91\d{10}$/.test(s)) return '+91 ' + s.slice(3,8) + ' ' + s.slice(8);
     return n;
   }
+  function fmtDispNum(n) {
+    const f = fmtNum(n);
+    if (!settings.maskNumbers) return f;
+    const d = String(n || '').replace(/\D/g, '');
+    if (d.length < 6) return f;
+    const start = d.length > 10 ? d.slice(0, d.length - 7) : d.slice(0, 3);
+    const end = d.slice(-3);
+    return start + '••••' + end;
+  }
+  function isCallToday(item) {
+    if (item && item.date) {
+      const d = new Date(Number(item.date)), now = new Date();
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    }
+    return String(item?.time || '').startsWith('Today');
+  }
+  function detectNumberMeta(num) {
+    const raw = String(num || '').trim();
+    const d = raw.replace(/\D/g, '');
+    if (!d) return '';
+    if (/^(112|100|101|102|108|1091|1098|181)$/.test(d)) return 'Emergency (India)';
+    if (raw.startsWith('+') && !raw.startsWith('+91')) return 'International';
+    const d10 = d.startsWith('91') && d.length > 10 ? d.slice(2) : (d.startsWith('0') && d.length > 10 ? d.slice(1) : d);
+    if (d10.startsWith('140') || d10.startsWith('1600')) return 'Telemarketer';
+    if (d10.startsWith('1800') || d10.startsWith('1860')) return 'Toll-Free';
+    if (/^[6-9]\d{9}$/.test(d10)) return 'India Mobile (+91)';
+    if (d.length <= 6) return 'Service / Short Code';
+    return 'Landline / Other';
+  }
+
+  function getSmartSpamScore(num, saved) {
+    if (saved || !settings.smartSpamScore) return 0;
+    const raw = String(num || '').trim();
+    const d = raw.replace(/\D/g, '');
+    const d10 = d.startsWith('91') && d.length > 10 ? d.slice(2) : d;
+    let score = 0;
+    if (d10.startsWith('140') || d10.startsWith('1600')) score += 80;
+    if (raw.startsWith('+') && !raw.startsWith('+91')) score += 45;
+    if (d.length > 13 || (d.length >= 4 && d.length <= 6 && !/^(112|100|101|108)$/.test(d))) score += 30;
+    const k = normKey(num);
+    if (k) {
+      let shortMisses = 0;
+      for (let i = 0; i < Math.min(history.length, 60); i++) {
+        const h = history[i];
+        if (normKey(h.number) === k && h.type === 'missed' && (!h.duration || Number(h.duration) <= 3)) {
+          shortMisses++;
+        }
+      }
+      if (shortMisses >= 2) score += 40;
+    }
+    return score;
+  }
+
+  function getSmartPinsList() {
+    const out = [];
+    const seen = new Set();
+    for (let i = 0; i < pins.length && out.length < 4; i++) {
+      const k = normKey(pins[i]);
+      if (k && !seen.has(k)) { seen.add(k); out.push(pins[i]); }
+    }
+    if (settings.smartAutoPins && out.length < 4) {
+      const freq = new Map();
+      const cutoff = Date.now() - 30 * 86400000;
+      for (let i = 0; i < history.length; i++) {
+        const h = history[i];
+        if (h.date && Number(h.date) < cutoff) continue;
+        const k = normKey(h.number);
+        if (!k || seen.has(k) || !contactByKey.has(k)) continue;
+        freq.set(k, (freq.get(k) || 0) + 1);
+      }
+      const ranked = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]);
+      for (let i = 0; i < ranked.length && out.length < 4; i++) {
+        const c = contactByKey.get(ranked[i][0]);
+        if (c) { seen.add(ranked[i][0]); out.push(c.number); }
+      }
+    }
+    return out;
+  }
+
+  function getTimeSlot(hr) {
+    if (hr >= 5 && hr < 12) return 0;
+    if (hr >= 12 && hr < 17) return 1;
+    return 2;
+  }
+
+  function getTimePredictedContacts(limit = 20) {
+    const curSlot = getTimeSlot(new Date().getHours());
+    const scores = new Map();
+    for (let i = 0; i < history.length; i++) {
+      const h = history[i];
+      const k = normKey(h.number);
+      if (!k || !contactByKey.has(k)) continue;
+      let pts = 1;
+      if (h.date) {
+        const slot = getTimeSlot(new Date(Number(h.date)).getHours());
+        if (slot === curSlot) pts += 2.5;
+      }
+      scores.set(k, (scores.get(k) || 0) + pts);
+    }
+    const ranked = Array.from(scores.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(e => contactByKey.get(e[0]))
+      .filter(Boolean);
+    const seen = new Set(ranked.map(c => normKey(c.number)));
+    for (let i = 0; i < contacts.length && ranked.length < limit; i++) {
+      const k = normKey(contacts[i].number);
+      if (!seen.has(k)) { seen.add(k); ranked.push(contacts[i]); }
+    }
+    return ranked.slice(0, limit);
+  }
+
+  let lastNudgeKey = '';
+  function checkMissedCallNudge() {
+    if (!settings.missedNudge || !history.length) return;
+    const now = Date.now();
+    const seenTs = Number(settings.missedSeenTs || 0);
+    for (let i = 0; i < Math.min(history.length, 25); i++) {
+      const h = history[i];
+      if (h.type !== 'missed') continue;
+      const ts = Number(h.date || 0);
+      if (!ts || ts <= seenTs) continue;
+      const ageMin = Math.floor((now - ts) / 60000);
+      if (ageMin < 5 || ageMin > 720) continue;
+      const k = normKey(h.number);
+      const saved = contactByKey.get(k);
+      if (!saved) continue;
+      const calledBack = history.some(x => normKey(x.number) === k && x.type !== 'missed' && Number(x.date || 0) > ts);
+      if (calledBack) continue;
+      const nudgeId = k + ':' + ts;
+      if (nudgeId !== lastNudgeKey) {
+        lastNudgeKey = nudgeId;
+        showToast(`Missed: ${saved.name} (${ageMin >= 60 ? Math.floor(ageMin/60) + 'h' : ageMin + 'm'} ago)`);
+      }
+      break;
+    }
+  }
+
+  function openInsightsSheet() {
+    buzz();
+    const cutoff7d = Date.now() - 7 * 86400000;
+    let totalCalls = history.length, outC = 0, inC = 0, misC = 0, totSec = 0, calls7d = 0;
+    const freq = new Map();
+    for (let i = 0; i < history.length; i++) {
+      const h = history[i];
+      if (h.type === 'outgoing') outC++;
+      else if (h.type === 'incoming') inC++;
+      else if (h.type === 'missed') misC++;
+      totSec += (Number(h.duration) || 0);
+      if (h.date && Number(h.date) >= cutoff7d) calls7d++;
+      const k = normKey(h.number);
+      if (k) {
+        const cur = freq.get(k) || { count: 0, sec: 0, name: contactByKey.get(k)?.name || h.name || h.number, num: h.number };
+        cur.count++;
+        cur.sec += (Number(h.duration) || 0);
+        freq.set(k, cur);
+      }
+    }
+    const top5 = Array.from(freq.values()).sort((a, b) => b.count - a.count).slice(0, 5);
+    const missRate = totalCalls ? Math.round((misC / totalCalls) * 100) : 0;
+    document.getElementById('insightsBody').innerHTML = `
+      <div class="prof-stats" style="margin-bottom:14px;">
+        <div class="p-stat"><div class="p-stat-val">${totalCalls}</div><div class="p-stat-lbl">Total Calls</div></div>
+        <div class="p-stat"><div class="p-stat-val" style="color:var(--green)">${fmtDur(totSec) || '0s'}</div><div class="p-stat-lbl">Talk Time</div></div>
+        <div class="p-stat"><div class="p-stat-val" style="color:var(--accent)">${calls7d}</div><div class="p-stat-lbl">Last 7 Days</div></div>
+      </div>
+      <div class="neu-card" style="margin-bottom:14px;">
+        <div class="set-row"><div class="set-lbl">Outgoing / Incoming</div><span style="font-weight:700;color:var(--accent);">${outC} / ${inC}</span></div>
+        <div class="set-row"><div class="set-lbl">Missed Calls</div><span style="font-weight:700;color:var(--red);">${misC} (${missRate}%)</span></div>
+        <div class="set-row"><div class="set-lbl">Saved Contacts / SIM Memory</div><span style="font-weight:700;color:var(--muted);">${contacts.length} / ${Object.keys(simMemory).length}</span></div>
+      </div>
+      <div class="sec-lbl">Top 5 Frequent Contacts</div>
+      <div class="neu-card">${top5.length ? top5.map((t, i) => `
+        <div class="set-row" style="cursor:pointer;" onclick="closeSheet('insightsSheet'); openProfile('${esc(t.num)}','${esc(t.name)}')">
+          <div class="set-lbl">${i + 1}. ${esc(t.name)}</div>
+          <span style="font-size:12.5px;color:var(--muted);font-weight:600;">${t.count} calls${t.sec ? ' • ' + fmtDur(t.sec) : ''}</span>
+        </div>`).join('') : '<div style="padding:16px 0;text-align:center;color:var(--muted);">No call stats yet</div>'}</div>`;
+    document.getElementById('insightsSheet').classList.add('open');
+  }
+
   function fmtDur(sec) {
     const s = Number(sec || 0);
     if (!s || s <= 0) return '';
@@ -1893,6 +1798,7 @@
     document.getElementById('topTitle').textContent = 'Settings';
     document.getElementById('filterRow').style.display = 'none';
     renderBlocked();
+    updateErrorBadge();
   }
 
   function setFilter(f) {
@@ -1905,7 +1811,7 @@
 
   function renderPins() {
     dirtyPins = false;
-    document.getElementById('pinGrid').innerHTML = pins.slice(0, 4).map(num => {
+    document.getElementById('pinGrid').innerHTML = getSmartPinsList().map(num => {
       const c = contactByKey.get(normKey(num)) || { name: num, number: num };
       return `<div class="pin-card" onclick="placeCall('${c.number}','${esc(c.name)}')" oncontextmenu="openProfile('${c.number}','${esc(c.name)}'); return false;"><div class="pin-av" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div><div class="pin-name">${esc(c.name)}</div></div>`;
     }).join('');
@@ -1913,12 +1819,13 @@
 
   function renderRecents() {
     dirtyRecents = false;
-    const missedCount = history.filter(x => x.type === 'missed').length;
+    const seenTs = Number(settings.missedSeenTs || 0);
+    const missedCount = history.filter(x => x.type === 'missed' && ((Number(x.date) || Number(x.id) || 0) > seenTs)).length;
     const mb = document.getElementById('missedBadge');
     mb.textContent = missedCount;
     mb.style.display = missedCount ? 'inline-flex' : 'none';
 
-    const rawList = history.filter(x => filter === 'all' || x.type === filter);
+    const rawList = history.filter(x => (filter === 'all' || x.type === filter) && (!todayOnly || isCallToday(x)));
     const list = [];
     if (settings.groupCalls) {
       for (let i = 0; i < rawList.length; i++) {
@@ -1938,8 +1845,9 @@
     el.innerHTML = list.map(item => {
       const key = normKey(item.number);
       const saved = contactByKey.get(key);
-      const dispName = (saved && saved.name) ? saved.name : (item.name || fmtNum(item.number));
+      const dispName = (saved && saved.name) ? saved.name : (item.name && item.name !== item.number ? item.name : fmtDispNum(item.number));
       const isUnknown = settings.spamGuard && !saved;
+      const spamScore = getSmartSpamScore(item.number, saved);
       const isBlk = blocked.includes(item.number);
       const durTxt = fmtDur(item.duration);
       return `
@@ -1948,13 +1856,13 @@
         <div class="row-mid">
           <div class="row-name ${item.type==='missed'?'missed':''}">
             ${esc(dispName)}${item._cnt > 1 ? ' (' + item._cnt + ')' : ''}
-            ${isBlk ? '<span class="tag-pill blk">Blocked</span>' : (isUnknown ? '<span class="tag-pill">Unsaved</span>' : '')}
+            ${isBlk ? '<span class="tag-pill blk">Blocked</span>' : (spamScore >= 60 ? '<span class="tag-pill blk">Spam?</span>' : (isUnknown ? '<span class="tag-pill">Unsaved</span>' : ''))}
           </div>
-          <div class="row-sub">${item.type==='outgoing'?'↗ Outgoing':item.type==='missed'?'↙ Missed':'↙ Incoming'}${durTxt ? ' • ' + durTxt : ''} • ${fmtNum(item.number)}</div>
+          <div class="row-sub">${item.type==='outgoing'?'↗ Outgoing':item.type==='missed'?'↙ Missed':'↙ Incoming'}${durTxt ? ' • ' + durTxt : ''} • ${fmtDispNum(item.number)}</div>
         </div>
         <div class="row-right">
           <div class="row-time">${esc(item.time)}</div>
-          <button class="call-orb" onclick="event.stopPropagation(); placeCall('${item.number}','${esc(dispName)}')">
+          <button class="call-orb" data-num="${esc(item.number)}" data-name="${esc(dispName)}" onclick="event.stopPropagation(); if(!wasOrbLong) placeCall('${item.number}','${esc(dispName)}')">
             <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
         </div>
@@ -1997,9 +1905,9 @@
           <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
           <div class="row-mid">
             <div class="row-name">${esc(c.name)} ${blocked.includes(c.number)?'<span class="tag-pill blk">Blocked</span>':''}</div>
-            <div class="row-sub">${fmtNum(c.number)} ${c.note ? '• ' + esc(c.note) : ''}</div>
+            <div class="row-sub">${fmtDispNum(c.number)} ${c.note ? '• ' + esc(c.note) : ''}</div>
           </div>
-          <button class="call-orb" onclick="event.stopPropagation(); placeCall('${c.number}','${esc(c.name)}')">
+          <button class="call-orb" data-num="${esc(c.number)}" data-name="${esc(c.name)}" onclick="event.stopPropagation(); if(!wasOrbLong) placeCall('${c.number}','${esc(c.name)}')">
             <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
         </div>`;
@@ -2038,11 +1946,15 @@
   function renderSearch() {
     const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
     const qDigits = q.replace(/\D/g, '');
-    const hits = [];
-    for (let i = 0; i < t9Index.length && hits.length < 40; i++) {
-      const it = t9Index[i];
-      if (!q || it.nameL.includes(q) || it.noteL.includes(q) || (qDigits && (it.numClean.includes(qDigits) || it.t9.includes(qDigits)))) {
-        hits.push(it.c);
+    let hits = [];
+    if (!q) {
+      hits = getTimePredictedContacts(25);
+    } else {
+      for (let i = 0; i < t9Index.length && hits.length < 40; i++) {
+        const it = t9Index[i];
+        if (it.nameL.includes(q) || it.noteL.includes(q) || (it.initStr && it.initStr.startsWith(q)) || (qDigits && (it.numClean.includes(qDigits) || it.t9.includes(qDigits) || (it.initT9 && it.initT9.startsWith(qDigits))))) {
+          hits.push(it.c);
+        }
       }
     }
     document.getElementById('searchResults').innerHTML = hits.length ? hits.map(c => `
@@ -2050,7 +1962,7 @@
         <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
         <div class="row-mid">
           <div class="row-name">${esc(c.name)}</div>
-          <div class="row-sub">${fmtNum(c.number)}</div>
+          <div class="row-sub">${fmtDispNum(c.number)}</div>
         </div>
         <button class="call-orb" onclick="event.stopPropagation(); closeSearchOverlay(); placeCall('${c.number}','${esc(c.name)}')">
           <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -2068,8 +1980,10 @@
     document.getElementById('profAvatar').textContent = initials(activeProfile.name);
     document.getElementById('profAvatar').style.background = gradFor(activeProfile.name);
     document.getElementById('profName').textContent = activeProfile.name;
-    document.getElementById('profNum').textContent = fmtNum(activeProfile.number);
-    document.getElementById('profNote').textContent = activeProfile.note || '';
+    document.getElementById('profNum').textContent = fmtDispNum(activeProfile.number);
+    const regionHint = detectNumberMeta(activeProfile.number);
+    const simMemSlot = simMemory[key];
+    document.getElementById('profNote').textContent = [activeProfile.note, regionHint, simMemSlot ? ('SIM ' + simMemSlot) : ''].filter(Boolean).join(' • ');
 
     renderProfileContent();
     switchProfTab(0);
@@ -2168,7 +2082,7 @@
   function renderBlocked() {
     const el = document.getElementById('blockedList');
     if (!blocked.length) { el.innerHTML = '<div class="set-row"><div style="font-size:13px;color:var(--muted);">No blocked numbers</div></div>'; return; }
-    el.innerHTML = blocked.map(n => `<div class="set-row"><div class="set-lbl">${fmtNum(n)}</div><button class="def-btn" style="padding:6px 12px;" onclick="toggleBlock('${n}')">Unblock</button></div>`).join('');
+    el.innerHTML = blocked.map(n => `<div class="set-row"><div class="set-lbl">${fmtDispNum(n)}</div><button class="def-btn" style="padding:6px 12px;" onclick="toggleBlock('${n}')">Unblock</button></div>`).join('');
   }
   function toggleBlock(num) {
     if (blocked.includes(num)) { blocked = blocked.filter(x => x !== num); showToast('Unblocked'); }
@@ -2186,7 +2100,7 @@
     if (clean) {
       for (let i = 0; i < t9Index.length && hits.length < 3; i++) {
         const it = t9Index[i];
-        if (it.numClean.includes(clean) || it.t9.startsWith(clean) || (clean.length >= 2 && it.t9.includes(clean))) {
+        if (it.numClean.includes(clean) || it.t9.startsWith(clean) || (it.initT9 && it.initT9.startsWith(clean)) || (clean.length >= 2 && it.t9.includes(clean))) {
           hits.push(it.c);
         }
       }
@@ -2197,7 +2111,7 @@
   function addDigit(d) { buzz(); playTone(d); dialNum += d; syncDial(); }
   function delDigit() { buzz(); dialNum = dialNum.slice(0, -1); syncDial(); }
   function clearDial() { buzz(); dialNum = ''; syncDial(); }
-  function callFromKeypad() {
+  function callFromKeypad(simOverride = null) {
     if (!dialNum) {
       if (history.length) { dialNum = history[0].number; syncDial(); showToast('Last number loaded'); }
       else showToast('Enter a number');
@@ -2205,20 +2119,27 @@
     }
     const target = dialNum;
     const hit = contactByKey.get(normKey(target));
-    placeCall(target, hit ? hit.name : target);
+    placeCall(target, hit ? hit.name : target, simOverride);
     if (settings.autoClearPad) { dialNum = ''; syncDial(); }
   }
 
-  async function placeCall(num, name) {
+  async function placeCall(num, name, simOverride = null) {
     const clean = String(num || '').replace(/[^\d+*#]/g, '');
     if (!clean) return;
+    const kSim = normKey(clean);
+    const learnedSim = (settings.autoSimMemory && kSim && (simMemory[kSim] === 1 || simMemory[kSim] === 2)) ? simMemory[kSim] : null;
+    const useSim = simOverride || learnedSim || settings.sim || 1;
+    if (settings.autoSimMemory && kSim) {
+      simMemory[kSim] = useSim;
+      try { localStorage.setItem('ntu_sim_mem', JSON.stringify(simMemory)); } catch (e) {}
+    }
     const nowTs = Date.now();
     if (nowTs - lastCallTs < 800) return;
     lastCallTs = nowTs;
-    if (settings.confirmCall && !confirm('Call ' + (name || clean) + '?')) return;
+    if (settings.confirmCall && !confirm('Call ' + (name || clean) + ' (SIM ' + useSim + ')?')) return;
     buzz();
 
-    history.unshift({ id: nowTs, name: name || clean, number: clean, type: 'outgoing', time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    history.unshift({ id: nowTs, date: nowTs, name: name || clean, number: clean, type: 'outgoing', time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
     saveHistoryOnly();
     if (curTab === 'calls') renderRecents();
 
@@ -2226,10 +2147,10 @@
     const p = plugins.DirectCall || plugins.WpPhone || plugins.PhonePlugin || plugins.CallNumber;
     if (p) {
       try {
-        if (typeof p.call === 'function') { await p.call({ phone: clean, number: clean, name: name || clean, simSlot: settings.sim || 1 }); return; }
+        if (typeof p.call === 'function') { await p.call({ phone: clean, number: clean, name: name || clean, simSlot: useSim }); return; }
         if (typeof p.makeCall === 'function') { await p.makeCall({ phone: clean, number: clean, name: name || clean }); return; }
         if (typeof p.dial === 'function') { await p.dial({ phone: clean, number: clean, name: name || clean }); return; }
-      } catch (e) {}
+      } catch (e) { recordJsError('placeCall', e); }
     }
     if (settings.telFallback) {
       const a = document.createElement('a');
@@ -2276,10 +2197,325 @@
     showToast('Saved');
   }
   function openWA(num) { let n = String(num || '').replace(/\D/g, ''); if (n.length === 10) n = '91' + n; window.open('https://wa.me/' + n, '_blank'); }
-  function clearHistory() { if (confirm('Clear all call history?')) { history = []; saveAll(); renderRecents(); showToast('History cleared'); } }
-  function exportBackup() {
+  function cycleCallLimit() {
+    const opts = [0, 15, 30, 60];
+    const cur = opts.indexOf(Number(settings.callLimitMins || 0));
+    settings.callLimitMins = opts[(cur + 1) % opts.length];
+    saveSettingsOnly(); applySettings(); buzz();
+    showToast(settings.callLimitMins ? `Auto-End after ${settings.callLimitMins} min` : 'Auto-End Call Timer OFF');
+  }
+
+  function cycleLogRetention() {
+    const opts = [0, 30, 90, 180];
+    const cur = opts.indexOf(Number(settings.logRetentionDays || 0));
+    settings.logRetentionDays = opts[(cur + 1) % opts.length];
+    saveSettingsOnly(); applySettings(); buzz();
+    const pruned = pruneOldLogs();
+    showToast(settings.logRetentionDays ? `Keep ${settings.logRetentionDays} days${pruned ? ' • Cleaned ' + pruned : ''}` : 'Auto-Clean Logs OFF');
+  }
+
+  function pruneOldLogs() {
+    const days = Number(settings.logRetentionDays || 0);
+    if (!days || !history.length) return 0;
+    const cutoff = Date.now() - (days * 86400000);
+    const before = history.length;
+    history = history.filter(h => {
+      const ts = Number(h.date || 0);
+      return !ts || ts >= cutoff;
+    });
+    const removed = before - history.length;
+    if (removed > 0) {
+      saveHistoryOnly();
+      if (curTab === 'calls') renderRecents();
+    }
+    return removed;
+  }
+
+  async function exportCallLogCsv() {
+    buzz();
+    const csvEsc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const rows = ['Name,Number,Type,Duration(sec),Time'];
+    history.forEach(h => {
+      rows.push([csvEsc(h.name), csvEsc(h.number), csvEsc(h.type), csvEsc(h.duration || 0), csvEsc(h.time)].join(','));
+    });
+    const csvData = rows.join('\n');
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (p?.saveExportFile) {
+      try {
+        const res = await p.saveExportFile({ fileName: 'phone-call-log.csv', content: csvData, mimeType: 'text/csv' });
+        if (res?.saved) { showToast('Saved to ' + res.location); return; }
+      } catch (e) { recordJsError('exportCsv', e); }
+    }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ contacts, history, pins, blocked, speedDial, settings }, null, 2)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([csvData], { type: 'text/csv' }));
+    a.download = 'phone-call-log.csv';
+    a.click();
+    showToast('Call log CSV exported');
+  }
+
+  function fmtBytes(b) {
+    const n = Number(b || 0);
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
+
+  async function openRecordingsSheet() {
+    buzz();
+    document.getElementById('recordingsSheet').classList.add('open');
+    await refreshRecordingsList();
+  }
+
+  async function refreshRecordingsList() {
+    const el = document.getElementById('recordingsList');
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (!p?.listRecordings) {
+      el.innerHTML = '<div style="padding:18px 0;text-align:center;">Available inside Android APK build.</div>';
+      return;
+    }
+    try {
+      const res = await p.listRecordings();
+      const arr = res?.recordings || [];
+      if (!arr.length) {
+        el.innerHTML = '<div style="padding:20px 0;text-align:center;">No call recordings saved yet.</div>';
+        return;
+      }
+      el.innerHTML = arr.map(r => `
+        <div class="set-row" style="gap:8px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.name.replace(/\.m4a$/i, ''))}</div>
+            <div style="font-size:11.5px;color:var(--muted);">${esc(r.time)} • ${fmtBytes(r.sizeBytes)}</div>
+          </div>
+          <button class="def-btn" data-rec-act="play" data-rec="${esc(r.name)}" style="padding:6px 11px;background:${r.playing?'var(--accent)':'var(--surface-elev)'};color:${r.playing?'#FFF':'var(--text)'};">${r.playing ? '■ Stop' : '▶ Play'}</button>
+          <button class="def-btn" data-rec-act="del" data-rec="${esc(r.name)}" style="padding:6px 10px;background:rgba(255,59,48,0.14);color:var(--red);">✕</button>
+        </div>`).join('');
+    } catch (e) {
+      recordJsError('listRecordings', e);
+      el.innerHTML = '<div style="padding:18px 0;text-align:center;">Could not load recordings.</div>';
+    }
+  }
+
+  document.getElementById('recordingsList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-rec-act]');
+    if (!btn) return;
+    const name = btn.dataset.rec || '';
+    if (btn.dataset.recAct === 'play') togglePlayRec(name);
+    else if (btn.dataset.recAct === 'del') removeRec(name);
+  });
+
+  async function togglePlayRec(name) {
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (!p?.playRecording) return;
+    try {
+      await p.playRecording({ name });
+      await refreshRecordingsList();
+    } catch (e) {
+      recordJsError('playRecording', e);
+      showToast('Playback failed');
+    }
+  }
+
+  async function stopRecPlayback() {
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (p?.stopRecordingPlayback) {
+      try { await p.stopRecordingPlayback(); } catch (e) {}
+    }
+  }
+
+  async function removeRec(name) {
+    if (!confirm('Delete this recording?')) return;
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (!p?.deleteRecording) return;
+    try {
+      await p.deleteRecording({ name });
+      await refreshRecordingsList();
+      showToast('Recording deleted');
+    } catch (e) {}
+  }
+
+  async function fetchCombinedErrorLogs() {
+    const jsLogs = loadJsErrLogs();
+    let nativeLogs = [];
+    let appVersion = 'Web';
+    let versionCode = 0;
+    let deviceInfo = navigator.userAgent.slice(0, 90);
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (p?.getErrorLogs) {
+      try {
+        const res = await p.getErrorLogs();
+        appVersion = res?.appVersion || 'APK';
+        versionCode = Number(res?.versionCode || 0);
+        deviceInfo = res?.deviceInfo || deviceInfo;
+        if (res?.logsJson) {
+          const parsed = JSON.parse(res.logsJson);
+          if (Array.isArray(parsed)) nativeLogs = parsed.filter(x => x && typeof x === 'object' && x.msg);
+        }
+      } catch (e) {}
+    }
+    lastNativeErrMeta = { appVersion, versionCode, deviceInfo, logs: nativeLogs };
+    const merged = [...nativeLogs, ...jsLogs].sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+    return { appVersion, versionCode, deviceInfo, jsCount: jsLogs.length, nativeCount: nativeLogs.length, merged };
+  }
+
+  async function updateErrorBadge() {
+    try {
+      const el = document.getElementById('errLogBadge');
+      if (!el) return;
+      let total = loadJsErrLogs().length;
+      const p = window.Capacitor?.Plugins?.DirectCall;
+      if (p?.getErrorLogs) {
+        try {
+          const res = await p.getErrorLogs();
+          const parsed = res?.logsJson ? JSON.parse(res.logsJson) : [];
+          if (Array.isArray(parsed)) total += parsed.length;
+        } catch (e) {}
+      }
+      el.textContent = total > 0 ? `${total} ›` : '0 ›';
+      el.style.color = total > 0 ? 'var(--red)' : 'var(--muted)';
+    } catch (e) {}
+  }
+
+  function fmtErrTime(ts) {
+    try {
+      const d = new Date(Number(ts || Date.now()));
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ', ' +
+             d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function openErrorLogSheet() {
+    buzz();
+    document.getElementById('errorLogSheet').classList.add('open');
+    await refreshErrorLogSheet();
+  }
+
+  async function refreshErrorLogSheet() {
+    const metaEl = document.getElementById('errMetaTxt');
+    const listEl = document.getElementById('errorLogList');
+    const data = await fetchCombinedErrorLogs();
+    const verTxt = data.versionCode ? `v${data.appVersion} (build ${data.versionCode})` : `v${data.appVersion}`;
+    metaEl.textContent = `${verTxt} • ${data.deviceInfo} • ${data.merged.length} error(s)`;
+    const badgeEl = document.getElementById('errLogBadge');
+    if (badgeEl) {
+      badgeEl.textContent = data.merged.length > 0 ? `${data.merged.length} ›` : '0 ›';
+      badgeEl.style.color = data.merged.length > 0 ? 'var(--red)' : 'var(--muted)';
+    }
+    if (!data.merged.length) {
+      listEl.innerHTML = '<div style="padding:20px 0;text-align:center;color:var(--green);font-weight:600;">Koi error record nahi hua — sab smooth chal raha hai.</div>';
+      return;
+    }
+    listEl.innerHTML = data.merged.map(it => {
+      const isJava = it.source === 'JAVA';
+      const cntTxt = Number(it.count || 1) > 1 ? ` ×${Number(it.count)}` : '';
+      return `
+        <div style="padding:10px 0;border-bottom:1px solid var(--hairline);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="tag-pill ${isJava ? 'blk' : ''}">${isJava ? 'JAVA' : 'JS'}</span>
+              <span style="font-weight:700;color:var(--text);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.tag)}${esc(cntTxt)}</span>
+            </div>
+            <span style="font-size:10.5px;color:var(--muted);white-space:nowrap;">${esc(fmtErrTime(it.ts))}</span>
+          </div>
+          <div style="color:var(--text);font-family:monospace;font-size:11.5px;word-break:break-word;user-select:text;-webkit-user-select:text;">${esc(it.msg)}</div>
+          ${it.detail ? `<div style="color:var(--muted);font-family:monospace;font-size:10.5px;margin-top:2px;word-break:break-word;user-select:text;-webkit-user-select:text;">${esc(it.detail)}</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  async function buildErrorReportText() {
+    const data = await fetchCombinedErrorLogs();
+    const lines = [
+      '=== WP PHONE ERROR REPORT ===',
+      `App: v${data.appVersion}${data.versionCode ? ' (build ' + data.versionCode + ')' : ''}`,
+      `Device: ${data.deviceInfo}`,
+      `UI Mode: ${UI_MODES[settings.uiMode]?.name || settings.uiMode}`,
+      `Total Errors: ${data.merged.length} (JAVA: ${data.nativeCount}, JS: ${data.jsCount})`,
+      `Generated: ${new Date().toISOString()}`,
+      ''
+    ];
+    if (!data.merged.length) {
+      lines.push('No errors logged.');
+    } else {
+      data.merged.forEach((it, idx) => {
+        const cnt = Number(it.count || 1) > 1 ? ` x${it.count}` : '';
+        lines.push(`${idx + 1}. [${it.source || 'JS'}] ${it.tag}${cnt} @ ${fmtErrTime(it.ts)}`);
+        lines.push(`   ${it.msg}`);
+        if (it.detail) lines.push(`   -> ${it.detail}`);
+      });
+    }
+    return lines.join('\n');
+  }
+
+  async function copyErrorReport() {
+    buzz();
+    const txt = await buildErrorReportText();
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(txt);
+        showToast('Error report copied');
+        return;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Error report copied');
+    } catch (e) {
+      showToast('Copy failed — use Save .TXT');
+    }
+  }
+
+  async function exportErrorReport() {
+    buzz();
+    const txt = await buildErrorReportText();
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (p?.saveExportFile) {
+      try {
+        const res = await p.saveExportFile({ fileName: 'phone-error-report.txt', content: txt, mimeType: 'text/plain' });
+        if (res?.saved) { showToast('Saved to ' + res.location); return; }
+      } catch (e) {}
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+    a.download = 'phone-error-report.txt';
+    a.click();
+    showToast('Error report saved');
+  }
+
+  async function clearAllErrorLogs() {
+    if (!confirm('Clear all saved error logs?')) return;
+    buzz();
+    try { localStorage.removeItem(ERR_STORE_KEY); } catch (e) {}
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (p?.clearErrorLogs) {
+      try { await p.clearErrorLogs(); } catch (e) {}
+    }
+    await refreshErrorLogSheet();
+    showToast('Error logs cleared');
+  }
+
+    function clearHistory() { if (confirm('Clear all call history?')) { history = []; saveAll(); renderRecents(); showToast('History cleared'); } }
+  async function exportBackup() {
+    buzz();
+    const payload = JSON.stringify({ version: 4, exportedAt: Date.now(), contacts, history, pins, blocked, speedDial, simMemory, settings }, null, 2);
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (p?.saveExportFile) {
+      try {
+        const res = await p.saveExportFile({ fileName: 'phone-ultra-backup.json', content: payload, mimeType: 'application/json' });
+        if (res?.saved) { showToast('Backup saved: ' + res.location); return; }
+      } catch (e) { recordJsError('exportBackup', e); }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
     a.download = 'phone-ultra-backup.json';
     a.click();
     showToast('Backup exported');
@@ -2313,7 +2549,25 @@
         if (f.name.toLowerCase().endsWith('.json')) {
           const d = JSON.parse(raw);
           const added = mergeContacts(Array.isArray(d) ? d : (d.contacts || []));
-          showToast(`Imported (+${added} new)`);
+          let extras = 0;
+          if (d && !Array.isArray(d)) {
+            if (Array.isArray(d.pins)) {
+              const pSeen = new Set(pins.map(normKey));
+              d.pins.forEach(p => { const k = normKey(p); if (k && !pSeen.has(k)) { pins.push(p); pSeen.add(k); extras++; } });
+            }
+            if (Array.isArray(d.blocked)) {
+              const bSeen = new Set(blocked.map(normKey));
+              d.blocked.forEach(b => { const k = normKey(b); if (k && !bSeen.has(k)) { blocked.push(b); bSeen.add(k); extras++; } });
+            }
+            if (d.speedDial && typeof d.speedDial === 'object') {
+              Object.keys(d.speedDial).forEach(k => { if (/^[2-9]$/.test(k) && !speedDial[k]) { speedDial[k] = d.speedDial[k]; extras++; } });
+            }
+            if (d.simMemory && typeof d.simMemory === 'object') {
+              Object.keys(d.simMemory).forEach(k => { if (!simMemory[k] && (d.simMemory[k] === 1 || d.simMemory[k] === 2)) { simMemory[k] = d.simMemory[k]; extras++; } });
+            }
+            if (extras > 0) { saveAll(); renderPins(); renderBlocked(); }
+          }
+          showToast(`Restored (+${added} contacts${extras ? ', +' + extras + ' prefs' : ''})`);
         } else {
           const out = [];
           raw.split(/BEGIN:VCARD/i).forEach(card => {
@@ -2325,7 +2579,7 @@
           const added = mergeContacts(out);
           showToast(`Synced ${out.length} (+${added} new)`);
         }
-      } catch (err) { showToast('Invalid file'); }
+      } catch (err) { recordJsError('importFile', err); showToast('Invalid file'); }
     };
     r.readAsText(f);
   }
@@ -2342,7 +2596,7 @@
       try {
         const res = await p.getContacts();
         if (res?.contacts?.length) { mergeContacts(res.contacts); ok = true; }
-      } catch(e) {}
+      } catch(e) { recordJsError('syncContacts', e); }
     }
     const logFn = p?.getCallLog || p?.getCallLogs;
     if (logFn) {
@@ -2355,7 +2609,7 @@
           if (curTab === 'calls') renderRecents();
           ok = true;
         }
-      } catch(e) {}
+      } catch(e) { recordJsError('syncCallLog', e); }
     }
     if (!silent) showToast(ok ? 'Synced successfully' : 'Use Import .VCF in Contacts');
     } finally {
@@ -2546,6 +2800,16 @@
         }
       } catch (e) {}
     }
+    if (settings.smartRedialAssist && p.popLastCallMeta) {
+      try {
+        const meta = await p.popLastCallMeta();
+        if (meta && meta.wasOutgoing && meta.number && meta.durationSec >= 0 && meta.durationSec <= 4 && (Date.now() - Number(meta.ts || 0)) < 45000) {
+          dialNum = String(meta.number);
+          syncDial();
+          showToast(`Short drop: ${meta.name || meta.number} • Hold Keypad to redial`);
+        }
+      } catch (e) {}
+    }
   }
 
   /* ===== AUTO DAY -> SHAAM -> NIGHT BY REAL TIME ===== */
@@ -2587,7 +2851,7 @@
   }
 
   /* ===== ZERO-CLUTTER GESTURES ON EXISTING BUTTONS ===== */
-  let wasPadLong = false, wasSearchLong = false;
+  let wasPadLong = false, wasSearchLong = false, wasContactsLong = false, wasSimLong = false, wasCallBtnLong = false, wasOrbLong = false, wasFltAllLong = false, wasFltMisLong = false;
   (() => {
     // 1. Double-tap Calls Dock -> Toggle Missed Calls filter
     const dCalls = document.getElementById('dockCalls');
@@ -2661,14 +2925,196 @@
         lastInpTap = now;
       }
     });
+
+    // 5. Dial Input Swipe Left -> Quick Backspace 1 digit
+    let diSx = 0, diSy = 0;
+    dInp.addEventListener('pointerdown', (e) => { diSx = e.clientX; diSy = e.clientY; }, { passive: true });
+    dInp.addEventListener('pointerup', (e) => {
+      if (!dialNum) return;
+      const dx = e.clientX - diSx, dy = e.clientY - diSy;
+      if (dx < -42 && Math.abs(dy) < 28) delDigit();
+    }, { passive: true });
+
+    // 6. Top Title Tap -> Scroll to Top | Long-Press -> Today's Call Stats Toast
+    const tTitle = document.getElementById('topTitle');
+    const stageEl = document.querySelector('.stage');
+    let ttHold = null, ttLong = false;
+    tTitle.style.cursor = 'pointer';
+    tTitle.addEventListener('pointerdown', () => {
+      ttLong = false;
+      clearTimeout(ttHold);
+      ttHold = setTimeout(() => {
+        ttLong = true;
+        const todays = history.filter(isCallToday);
+        const oC = todays.filter(x => x.type === 'outgoing').length;
+        const iC = todays.filter(x => x.type === 'incoming').length;
+        const mC = todays.filter(x => x.type === 'missed').length;
+        const tSec = todays.reduce((a, b) => a + (Number(b.duration) || 0), 0);
+        buzz();
+        showToast(`Today: ${oC} Out • ${iC} In • ${mC} Miss${tSec ? ' • ' + fmtDur(tSec) : ''}`);
+      }, 500);
+    });
+    const clrTT = () => clearTimeout(ttHold);
+    tTitle.addEventListener('pointerup', () => {
+      clearTimeout(ttHold);
+      if (!ttLong && stageEl) stageEl.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    tTitle.addEventListener('pointercancel', clrTT);
+    tTitle.addEventListener('pointerleave', clrTT);
+
+    // 7. All Filter Pill Long-Press -> Toggle Today Only Calls View (with click guard)
+    const fAll = document.getElementById('fltAll');
+    let fAllHold = null;
+    fAll.addEventListener('pointerdown', () => {
+      wasFltAllLong = false;
+      clearTimeout(fAllHold);
+      fAllHold = setTimeout(() => {
+        wasFltAllLong = true;
+        todayOnly = !todayOnly;
+        dirtyRecents = true;
+        buzz();
+        renderRecents();
+        showToast(todayOnly ? 'Today only calls' : 'All dates shown');
+      }, 500);
+    });
+    const clrFAll = () => { clearTimeout(fAllHold); setTimeout(() => { wasFltAllLong = false; }, 120); };
+    ['pointerup','pointercancel','pointerleave'].forEach(ev => fAll.addEventListener(ev, clrFAll));
+
+    // 8. Missed Filter Pill Long-Press -> Mark Missed Seen (with click guard)
+    const fMis = document.getElementById('fltMissed');
+    let fMisHold = null;
+    fMis.addEventListener('pointerdown', () => {
+      wasFltMisLong = false;
+      clearTimeout(fMisHold);
+      fMisHold = setTimeout(() => {
+        wasFltMisLong = true;
+        const latestMissedTs = history.reduce((mx, x) => x.type === 'missed' ? Math.max(mx, Number(x.date) || Number(x.id) || 0) : mx, Date.now());
+        settings.missedSeenTs = Math.max(Date.now(), latestMissedTs);
+        saveSettingsOnly();
+        dirtyRecents = true;
+        buzz();
+        renderRecents();
+        showToast('Missed badge cleared');
+      }, 500);
+    });
+    const clrFMis = () => { clearTimeout(fMisHold); setTimeout(() => { wasFltMisLong = false; }, 120); };
+    ['pointerup','pointercancel','pointerleave'].forEach(ev => fMis.addEventListener(ev, clrFMis));
+
+    // 9. Contacts Dock Long-Press -> Open Speed Dial (2-9) Sheet directly
+    const dCon = document.getElementById('dockContacts');
+    let conHold = null;
+    dCon.addEventListener('pointerdown', () => {
+      wasContactsLong = false;
+      clearTimeout(conHold);
+      conHold = setTimeout(() => {
+        wasContactsLong = true;
+        buzz();
+        openSpeedDialSheet();
+      }, 520);
+    });
+    const clrConH = () => { clearTimeout(conHold); setTimeout(() => { wasContactsLong = false; }, 120); };
+    dCon.addEventListener('pointerup', clrConH);
+    dCon.addEventListener('pointercancel', clrConH);
+    dCon.addEventListener('pointerleave', clrConH);
+
+    // 10. Row Call Orb Long-Press -> Alternate SIM Call (delegated across Calls & Contacts)
+    let orbRowHold = null;
+    stageEl.addEventListener('pointerdown', (e) => {
+      const orb = e.target.closest('.call-orb[data-num]');
+      if (!orb) return;
+      wasOrbLong = false;
+      clearTimeout(orbRowHold);
+      orbRowHold = setTimeout(() => {
+        wasOrbLong = true;
+        const altSim = settings.sim === 1 ? 2 : 1;
+        buzz();
+        showToast('Calling via SIM ' + altSim);
+        placeCall(orb.dataset.num, orb.dataset.name, altSim);
+      }, 520);
+    }, { passive: true });
+    const clrOrbRow = () => { clearTimeout(orbRowHold); setTimeout(() => { wasOrbLong = false; }, 120); };
+    stageEl.addEventListener('pointerup', clrOrbRow, { passive: true });
+    stageEl.addEventListener('pointercancel', clrOrbRow, { passive: true });
+    stageEl.addEventListener('pointerleave', clrOrbRow, { passive: true });
+
+    // 11. Keypad Green Call Button Long-Press -> Dial via Alternate SIM
+    const pCallBtn = document.getElementById('btnPadCall');
+    let pcHold = null;
+    pCallBtn.addEventListener('pointerdown', () => {
+      wasCallBtnLong = false;
+      clearTimeout(pcHold);
+      pcHold = setTimeout(() => {
+        wasCallBtnLong = true;
+        const altSim = settings.sim === 1 ? 2 : 1;
+        buzz();
+        showToast('Calling via SIM ' + altSim);
+        callFromKeypad(altSim);
+      }, 520);
+    });
+    const clrPcH = () => { clearTimeout(pcHold); setTimeout(() => { wasCallBtnLong = false; }, 120); };
+    pCallBtn.addEventListener('pointerup', clrPcH);
+    pCallBtn.addEventListener('pointercancel', clrPcH);
+    pCallBtn.addEventListener('pointerleave', clrPcH);
+
+    // 12. SIM Pill Long-Press -> Toggle +91 prefix (if typed) OR Callback Last Missed (if empty)
+    const sBtn = document.getElementById('simBtn');
+    let simHold = null;
+    sBtn.addEventListener('pointerdown', () => {
+      wasSimLong = false;
+      clearTimeout(simHold);
+      simHold = setTimeout(() => {
+        wasSimLong = true;
+        buzz();
+        if (dialNum) {
+          if (dialNum.startsWith('+91')) dialNum = dialNum.slice(3);
+          else if (dialNum.startsWith('91') && dialNum.length > 10) dialNum = dialNum.slice(2);
+          else dialNum = '+91' + dialNum;
+          syncDial();
+          showToast(dialNum.startsWith('+91') ? '+91 added' : '+91 removed');
+        } else {
+          const lastMiss = history.find(x => x.type === 'missed');
+          if (lastMiss) {
+            showToast('Calling back ' + (lastMiss.name || lastMiss.number));
+            placeCall(lastMiss.number, lastMiss.name);
+          } else {
+            showToast('No missed calls');
+          }
+        }
+      }, 500);
+    });
+    const clrSimH = () => { clearTimeout(simHold); setTimeout(() => { wasSimLong = false; }, 120); };
+    sBtn.addEventListener('pointerup', clrSimH);
+    sBtn.addEventListener('pointercancel', clrSimH);
+    sBtn.addEventListener('pointerleave', clrSimH);
+
+    // 13. Left-Edge Swipe Right on Profile & Search Overlay -> Smooth Close Back
+    function attachEdgeBack(elId, closeFn) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      let ex = 0, ey = 0, armed = false;
+      el.addEventListener('pointerdown', (e) => {
+        armed = e.clientX < 34;
+        ex = e.clientX; ey = e.clientY;
+      }, { passive: true });
+      el.addEventListener('pointerup', (e) => {
+        if (!armed) return;
+        armed = false;
+        if (e.clientX - ex > 72 && Math.abs(e.clientY - ey) < 55) closeFn();
+      }, { passive: true });
+    }
+    attachEdgeBack('profileOverlay', closeProfile);
+    attachEdgeBack('searchOverlay', closeSearchOverlay);
   })();
 
   rebuildIndex();
   applySettings();
   applyAutoSkyByTime();
   syncNativePrefs();
+  pruneOldLogs();
   renderPins();
   renderRecents();
+  setTimeout(checkMissedCallNudge, 1400);
+  setTimeout(updateErrorBadge, 900);
   renderContacts();
   renderBlocked();
   if (window.Capacitor?.Plugins?.DirectCall?.requestNotificationPermission) {
@@ -2682,6 +3128,7 @@
       clearTimeout(resumeSyncTimer);
       resumeSyncTimer = setTimeout(() => {
         syncInCallNotesAndStatus();
+        checkMissedCallNudge();
         if (settings.autosync) oneTapSyncAll(true);
       }, 420);
     }
