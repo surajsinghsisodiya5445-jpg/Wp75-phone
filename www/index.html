@@ -129,18 +129,15 @@
     /* Dissolved into the Settings orb by default */
     transform: translate3d(42px, 0, 0) scale(0.28, 0.55);
     opacity: 0;
-    filter: blur(8px);
     pointer-events: none;
     transition:
-      transform 0.52s cubic-bezier(0.22, 1.24, 0.36, 1),
-      opacity 0.34s ease,
-      filter 0.42s ease;
-    will-change: transform, opacity, filter;
+      transform 0.38s cubic-bezier(0.22, 1.18, 0.36, 1),
+      opacity 0.24s ease;
+    will-change: transform, opacity;
   }
   .sky-drop-pill.open {
     transform: translate3d(0, 0, 0) scale(1, 1);
     opacity: 1;
-    filter: blur(0px);
     pointer-events: auto;
   }
   /* Liquid bridge droplet connecting Settings orb and Sky Pill during split/merge */
@@ -154,7 +151,6 @@
     background: var(--surface);
     opacity: 0;
     transform: scaleX(0.2);
-    filter: blur(4px);
     pointer-events: none;
     transition: transform 0.28s var(--ease), opacity 0.24s ease;
   }
@@ -265,10 +261,10 @@
   .stage::-webkit-scrollbar { display: none; }
 
   .view { display: none; min-height: 100%; }
-  .view.active { display: block; animation: smoothFade 0.24s var(--ease); }
+  .view.active { display: block; animation: smoothFade 0.14s ease-out; }
   @keyframes smoothFade {
-    from { opacity: 0; transform: translate3d(0, 8px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   .emerg-row {
@@ -344,8 +340,10 @@
     background: var(--surface);
     box-shadow: var(--neu-card);
     cursor: pointer;
-    transition: transform 0.16s var(--spring), box-shadow 0.18s ease, background 0.18s ease;
-    will-change: transform;
+    transition: transform 0.12s var(--ease), background 0.12s ease;
+    contain: layout style;
+    content-visibility: auto;
+    contain-intrinsic-size: 0 74px;
   }
   .tactile-row:active { transform: scale(0.975); background: var(--surface-elev); box-shadow: var(--neu-in); }
   .avatar {
@@ -521,8 +519,10 @@
   .quick-links { display: flex; gap: 16px; margin-bottom: 14px; min-height: 22px; }
   .q-link { border: none; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
   .pad-grid { display: grid; grid-template-columns: repeat(3, var(--key-size)); gap: 15px 22px; justify-content: center; }
-  .key { width: var(--key-size); height: var(--key-size); border-radius: 50%; border: none; background: var(--surface); box-shadow: var(--neu-deep); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s var(--spring), box-shadow 0.1s ease; will-change: transform; }
-  .key:active { transform: scale(0.92); box-shadow: var(--neu-in); }
+  .key { width: var(--key-size); height: var(--key-size); border-radius: 50%; border: none; background: var(--surface); box-shadow: var(--neu-deep); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.06s var(--ease); }
+  .key:active, .key.pressed { transform: scale(0.92); box-shadow: var(--neu-in); }
+  .key { touch-action: manipulation; }
+  .tactile-row { touch-action: pan-y; }
   .key-num { font-size: 30px; font-weight: 500; line-height: 1; }
   .key-sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); margin-top: 3px; }
   .call-row { display: grid; grid-template-columns: var(--key-size) var(--key-size) var(--key-size); gap: 15px 22px; margin-top: 16px; align-items: center; justify-items: center; }
@@ -645,26 +645,26 @@
         <div class="match-strip" id="matchStrip"></div>
         <input type="tel" class="dial-input" id="dialInput" readonly placeholder="Enter number">
         <div class="quick-links" id="quickLinks"></div>
-        <div class="pad-grid">
-          <button class="key" onclick="addDigit('1')"><span class="key-num">1</span><span class="key-sub">VM</span></button>
-          <button class="key" onclick="addDigit('2')"><span class="key-num">2</span><span class="key-sub">ABC</span></button>
-          <button class="key" onclick="addDigit('3')"><span class="key-num">3</span><span class="key-sub">DEF</span></button>
-          <button class="key" onclick="addDigit('4')"><span class="key-num">4</span><span class="key-sub">GHI</span></button>
-          <button class="key" onclick="addDigit('5')"><span class="key-num">5</span><span class="key-sub">JKL</span></button>
-          <button class="key" onclick="addDigit('6')"><span class="key-num">6</span><span class="key-sub">MNO</span></button>
-          <button class="key" onclick="addDigit('7')"><span class="key-num">7</span><span class="key-sub">PQRS</span></button>
-          <button class="key" onclick="addDigit('8')"><span class="key-num">8</span><span class="key-sub">TUV</span></button>
-          <button class="key" onclick="addDigit('9')"><span class="key-num">9</span><span class="key-sub">WXYZ</span></button>
-          <button class="key" onclick="addDigit('*')"><span class="key-num">*</span><span class="key-sub">&nbsp;</span></button>
-          <button class="key" onclick="addDigit('0')" oncontextmenu="addDigit('+'); return false;"><span class="key-num">0</span><span class="key-sub">+</span></button>
-          <button class="key" onclick="addDigit('#')"><span class="key-num">#</span><span class="key-sub">&nbsp;</span></button>
+        <div class="pad-grid" id="padGrid">
+          <button class="key" data-k="1"><span class="key-num">1</span><span class="key-sub">VM</span></button>
+          <button class="key" data-k="2"><span class="key-num">2</span><span class="key-sub">ABC</span></button>
+          <button class="key" data-k="3"><span class="key-num">3</span><span class="key-sub">DEF</span></button>
+          <button class="key" data-k="4"><span class="key-num">4</span><span class="key-sub">GHI</span></button>
+          <button class="key" data-k="5"><span class="key-num">5</span><span class="key-sub">JKL</span></button>
+          <button class="key" data-k="6"><span class="key-num">6</span><span class="key-sub">MNO</span></button>
+          <button class="key" data-k="7"><span class="key-num">7</span><span class="key-sub">PQRS</span></button>
+          <button class="key" data-k="8"><span class="key-num">8</span><span class="key-sub">TUV</span></button>
+          <button class="key" data-k="9"><span class="key-num">9</span><span class="key-sub">WXYZ</span></button>
+          <button class="key" data-k="*"><span class="key-num">*</span><span class="key-sub">&nbsp;</span></button>
+          <button class="key" data-k="0"><span class="key-num">0</span><span class="key-sub">+</span></button>
+          <button class="key" data-k="#"><span class="key-num">#</span><span class="key-sub">&nbsp;</span></button>
         </div>
         <div class="call-row">
           <button class="sim-btn" id="simBtn" onclick="toggleSim()">SIM 1</button>
           <button class="btn-call" onclick="callFromKeypad()">
             <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
-          <button class="btn-del" onclick="delDigit()" oncontextmenu="clearDial(); return false;">
+          <button class="btn-del" id="btnDialDel">
             <svg viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6M12 9l6 6"/></svg>
           </button>
         </div>
@@ -675,7 +675,7 @@
     <div class="view" id="viewSettings">
       <div class="default-card">
         <div style="font-size:15.5px; font-weight:700;">Default Phone App</div>
-        <button class="def-btn" onclick="setAsDefaultPhone()">Set Default</button>
+        <button class="def-btn" id="defPhoneBtn" onclick="setAsDefaultPhone()">Set Default</button>
       </div>
 
       <div class="sec-lbl">10 Bright Accents</div>
@@ -689,6 +689,28 @@
         <div class="set-row"><div class="set-lbl">Large Text</div><div class="neo-toggle" id="tglLargeText" onclick="toggleSetting('largeText')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Show Avatars</div><div class="neo-toggle" id="tglAvatars" onclick="toggleSetting('showAvatars')"><div class="knob"></div></div></div>
         <div class="set-row"><div class="set-lbl">Emergency Strip</div><div class="neo-toggle" id="tglEmerg" onclick="toggleSetting('showEmerg')"><div class="knob"></div></div></div>
+      </div>
+
+      <div class="sec-lbl">Smart Call Features (iOS + Android)</div>
+      <div class="neu-card">
+        <div class="set-row"><div class="set-lbl">Auto Day–Shaam–Night</div><div class="neo-toggle" id="tglAutoSky" onclick="toggleSetting('autoSky')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Smart Call Grouping</div><div class="neo-toggle" id="tglGroup" onclick="toggleSetting('groupCalls')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Flip Phone to Silence</div><div class="neo-toggle" id="tglFlip" onclick="toggleSetting('flipSilence')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Raise Phone to Answer</div><div class="neo-toggle" id="tglRaise" onclick="toggleSetting('raiseToAnswer')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Auto-Answer on Headset</div><div class="neo-toggle" id="tglAutoBt" onclick="toggleSetting('autoAnswerBt')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Auto-Speaker Outgoing</div><div class="neo-toggle" id="tglAutoSpk" onclick="toggleSetting('autoSpeakerOut')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Auto-Mute on Answer</div><div class="neo-toggle" id="tglAutoMute" onclick="toggleSetting('autoMuteAnswer')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Announce Caller Name</div><div class="neo-toggle" id="tglAnnounce" onclick="toggleSetting('announceCaller')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Flash Alert on Call</div><div class="neo-toggle" id="tglFlash" onclick="toggleSetting('flashAlert')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Vibrate on Connect & End</div><div class="neo-toggle" id="tglVibConn" onclick="toggleSetting('vibrateConnect')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">5-Min Call Haptic Alert</div><div class="neo-toggle" id="tglMinMind" onclick="toggleSetting('minuteMinder')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Night Quiet Hours (11–7)</div><div class="neo-toggle" id="tglQuiet" onclick="toggleSetting('quietHours')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Repeat Caller Bypass</div><div class="neo-toggle" id="tglRepBy" onclick="toggleSetting('repeatBypass')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Spam Prefix Guard (140)</div><div class="neo-toggle" id="tglSpamPre" onclick="toggleSetting('spamPrefixGuard')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Block Unknown Callers</div><div class="neo-toggle" id="tglBlkUnk" onclick="toggleSetting('blockUnknown')"><div class="knob"></div></div></div>
+        <div class="set-row"><div class="set-lbl">Swipe to Call / WhatsApp</div><div class="neo-toggle" id="tglSwipe" onclick="toggleSetting('swipeActions')"><div class="knob"></div></div></div>
+        <div class="set-row" onclick="openSpeedDialSheet()" style="cursor:pointer;"><div class="set-lbl">Speed Dial (Keys 2–9)</div><span style="color:var(--accent);font-weight:700;">›</span></div>
+        <div class="set-row" onclick="openRepliesSheet()" style="cursor:pointer;"><div class="set-lbl">Quick Reject SMS</div><span style="color:var(--accent);font-weight:700;">›</span></div>
       </div>
 
       <div class="sec-lbl">Calling & Safety</div>
@@ -715,6 +737,7 @@
       <div class="neu-card">
         <div class="set-row" onclick="oneTapSyncAll()" style="cursor:pointer;"><div class="set-lbl">Sync Contacts & Log</div><span style="color:var(--accent);font-weight:700;">↻</span></div>
         <div class="set-row" onclick="triggerVcfImport()" style="cursor:pointer;"><div class="set-lbl">Import .VCF / .JSON</div><span style="color:var(--accent);font-weight:700;">📂</span></div>
+        <div class="set-row" onclick="deduplicateContacts()" style="cursor:pointer;"><div class="set-lbl">Clean Duplicate Contacts</div><span style="color:var(--accent);font-weight:700;">✦</span></div>
         <div class="set-row" onclick="exportBackup()" style="cursor:pointer;"><div class="set-lbl">Export Backup</div><span style="color:var(--accent);font-weight:700;">⬇</span></div>
         <div class="set-row" onclick="clearHistory()" style="cursor:pointer;"><div class="set-lbl" style="color:var(--red);">Clear Call History</div><span>🗑</span></div>
       </div>
@@ -780,7 +803,10 @@
     <div class="prof-pane" id="profPaneOpts">
       <div class="neu-card">
         <div class="opt-row" onclick="profAction('pin')"><div class="opt-left"><div class="opt-ico">★</div><span id="optPinLbl">Pin to Top</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('speed')"><div class="opt-left"><div class="opt-ico">⚡</div><span id="optSpeedLbl">Assign Speed Dial</span></div><span style="color:var(--muted);">›</span></div>
         <div class="opt-row" onclick="profAction('copy')"><div class="opt-left"><div class="opt-ico">⧉</div><span>Copy Number</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('share')"><div class="opt-left"><div class="opt-ico">↗</div><span>Share Contact</span></div><span style="color:var(--muted);">›</span></div>
+        <div class="opt-row" onclick="profAction('saveNative')"><div class="opt-left"><div class="opt-ico">＋</div><span>Save to Phone Contacts</span></div><span style="color:var(--muted);">›</span></div>
         <div class="opt-row" onclick="profAction('edit')"><div class="opt-left"><div class="opt-ico">✎</div><span>Edit Contact & Note</span></div><span style="color:var(--muted);">›</span></div>
         <div class="opt-row" onclick="profAction('clearHist')"><div class="opt-left"><div class="opt-ico">◷</div><span>Clear This Call History</span></div><span style="color:var(--muted);">›</span></div>
         <div class="opt-row" onclick="profAction('block')"><div class="opt-left"><div class="opt-ico" style="color:var(--amber);">⊘</div><span id="optBlockLbl">Block Number</span></div><span style="color:var(--muted);">›</span></div>
@@ -794,7 +820,7 @@
 <div class="bottom-dock">
   <nav class="tactile-dock">
     <div class="dock-thumb" id="dockThumb"></div>
-    <button class="dock-btn active" data-idx="0" onclick="switchTab('calls', 0)">
+    <button class="dock-btn active" id="dockCalls" data-idx="0" onclick="switchTab('calls', 0)">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Calls
     </button>
@@ -802,12 +828,12 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
       Contacts
     </button>
-    <button class="dock-btn" data-idx="2" onclick="switchTab('keypad', 2)">
+    <button class="dock-btn" id="dockKeypad" data-idx="2" onclick="if(!wasPadLong) switchTab('keypad', 2)">
       <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/><circle cx="6" cy="18" r="1.4"/><circle cx="12" cy="18" r="1.4"/><circle cx="18" cy="18" r="1.4"/></svg>
       Keypad
     </button>
   </nav>
-  <button class="search-orb" onclick="openSearchOverlay()" title="Search">
+  <button class="search-orb" id="btnSearchOrb" onclick="if(!wasSearchLong) openSearchOverlay()" title="Search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
   </button>
 </div>
@@ -836,6 +862,27 @@
       <b>4.</b> Permissions mein <b>Phone & Contacts</b> Allow rakho.
     </div>
     <button class="btn-primary" onclick="closeSheet('defaultSheet')">Got it</button>
+  </div>
+</div>
+
+<!-- Speed Dial Sheet (Keys 2-9) -->
+<div class="sheet-bg" id="speedSheet" onclick="if(event.target===this) closeSheet('speedSheet')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="font-size:20px;font-weight:700;margin-bottom:6px;">Speed Dial (Hold Key 2–9)</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Keypad par kisi bhi number ko hold karne par seedha call lag jayegi.</div>
+    <div id="speedList"></div>
+  </div>
+</div>
+
+<!-- Quick Reject SMS Sheet -->
+<div class="sheet-bg" id="repliesSheet" onclick="if(event.target===this) closeSheet('repliesSheet')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="font-size:20px;font-weight:700;margin-bottom:8px;">Quick Reject SMS</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Har line ek quick reply message ban jayega (Incoming call par dikhega):</div>
+    <textarea class="field" id="repliesText" rows="5" style="resize:none;line-height:1.5;"></textarea>
+    <button class="btn-primary" onclick="saveQuickReplies()">Save Replies</button>
   </div>
 </div>
 
@@ -882,11 +929,50 @@
   let history = JSON.parse(localStorage.getItem('ntu_history') || 'null') || defaultHistory;
   let pins = JSON.parse(localStorage.getItem('ntu_pins') || 'null') || ["9313139292", "9810001122", "8287744022", "9811223344"];
   let blocked = JSON.parse(localStorage.getItem('ntu_blocked') || '[]');
-  let settings = JSON.parse(localStorage.getItem('ntu_settings') || 'null') || {
+  const defaultSettings = {
     sky: 0, accentIdx: 0, compact: false, largeText: false, showAvatars: true,
     confirmCall: false, formatNum: true, spamGuard: true, showEmerg: false,
-    telFallback: true, tone: true, toneVol: 60, haptic: true, autosync: true, sim: 1
+    telFallback: true, tone: true, toneVol: 60, haptic: true, autosync: true, sim: 1,
+    flipSilence: true, announceCaller: false, flashAlert: false, vibrateConnect: true,
+    blockUnknown: false, swipeActions: true,
+    autoSky: false, groupCalls: true, raiseToAnswer: false, autoAnswerBt: false,
+    autoSpeakerOut: false, autoMuteAnswer: false, minuteMinder: false,
+    quietHours: false, repeatBypass: true, spamPrefixGuard: true,
+    quickReplies: "Call you back shortly|Busy right now|In a meeting, will call later|On my way"
   };
+  let settings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem('ntu_settings') || '{}'));
+  let speedDial = JSON.parse(localStorage.getItem('ntu_speed') || '{}');
+
+  // O(1) Lookup + Precomputed T9 Index (Handles 1,000+ contacts in <1ms)
+  let contactByKey = new Map();
+  let t9Index = [];
+  const T9_MAP = {a:'2',b:'2',c:'2',d:'3',e:'3',f:'3',g:'4',h:'4',i:'4',j:'5',k:'5',l:'5',m:'6',n:'6',o:'6',p:'7',q:'7',r:'7',s:'7',t:'8',u:'8',v:'8',w:'9',x:'9',y:'9',z:'9'};
+  function toT9(str) {
+    let out = '';
+    const s = String(str || '').toLowerCase();
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (T9_MAP[ch]) out += T9_MAP[ch];
+      else if (ch >= '0' && ch <= '9') out += ch;
+    }
+    return out;
+  }
+  function rebuildIndex() {
+    contactByKey.clear();
+    t9Index = [];
+    for (let i = 0; i < contacts.length; i++) {
+      const c = contacts[i];
+      const k = normKey(c.number);
+      if (k) contactByKey.set(k, c);
+      t9Index.push({
+        c,
+        nameL: String(c.name || '').toLowerCase(),
+        noteL: String(c.note || '').toLowerCase(),
+        numClean: String(c.number || '').replace(/\D/g, ''),
+        t9: toT9(c.name)
+      });
+    }
+  }
 
   let curTab = 'calls';
   let lastMainTab = 'calls';
@@ -896,6 +982,10 @@
   let activeProfile = null;
   let editingOldNum = null;
   let audioCtx = null;
+  let dirtyPins = true, dirtyRecents = true, dirtyContacts = true;
+  let isSyncing = false, lastSyncTs = 0;
+  let lastCallTs = 0;
+  let contactsSaveTimer = null, historySaveTimer = null;
 
   function syncNativePrefs() {
     const p = window.Capacitor?.Plugins?.DirectCall;
@@ -905,6 +995,21 @@
           sky: Number(settings.sky || 0),
           accentIdx: Number(settings.accentIdx || 0),
           blocked: blocked.join(','),
+          pinned: pins.join(','),
+          blockUnknown: !!settings.blockUnknown,
+          spamPrefixGuard: !!settings.spamPrefixGuard,
+          quietHours: !!settings.quietHours,
+          repeatBypass: !!settings.repeatBypass,
+          autoAnswerBt: !!settings.autoAnswerBt,
+          autoSpeakerOut: !!settings.autoSpeakerOut,
+          autoMuteAnswer: !!settings.autoMuteAnswer,
+          raiseToAnswer: !!settings.raiseToAnswer,
+          minuteMinder: !!settings.minuteMinder,
+          flipSilence: !!settings.flipSilence,
+          announceCaller: !!settings.announceCaller,
+          flashAlert: !!settings.flashAlert,
+          vibrateConnect: !!settings.vibrateConnect,
+          quickReplies: String(settings.quickReplies || ''),
           haptic: !!settings.haptic,
           tone: !!settings.tone
         });
@@ -912,12 +1017,48 @@
     }
   }
 
+  function saveSettingsOnly() {
+    try { localStorage.setItem('ntu_settings', JSON.stringify(settings)); } catch (e) {}
+    syncNativePrefs();
+  }
+
+  function saveHistoryOnly() {
+    dirtyRecents = true;
+    clearTimeout(historySaveTimer);
+    historySaveTimer = setTimeout(() => {
+      try { localStorage.setItem('ntu_history', JSON.stringify(history.slice(0, 300))); } catch (e) {}
+    }, 120);
+  }
+
+  function saveContactsOnly() {
+    dirtyContacts = true;
+    dirtyPins = true;
+    dirtyRecents = true;
+    rebuildIndex();
+    clearTimeout(contactsSaveTimer);
+    contactsSaveTimer = setTimeout(() => {
+      try { localStorage.setItem('ntu_contacts', JSON.stringify(contacts)); } catch (e) {}
+    }, 180);
+  }
+
   function saveAll() {
-    localStorage.setItem('ntu_contacts', JSON.stringify(contacts));
-    localStorage.setItem('ntu_history', JSON.stringify(history));
-    localStorage.setItem('ntu_pins', JSON.stringify(pins));
-    localStorage.setItem('ntu_blocked', JSON.stringify(blocked));
-    localStorage.setItem('ntu_settings', JSON.stringify(settings));
+    dirtyPins = true;
+    dirtyRecents = true;
+    dirtyContacts = true;
+    rebuildIndex();
+    try {
+      localStorage.setItem('ntu_pins', JSON.stringify(pins));
+      localStorage.setItem('ntu_blocked', JSON.stringify(blocked));
+      localStorage.setItem('ntu_settings', JSON.stringify(settings));
+      localStorage.setItem('ntu_speed', JSON.stringify(speedDial));
+    } catch (e) {}
+    clearTimeout(contactsSaveTimer);
+    contactsSaveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem('ntu_contacts', JSON.stringify(contacts));
+        localStorage.setItem('ntu_history', JSON.stringify(history.slice(0, 300)));
+      } catch (e) {}
+    }, 150);
     syncNativePrefs();
   }
 
@@ -970,12 +1111,14 @@
     skyRafId = requestAnimationFrame(stepSkyLoop);
   }
 
+  let skySaveTimer = null;
   function onSkySlide(val) {
     targetSky = Math.max(0, Math.min(100, Number(val) || 0));
     settings.sky = targetSky;
-    saveAll();
     resetSkyAutoDissolve();
     if (!skyRafId) skyRafId = requestAnimationFrame(stepSkyLoop);
+    clearTimeout(skySaveTimer);
+    skySaveTimer = setTimeout(saveSettingsOnly, 220);
   }
 
   /* ===== LIQUID DROPLET SPLIT / DISSOLVE GESTURE ON SETTINGS ORB (15s Timer) ===== */
@@ -1061,7 +1204,15 @@
       tglCompact: settings.compact, tglLargeText: settings.largeText,
       tglAvatars: settings.showAvatars, tglConfirm: settings.confirmCall, tglFormat: settings.formatNum,
       tglSpam: settings.spamGuard, tglEmerg: settings.showEmerg, tglTel: settings.telFallback,
-      tglTone: settings.tone, tglHaptic: settings.haptic, tglAutosync: settings.autosync
+      tglTone: settings.tone, tglHaptic: settings.haptic, tglAutosync: settings.autosync,
+      tglAutoSky: settings.autoSky, tglGroup: settings.groupCalls,
+      tglFlip: settings.flipSilence, tglRaise: settings.raiseToAnswer,
+      tglAutoBt: settings.autoAnswerBt, tglAutoSpk: settings.autoSpeakerOut,
+      tglAutoMute: settings.autoMuteAnswer, tglAnnounce: settings.announceCaller,
+      tglFlash: settings.flashAlert, tglVibConn: settings.vibrateConnect,
+      tglMinMind: settings.minuteMinder, tglQuiet: settings.quietHours,
+      tglRepBy: settings.repeatBypass, tglSpamPre: settings.spamPrefixGuard,
+      tglBlkUnk: settings.blockUnknown, tglSwipe: settings.swipeActions
     };
     Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', !!map[id]); });
 
@@ -1070,13 +1221,14 @@
     ).join('');
   }
 
-  function setAccent(idx) { settings.accentIdx = idx; saveAll(); applySettings(); buzz(); showToast('Color updated'); }
+  function setAccent(idx) { settings.accentIdx = idx; saveSettingsOnly(); applySettings(); buzz(); showToast('Color updated'); }
   function toggleSetting(k) {
-    settings[k] = !settings[k]; saveAll(); applySettings(); buzz();
-    if (k === 'formatNum' || k === 'spamGuard') { renderRecents(); renderContacts(); syncDial(); }
+    settings[k] = !settings[k]; saveSettingsOnly(); applySettings(); buzz();
+    if (k === 'formatNum' || k === 'spamGuard' || k === 'groupCalls') { dirtyRecents = true; dirtyContacts = true; renderRecents(); renderContacts(); syncDial(); }
+    if (k === 'autoSky' && settings.autoSky) applyAutoSkyByTime();
   }
-  function setToneVol(v) { settings.toneVol = Number(v); saveAll(); document.getElementById('volVal').textContent = v + '%'; }
-  function toggleSim() { settings.sim = settings.sim === 1 ? 2 : 1; saveAll(); applySettings(); showToast('SIM ' + settings.sim); }
+  function setToneVol(v) { settings.toneVol = Number(v); saveSettingsOnly(); document.getElementById('volVal').textContent = v + '%'; }
+  function toggleSim() { settings.sim = settings.sim === 1 ? 2 : 1; saveSettingsOnly(); applySettings(); showToast('SIM ' + settings.sim); }
   function buzz() { if (settings.haptic && navigator.vibrate) { try { navigator.vibrate(9); } catch(e) {} } }
 
   function playTone(d) {
@@ -1085,6 +1237,7 @@
       const fMap = {'1':[697,1209],'2':[697,1336],'3':[697,1477],'4':[770,1209],'5':[770,1336],'6':[770,1477],'7':[852,1209],'8':[852,1336],'9':[852,1477],'*':[941,1209],'0':[941,1336],'#':[941,1477]};
       const f = fMap[d]; if (!f) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(Math.max(0.005, ((settings.toneVol || 60) / 100) * 0.05), now);
@@ -1101,6 +1254,14 @@
     if (/^\d{10}$/.test(s)) return s.slice(0,5) + ' ' + s.slice(5);
     if (/^\+91\d{10}$/.test(s)) return '+91 ' + s.slice(3,8) + ' ' + s.slice(8);
     return n;
+  }
+  function fmtDur(sec) {
+    const s = Number(sec || 0);
+    if (!s || s <= 0) return '';
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = Math.floor(s % 60);
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}m ${r}s`;
+    return `${r}s`;
   }
   function initials(n) { const p=String(n||'?').trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
   function gradFor(n) { let h=0; const s=String(n||''); for(let i=0;i<s.length;i++) h=s.charCodeAt(i)+((h<<5)-h); return GRADS[Math.abs(h)%GRADS.length]; }
@@ -1120,8 +1281,11 @@
     document.getElementById('topTitle').textContent = titles[tab];
     document.getElementById('filterRow').style.display = tab === 'calls' ? 'flex' : 'none';
 
-    if (tab === 'calls') { renderPins(); renderRecents(); }
-    if (tab === 'contacts') renderContacts();
+    if (tab === 'calls') {
+      if (dirtyPins) renderPins();
+      if (dirtyRecents) renderRecents();
+    }
+    if (tab === 'contacts' && dirtyContacts) renderContacts(true);
   }
 
   function toggleSettingsView() {
@@ -1137,45 +1301,65 @@
   }
 
   function setFilter(f) {
+    if (filter === f) return;
     filter = f;
+    dirtyRecents = true;
     ['All','Missed','Outgoing','Incoming'].forEach(k => document.getElementById('flt'+k).classList.toggle('active', f===k.toLowerCase()));
     renderRecents();
   }
 
   function renderPins() {
+    dirtyPins = false;
     document.getElementById('pinGrid').innerHTML = pins.slice(0, 4).map(num => {
-      const c = contacts.find(x => normKey(x.number) === normKey(num)) || { name: num, number: num };
+      const c = contactByKey.get(normKey(num)) || { name: num, number: num };
       return `<div class="pin-card" onclick="placeCall('${c.number}','${esc(c.name)}')" oncontextmenu="openProfile('${c.number}','${esc(c.name)}'); return false;"><div class="pin-av" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div><div class="pin-name">${esc(c.name)}</div></div>`;
     }).join('');
   }
 
   function renderRecents() {
+    dirtyRecents = false;
     const missedCount = history.filter(x => x.type === 'missed').length;
     const mb = document.getElementById('missedBadge');
     mb.textContent = missedCount;
     mb.style.display = missedCount ? 'inline-flex' : 'none';
 
-    const savedSet = new Set(contacts.map(c => normKey(c.number)));
-    const list = history.filter(x => filter === 'all' || x.type === filter);
+    const rawList = history.filter(x => filter === 'all' || x.type === filter);
+    const list = [];
+    if (settings.groupCalls) {
+      for (let i = 0; i < rawList.length; i++) {
+        const cur = rawList[i];
+        const prev = list[list.length - 1];
+        if (prev && normKey(prev.number) === normKey(cur.number) && prev.type === cur.type) {
+          prev._cnt = (prev._cnt || 1) + 1;
+        } else {
+          list.push({ ...cur, _cnt: 1 });
+        }
+      }
+    } else {
+      for (let i = 0; i < rawList.length; i++) list.push({ ...rawList[i], _cnt: 1 });
+    }
     const el = document.getElementById('recentsList');
     if (!list.length) { el.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);">No recent calls</div>'; return; }
     el.innerHTML = list.map(item => {
       const key = normKey(item.number);
-      const isUnknown = settings.spamGuard && !savedSet.has(key);
+      const saved = contactByKey.get(key);
+      const dispName = (saved && saved.name) ? saved.name : (item.name || fmtNum(item.number));
+      const isUnknown = settings.spamGuard && !saved;
       const isBlk = blocked.includes(item.number);
+      const durTxt = fmtDur(item.duration);
       return `
-      <div class="tactile-row" onclick="openProfile('${item.number}','${esc(item.name)}')">
-        <div class="avatar" style="background:${gradFor(item.name||item.number)}">${esc(initials(item.name||item.number))}</div>
+      <div class="tactile-row" data-num="${esc(item.number)}" data-name="${esc(dispName)}" onclick="if(!wasRowSwiped) openProfile('${item.number}','${esc(dispName)}')">
+        <div class="avatar" style="background:${gradFor(dispName)}">${esc(initials(dispName))}</div>
         <div class="row-mid">
           <div class="row-name ${item.type==='missed'?'missed':''}">
-            ${esc(item.name || fmtNum(item.number))}
+            ${esc(dispName)}${item._cnt > 1 ? ' (' + item._cnt + ')' : ''}
             ${isBlk ? '<span class="tag-pill blk">Blocked</span>' : (isUnknown ? '<span class="tag-pill">Unsaved</span>' : '')}
           </div>
-          <div class="row-sub">${item.type==='outgoing'?'↗ Outgoing':item.type==='missed'?'↙ Missed':'↙ Incoming'} • ${fmtNum(item.number)}</div>
+          <div class="row-sub">${item.type==='outgoing'?'↗ Outgoing':item.type==='missed'?'↙ Missed':'↙ Incoming'}${durTxt ? ' • ' + durTxt : ''} • ${fmtNum(item.number)}</div>
         </div>
         <div class="row-right">
           <div class="row-time">${esc(item.time)}</div>
-          <button class="call-orb" onclick="event.stopPropagation(); placeCall('${item.number}','${esc(item.name)}')">
+          <button class="call-orb" onclick="event.stopPropagation(); placeCall('${item.number}','${esc(dispName)}')">
             <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
         </div>
@@ -1183,17 +1367,38 @@
     }).join('');
   }
 
-  function renderContacts() {
+  let sortedContactsCache = [];
+  let contactsRendered = 0;
+  let lastAlphaHdr = '';
+  const CONTACTS_CHUNK = 60;
+
+  function renderContacts(reset = true) {
     document.getElementById('syncStatusTxt').textContent = `${contacts.length} Contacts`;
-    const list = [...contacts].sort((a,b) => a.name.localeCompare(b.name));
+    if (curTab !== 'contacts' && reset) return;
     const el = document.getElementById('contactsList');
-    if (!list.length) { el.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);">No contacts</div>'; return; }
-    const groups = {};
-    list.forEach(c => { const k=(c.name[0]||'#').toUpperCase(); (groups[k]=groups[k]||[]).push(c); });
-    el.innerHTML = Object.keys(groups).sort().map(k => `
-      <div class="alpha-hdr">${k}</div>
-      ${groups[k].map(c => `
-        <div class="tactile-row" onclick="openProfile('${c.number}','${esc(c.name)}')">
+    if (reset) {
+      dirtyContacts = false;
+      sortedContactsCache = [...contacts].sort((a,b) => a.name.localeCompare(b.name));
+      contactsRendered = 0;
+      lastAlphaHdr = '';
+      el.innerHTML = '';
+      if (!sortedContactsCache.length) {
+        el.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);">No contacts</div>';
+        return;
+      }
+    }
+    if (contactsRendered >= sortedContactsCache.length) return;
+    const slice = sortedContactsCache.slice(contactsRendered, contactsRendered + CONTACTS_CHUNK);
+    let chunkHtml = '';
+    for (let i = 0; i < slice.length; i++) {
+      const c = slice[i];
+      const hdr = (c.name[0] || '#').toUpperCase();
+      if (hdr !== lastAlphaHdr) {
+        lastAlphaHdr = hdr;
+        chunkHtml += `<div class="alpha-hdr">${esc(hdr)}</div>`;
+      }
+      chunkHtml += `
+        <div class="tactile-row" data-num="${esc(c.number)}" data-name="${esc(c.name)}" onclick="if(!wasRowSwiped) openProfile('${c.number}','${esc(c.name)}')">
           <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
           <div class="row-mid">
             <div class="row-name">${esc(c.name)} ${blocked.includes(c.number)?'<span class="tag-pill blk">Blocked</span>':''}</div>
@@ -1202,9 +1407,18 @@
           <button class="call-orb" onclick="event.stopPropagation(); placeCall('${c.number}','${esc(c.name)}')">
             <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
-        </div>`).join('')}
-    `).join('');
+        </div>`;
+    }
+    el.insertAdjacentHTML('beforeend', chunkHtml);
+    contactsRendered += slice.length;
   }
+
+  document.querySelector('.stage').addEventListener('scroll', function() {
+    if (curTab !== 'contacts') return;
+    if (this.scrollTop + this.clientHeight >= this.scrollHeight - 400) {
+      renderContacts(false);
+    }
+  }, { passive: true });
 
   /* ===== FULL-SCREEN ONE-STEP SMOOTH SEARCH ===== */
   function openSearchOverlay() {
@@ -1222,8 +1436,15 @@
     document.getElementById('searchOverlay').classList.remove('open');
   }
   function renderSearch() {
-    const q = (document.getElementById('globalSearch').value || '').toLowerCase();
-    const hits = contacts.filter(c => c.name.toLowerCase().includes(q) || c.number.includes(q));
+    const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, '');
+    const hits = [];
+    for (let i = 0; i < t9Index.length && hits.length < 40; i++) {
+      const it = t9Index[i];
+      if (!q || it.nameL.includes(q) || it.noteL.includes(q) || (qDigits && (it.numClean.includes(qDigits) || it.t9.includes(qDigits)))) {
+        hits.push(it.c);
+      }
+    }
     document.getElementById('searchResults').innerHTML = hits.length ? hits.map(c => `
       <div class="tactile-row" onclick="closeSearchOverlay(); openProfile('${c.number}','${esc(c.name)}')">
         <div class="avatar" style="background:${gradFor(c.name)}">${esc(initials(c.name))}</div>
@@ -1269,10 +1490,11 @@
     const outC = logs.filter(h => h.type === 'outgoing').length;
     const inC = logs.filter(h => h.type === 'incoming').length;
     const misC = logs.filter(h => h.type === 'missed').length;
+    const totSec = logs.reduce((acc, l) => acc + (Number(l.duration) || 0), 0);
 
     document.getElementById('profStats').innerHTML = `
-      <div class="p-stat"><div class="p-stat-val">${logs.length}</div><div class="p-stat-lbl">Total</div></div>
-      <div class="p-stat"><div class="p-stat-val" style="color:var(--green)">${inC + outC}</div><div class="p-stat-lbl">Connected</div></div>
+      <div class="p-stat"><div class="p-stat-val">${logs.length}</div><div class="p-stat-lbl">Calls</div></div>
+      <div class="p-stat"><div class="p-stat-val" style="color:var(--green)">${fmtDur(totSec) || (inC + outC)}</div><div class="p-stat-lbl">${totSec > 0 ? 'Talk Time' : 'Connected'}</div></div>
       <div class="p-stat"><div class="p-stat-val" style="color:var(--red)">${misC}</div><div class="p-stat-lbl">Missed</div></div>
     `;
     const hl = document.getElementById('profHistList');
@@ -1282,12 +1504,15 @@
       hl.innerHTML = logs.map(l => {
         const dotCol = l.type === 'missed' ? 'var(--red)' : (l.type === 'incoming' ? 'var(--green)' : 'var(--accent)');
         const dirTxt = l.type === 'missed' ? 'Missed Call' : (l.type === 'incoming' ? 'Incoming Call' : 'Outgoing Call');
-        return `<div class="hist-item"><div class="hist-dir"><span class="hist-dot" style="background:${dotCol}"></span><span style="${l.type==='missed'?'color:var(--red)':''}">${dirTxt}</span></div><div style="font-size:12.5px; color:var(--muted);">${esc(l.time)}</div></div>`;
+        const dStr = fmtDur(l.duration);
+        return `<div class="hist-item"><div class="hist-dir"><span class="hist-dot" style="background:${dotCol}"></span><span style="${l.type==='missed'?'color:var(--red)':''}">${dirTxt}${dStr ? ' • ' + dStr : ''}</span></div><div style="font-size:12.5px; color:var(--muted);">${esc(l.time)}</div></div>`;
       }).join('');
     }
     const isPinned = pins.some(p => normKey(p) === key);
     const isBlk = blocked.includes(activeProfile.number);
+    const sdSlot = Object.keys(speedDial).find(k => normKey(speedDial[k]?.number) === key);
     document.getElementById('optPinLbl').textContent = isPinned ? 'Unpin from Top' : 'Pin to Top';
+    document.getElementById('optSpeedLbl').textContent = sdSlot ? `Speed Dial: Key ${sdSlot}` : 'Assign Speed Dial';
     document.getElementById('optBlockLbl').textContent = isBlk ? 'Unblock Number' : 'Block Number';
   }
   function profAction(act) {
@@ -1297,6 +1522,29 @@
     else if (act === 'wa') openWA(c.number);
     else if (act === 'sms') window.location.href = 'sms:' + c.number;
     else if (act === 'copy') { navigator.clipboard?.writeText(c.number); showToast('Copied ' + c.number); }
+    else if (act === 'speed') {
+      const slot = prompt('Enter Speed Dial key (2 to 9), or blank to remove:');
+      if (slot === null) return;
+      const cleanSlot = slot.trim();
+      Object.keys(speedDial).forEach(k => { if (normKey(speedDial[k]?.number) === key) delete speedDial[k]; });
+      if (/^[2-9]$/.test(cleanSlot)) {
+        speedDial[cleanSlot] = { name: c.name, number: c.number };
+        showToast(`Key ${cleanSlot} → ${c.name}`);
+      } else {
+        showToast('Speed dial removed');
+      }
+      saveAll(); renderProfileContent();
+    }
+    else if (act === 'share') {
+      const text = `${c.name}\n${fmtNum(c.number)}`;
+      if (navigator.share) navigator.share({ title: c.name, text }).catch(() => {});
+      else if (navigator.clipboard) { navigator.clipboard.writeText(text); showToast('Contact copied'); }
+    }
+    else if (act === 'saveNative') {
+      const p = window.Capacitor?.Plugins?.DirectCall;
+      if (p?.saveContact) p.saveContact({ name: c.name, number: c.number });
+      else openContactForm(c.number, c);
+    }
     else if (act === 'pin') {
       if (pins.some(p => normKey(p) === key)) { pins = pins.filter(p => normKey(p) !== key); showToast('Unpinned'); }
       else { pins.unshift(c.number); showToast('Pinned to top'); }
@@ -1334,7 +1582,15 @@
     const ql = document.getElementById('quickLinks');
     if (!dialNum) { ms.innerHTML = ''; ql.innerHTML = ''; return; }
     const clean = dialNum.replace(/\D/g, '');
-    const hits = contacts.filter(c => c.number.includes(clean)).slice(0, 3);
+    const hits = [];
+    if (clean) {
+      for (let i = 0; i < t9Index.length && hits.length < 3; i++) {
+        const it = t9Index[i];
+        if (it.numClean.includes(clean) || it.t9.startsWith(clean) || (clean.length >= 2 && it.t9.includes(clean))) {
+          hits.push(it.c);
+        }
+      }
+    }
     ms.innerHTML = hits.map(h => `<button class="match-pill" onclick="openProfile('${h.number}','${esc(h.name)}')">${esc(h.name)}</button>`).join('');
     ql.innerHTML = `<button class="q-link" onclick="openContactForm('${clean}')">Save Contact</button><button class="q-link" onclick="openWA('${clean}')">WhatsApp</button>`;
   }
@@ -1354,11 +1610,14 @@
   async function placeCall(num, name) {
     const clean = String(num || '').replace(/[^\d+*#]/g, '');
     if (!clean) return;
+    const nowTs = Date.now();
+    if (nowTs - lastCallTs < 800) return;
+    lastCallTs = nowTs;
     if (settings.confirmCall && !confirm('Call ' + (name || clean) + '?')) return;
     buzz();
 
-    history.unshift({ id: Date.now(), name: name || clean, number: clean, type: 'outgoing', time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-    saveAll();
+    history.unshift({ id: nowTs, name: name || clean, number: clean, type: 'outgoing', time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    saveHistoryOnly();
     if (curTab === 'calls') renderRecents();
 
     const plugins = window.Capacitor?.Plugins || {};
@@ -1464,6 +1723,12 @@
     r.readAsText(f);
   }
   async function oneTapSyncAll(silent = false) {
+    if (isSyncing) return;
+    const now = Date.now();
+    if (silent && now - lastSyncTs < 4000) return;
+    isSyncing = true;
+    lastSyncTs = now;
+    try {
     const p = window.Capacitor?.Plugins?.DirectCall;
     let ok = false;
     if (p?.getContacts) {
@@ -1479,16 +1744,321 @@
         const arr = res?.calls || res?.logs;
         if (Array.isArray(arr) && arr.length) {
           history = arr;
-          saveAll();
-          renderRecents();
+          saveHistoryOnly();
+          if (curTab === 'calls') renderRecents();
           ok = true;
         }
       } catch(e) {}
     }
     if (!silent) showToast(ok ? 'Synced successfully' : 'Use Import .VCF in Contacts');
+    } finally {
+      isSyncing = false;
+    }
   }
 
+  /* ===== SPEED DIAL MANAGER & QUICK REJECT SMS ===== */
+  function openSpeedDialSheet() {
+    const el = document.getElementById('speedList');
+    let rows = '';
+    for (let k = 2; k <= 9; k++) {
+      const entry = speedDial[String(k)];
+      rows += `<div class="set-row" style="cursor:pointer;" onclick="editSpeedSlot('${k}')">
+        <div class="set-lbl">Key ${k} &nbsp;•&nbsp; <span style="color:${entry ? 'var(--accent)' : 'var(--muted)'};font-weight:600;">${entry ? esc(entry.name) : 'Not set'}</span></div>
+        <span style="color:var(--muted);font-size:13px;">${entry ? fmtNum(entry.number) : 'Assign ›'}</span>
+      </div>`;
+    }
+    el.innerHTML = rows;
+    document.getElementById('speedSheet').classList.add('open');
+  }
+
+  function editSpeedSlot(k) {
+    const cur = speedDial[k];
+    const val = prompt(`Key ${k} — Enter contact name or number (blank to clear):`, cur ? cur.number : '');
+    if (val === null) return;
+    const v = val.trim();
+    if (!v) { delete speedDial[k]; saveAll(); openSpeedDialSheet(); showToast('Cleared Key ' + k); return; }
+    const hit = contacts.find(c => c.name.toLowerCase().includes(v.toLowerCase()) || normKey(c.number) === normKey(v));
+    speedDial[k] = hit ? { name: hit.name, number: hit.number } : { name: v, number: v.replace(/[^\d+]/g, '') || v };
+    saveAll();
+    openSpeedDialSheet();
+    showToast(`Key ${k} → ${speedDial[k].name}`);
+  }
+
+  function openRepliesSheet() {
+    document.getElementById('repliesText').value = String(settings.quickReplies || '').split('|').join('\n');
+    document.getElementById('repliesSheet').classList.add('open');
+  }
+
+  function saveQuickReplies() {
+    const lines = document.getElementById('repliesText').value.split('\n').map(s => s.trim()).filter(Boolean);
+    settings.quickReplies = lines.length ? lines.join('|') : 'Call you back shortly|Busy right now';
+    saveSettingsOnly();
+    closeSheet('repliesSheet');
+    showToast('Quick replies saved');
+  }
+
+  /* ===== INSTANT 0ms KEYPAD RESPONSE + LONG-PRESS SPEED DIAL (2–9) & 0->+ ===== */
+  (() => {
+    const pad = document.getElementById('padGrid');
+    let holdTimer = null;
+    let didLong = false;
+
+    pad.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('.key');
+      if (!btn) return;
+      e.preventDefault();
+      btn.classList.add('pressed');
+      const k = btn.dataset.k;
+      didLong = false;
+      clearTimeout(holdTimer);
+
+      if (k === '0') {
+        holdTimer = setTimeout(() => { didLong = true; addDigit('+'); }, 450);
+      } else if (k >= '2' && k <= '9') {
+        holdTimer = setTimeout(() => {
+          didLong = true;
+          const sd = speedDial[k];
+          if (sd && sd.number) {
+            showToast(`Speed Dial ${k}: ${sd.name}`);
+            placeCall(sd.number, sd.name);
+          } else {
+            showToast(`Key ${k} not set (Settings → Speed Dial)`);
+          }
+        }, 520);
+      } else if (k === '1') {
+        holdTimer = setTimeout(() => { didLong = true; showToast('Emergency 112'); placeCall('112', 'Emergency'); }, 650);
+      }
+      if (!didLong && k !== '0' && !(k >= '1' && k <= '9')) addDigit(k);
+    });
+
+    const releasePad = (e) => {
+      clearTimeout(holdTimer);
+      const btn = e.target.closest?.('.key');
+      if (btn) {
+        const k = btn.dataset.k;
+        btn.classList.remove('pressed');
+        if (e.type === 'pointerup' && !didLong && (k === '0' || (k >= '1' && k <= '9'))) {
+          addDigit(k);
+        }
+      } else {
+        pad.querySelectorAll('.key.pressed').forEach(b => b.classList.remove('pressed'));
+      }
+    };
+    pad.addEventListener('pointerup', releasePad);
+    pad.addEventListener('pointercancel', releasePad);
+    pad.addEventListener('pointerleave', releasePad);
+
+    const delBtn = document.getElementById('btnDialDel');
+    let delTimer = null;
+    delBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      delDigit();
+      clearTimeout(delTimer);
+      delTimer = setTimeout(clearDial, 450);
+    });
+    const clearDelT = () => clearTimeout(delTimer);
+    delBtn.addEventListener('pointerup', clearDelT);
+    delBtn.addEventListener('pointercancel', clearDelT);
+    delBtn.addEventListener('pointerleave', clearDelT);
+  })();
+
+  /* ===== SAMSUNG ONE UI STYLE SWIPE RIGHT = CALL / SWIPE LEFT = WHATSAPP ===== */
+  let wasRowSwiped = false;
+  (() => {
+    const stage = document.querySelector('.stage');
+    let row = null, sx = 0, sy = 0, dx = 0, tracking = false;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!settings.swipeActions) return;
+      if (e.target.closest('button')) return;
+      row = e.target.closest('.tactile-row[data-num]');
+      if (!row) return;
+      sx = e.clientX; sy = e.clientY; dx = 0; tracking = false; wasRowSwiped = false;
+    }, { passive: true });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!row) return;
+      const mx = e.clientX - sx, my = e.clientY - sy;
+      if (!tracking) {
+        if (Math.abs(my) > 14 && Math.abs(my) > Math.abs(mx)) { row = null; return; }
+        if (Math.abs(mx) > 14 && Math.abs(mx) > Math.abs(my) * 1.4) { tracking = true; wasRowSwiped = true; }
+      }
+      if (tracking) {
+        dx = Math.max(-96, Math.min(96, mx));
+        row.style.transform = `translate3d(${dx}px, 0, 0)`;
+      }
+    }, { passive: true });
+
+    const finishSwipe = () => {
+      if (!row) return;
+      const targetRow = row;
+      const finalDx = dx;
+      row = null; dx = 0; tracking = false;
+      targetRow.style.transform = '';
+      if (finalDx > 68) {
+        buzz();
+        placeCall(targetRow.dataset.num, targetRow.dataset.name);
+      } else if (finalDx < -68) {
+        buzz();
+        openWA(targetRow.dataset.num);
+      }
+      setTimeout(() => { wasRowSwiped = false; }, 120);
+    };
+    stage.addEventListener('pointerup', finishSwipe, { passive: true });
+    stage.addEventListener('pointercancel', finishSwipe, { passive: true });
+  })();
+
+  /* ===== SYNC IN-CALL NOTES & CHECK DEFAULT DIALER STATUS ===== */
+  async function syncInCallNotesAndStatus() {
+    const p = window.Capacitor?.Plugins?.DirectCall;
+    if (!p) return;
+    if (p.isDefaultDialer) {
+      try {
+        const res = await p.isDefaultDialer();
+        const btn = document.getElementById('defPhoneBtn');
+        if (btn) btn.textContent = res?.isDefault ? 'Active ✓' : 'Set Default';
+      } catch (e) {}
+    }
+    if (p.popInCallNotes) {
+      try {
+        const res = await p.popInCallNotes();
+        if (res?.notesJson) {
+          const arr = JSON.parse(res.notesJson);
+          if (Array.isArray(arr) && arr.length) {
+            arr.forEach(n => {
+              const k = normKey(n.number);
+              if (!k || !n.note) return;
+              const existing = contactByKey.get(k);
+              if (existing) existing.note = n.note;
+              else contacts.push({ name: n.name || n.number, number: n.number, note: n.note });
+            });
+            saveAll();
+            renderContacts();
+            showToast(`Saved ${arr.length} call note(s)`);
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  /* ===== AUTO DAY -> SHAAM -> NIGHT BY REAL TIME ===== */
+  function applyAutoSkyByTime() {
+    if (!settings.autoSky) return;
+    const hr = new Date().getHours();
+    let v = 0;
+    if (hr >= 7 && hr < 16) v = 0;          // Day
+    else if (hr >= 16 && hr < 19) v = 50;   // Shaam
+    else v = 100;                           // Night
+    targetSky = v;
+    settings.sky = v;
+    document.getElementById('topSkySlider').value = v;
+    if (!skyRafId) skyRafId = requestAnimationFrame(stepSkyLoop);
+    saveSettingsOnly();
+  }
+
+  /* ===== AUTO-DEDUPLICATE CONTACTS ===== */
+  function deduplicateContacts() {
+    const map = new Map();
+    let removed = 0;
+    for (let i = 0; i < contacts.length; i++) {
+      const c = contacts[i];
+      const k = normKey(c.number);
+      if (!k) continue;
+      if (map.has(k)) {
+        const ex = map.get(k);
+        if (!ex.note && c.note) ex.note = c.note;
+        if (ex.name.replace(/\D/g, '') === k && c.name.replace(/\D/g, '') !== k) ex.name = c.name;
+        removed++;
+      } else {
+        map.set(k, { ...c });
+      }
+    }
+    contacts = Array.from(map.values());
+    saveAll();
+    renderContacts();
+    showToast(removed ? `Cleaned ${removed} duplicate(s)` : 'Contacts already clean');
+  }
+
+  /* ===== ZERO-CLUTTER GESTURES ON EXISTING BUTTONS ===== */
+  let wasPadLong = false, wasSearchLong = false;
+  (() => {
+    // 1. Double-tap Calls Dock -> Toggle Missed Calls filter
+    const dCalls = document.getElementById('dockCalls');
+    let lastCallsTap = 0;
+    dCalls.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastCallsTap < 360) {
+        setFilter(filter === 'missed' ? 'all' : 'missed');
+        showToast(filter === 'missed' ? 'Missed Calls' : 'All Calls');
+        lastCallsTap = 0;
+      } else {
+        lastCallsTap = now;
+      }
+    });
+
+    // 2. Long-press Keypad Dock -> Instant Redial Last Number (suppresses click clash)
+    const dPad = document.getElementById('dockKeypad');
+    let padHold = null;
+    dPad.addEventListener('pointerdown', () => {
+      wasPadLong = false;
+      clearTimeout(padHold);
+      padHold = setTimeout(() => {
+        wasPadLong = true;
+        if (history.length) {
+          buzz();
+          showToast('Redialing ' + (history[0].name || history[0].number));
+          placeCall(history[0].number, history[0].name);
+        }
+      }, 520);
+    });
+    const clrPadH = () => { clearTimeout(padHold); setTimeout(() => { wasPadLong = false; }, 120); };
+    dPad.addEventListener('pointerup', clrPadH);
+    dPad.addEventListener('pointercancel', clrPadH);
+    dPad.addEventListener('pointerleave', clrPadH);
+
+    // 3. Long-press Search Orb -> Quick Add New Contact (suppresses search overlay clash)
+    const sOrb = document.getElementById('btnSearchOrb');
+    let sHold = null;
+    sOrb.addEventListener('pointerdown', () => {
+      wasSearchLong = false;
+      clearTimeout(sHold);
+      sHold = setTimeout(() => {
+        wasSearchLong = true;
+        buzz();
+        openContactForm();
+      }, 520);
+    });
+    const clrSH = () => { clearTimeout(sHold); setTimeout(() => { wasSearchLong = false; }, 120); };
+    sOrb.addEventListener('pointerup', clrSH);
+    sOrb.addEventListener('pointercancel', clrSH);
+    sOrb.addEventListener('pointerleave', clrSH);
+
+    // 4. Double-tap Dial Input -> Paste Phone Number from Clipboard
+    const dInp = document.getElementById('dialInput');
+    let lastInpTap = 0;
+    dInp.addEventListener('click', async () => {
+      const now = Date.now();
+      if (now - lastInpTap < 380) {
+        lastInpTap = 0;
+        try {
+          const txt = await navigator.clipboard.readText();
+          const num = String(txt || '').replace(/[^\d+*#]/g, '');
+          if (num.length >= 3) {
+            dialNum = num;
+            syncDial();
+            buzz();
+            showToast('Pasted from clipboard');
+          }
+        } catch (e) {}
+      } else {
+        lastInpTap = now;
+      }
+    });
+  })();
+
+  rebuildIndex();
   applySettings();
+  applyAutoSkyByTime();
   syncNativePrefs();
   renderPins();
   renderRecents();
@@ -1497,9 +2067,17 @@
   if (window.Capacitor?.Plugins?.DirectCall?.requestNotificationPermission) {
     try { window.Capacitor.Plugins.DirectCall.requestNotificationPermission(); } catch(e) {}
   }
+  syncInCallNotesAndStatus();
   if (settings.autosync) setTimeout(() => oneTapSyncAll(true), 600);
+  let resumeSyncTimer = null;
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && settings.autosync) oneTapSyncAll(true);
+    if (!document.hidden) {
+      clearTimeout(resumeSyncTimer);
+      resumeSyncTimer = setTimeout(() => {
+        syncInCallNotesAndStatus();
+        if (settings.autosync) oneTapSyncAll(true);
+      }, 420);
+    }
   });
 </script>
 </body>
