@@ -5,12 +5,17 @@ import android.app.role.RoleManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.content.ContentValues;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.provider.CallLog;
 import android.provider.ContactsContract;
+import android.provider.MediaStore;
 import android.telecom.PhoneAccountHandle;
 import android.telecom.TelecomManager;
 import androidx.core.app.ActivityCompat;
@@ -21,7 +26,14 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
@@ -34,6 +46,164 @@ import java.util.concurrent.Executors;
 @CapacitorPlugin(name = "DirectCall")
 public class DirectCallPlugin extends Plugin {
     private final ExecutorService ioExec = Executors.newSingleThreadExecutor();
+    private MediaPlayer recPlayer = null;
+    private String playingRecName = "";
+    private static final Object ERR_LOCK = new Object();
+    private static final String ERR_PREFS = "wp_error_logs";
+    private static final String ERR_KEY = "error_logs_json";
+    private static final int ERR_MAX_ITEMS = 40;
+    private static volatile boolean crashHandlerInstalled = false;
+    private static Thread.UncaughtExceptionHandler prevCrashHandler = null;
+
+
+    public static void installCrashHandler(Context ctx) {
+        if (ctx == null || crashHandlerInstalled) return;
+        final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        synchronized (ERR_LOCK) {
+            if (crashHandlerInstalled) return;
+            prevCrashHandler = Thread.getDefaultUncaughtExceptionHandler();
+            crashHandlerInstalled = true;
+            Thread.setDefaultUncaughtExceptionHandler((thread, ex) -> {
+                try {
+                    String tName = (thread != null && thread.getName() != null) ? thread.getName() : "unknown";
+                    logNativeError(appCtx, "CRASH:" + tName, ex, true);
+                } catch (Throwable ignored) {}
+                if (prevCrashHandler != null) {
+                    prevCrashHandler.uncaughtException(thread, ex);
+                }
+            });
+        }
+    }
+
+    public static void logNativeError(Context ctx, String tag, Throwable t) {
+        logNativeError(ctx, tag, t, false);
+    }
+
+    public static void logNativeError(Context ctx, String tag, Throwable t, boolean syncCommit) {
+        if (ctx == null || t == null) return;
+        final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        synchronized (ERR_LOCK) {
+            try {
+                SharedPreferences sp = appCtx.getSharedPreferences(ERR_PREFS, Context.MODE_PRIVATE);
+                String raw = sp.getString(ERR_KEY, "[]");
+                JSONArray oldArr;
+                try {
+                    oldArr = new JSONArray((raw != null && !raw.isEmpty()) ? raw : "[]");
+                } catch (Exception parseEx) {
+                    oldArr = new JSONArray();
+                }
+
+                String safeTag = (tag != null && !tag.trim().isEmpty()) ? tag.trim() : "JAVA";
+                if (safeTag.length() > 48) safeTag = safeTag.substring(0, 48);
+
+                String rawMsg = t.getClass().getSimpleName() + (t.getMessage() != null && !t.getMessage().isEmpty() ? (": " + t.getMessage()) : "");
+                if (rawMsg.length() > 260) rawMsg = rawMsg.substring(0, 260);
+
+                StringBuilder detailSb = new StringBuilder();
+                StackTraceElement[] frames = t.getStackTrace();
+                if (frames != null) {
+                    int appFrames = 0;
+                    for (StackTraceElement el : frames) {
+                        if (el == null) continue;
+                        String cn = el.getClassName() != null ? el.getClassName() : "";
+                        if (cn.startsWith("com.suraj.wpphone.")) {
+                            if (detailSb.length() > 0) detailSb.append(" | ");
+                            detailSb.append(cn.replace("com.suraj.wpphone.", ""))
+                                    .append(".").append(el.getMethodName())
+                                    .append(":").append(el.getLineNumber());
+                            appFrames++;
+                            if (appFrames >= 3) break;
+                        }
+                    }
+                    if (appFrames == 0 && frames.length > 0 && frames[0] != null) {
+                        detailSb.append(frames[0].getClassName())
+                                .append(".").append(frames[0].getMethodName())
+                                .append(":").append(frames[0].getLineNumber());
+                    }
+                }
+                String detail = detailSb.toString();
+                if (detail.length() > 260) detail = detail.substring(0, 260);
+
+                long now = System.currentTimeMillis();
+                if (oldArr.length() > 0) {
+                    JSONObject top = oldArr.optJSONObject(0);
+                    if (top != null
+                        && safeTag.equals(top.optString("tag", ""))
+                        && rawMsg.equals(top.optString("msg", ""))
+                        && (now - top.optLong("ts", 0L)) < 10_000L) {
+                        top.put("count", top.optInt("count", 1) + 1);
+                        top.put("ts", now);
+                        SharedPreferences.Editor ed = sp.edit().putString(ERR_KEY, oldArr.toString());
+                        if (syncCommit) ed.commit(); else ed.apply();
+                        return;
+                    }
+                }
+
+                JSONObject entry = new JSONObject();
+                entry.put("ts", now);
+                entry.put("source", "JAVA");
+                entry.put("tag", safeTag);
+                entry.put("msg", rawMsg);
+                entry.put("detail", detail);
+                entry.put("count", 1);
+
+                JSONArray nextArr = new JSONArray();
+                nextArr.put(entry);
+                int copyLen = Math.min(oldArr.length(), ERR_MAX_ITEMS - 1);
+                for (int i = 0; i < copyLen; i++) {
+                    JSONObject item = oldArr.optJSONObject(i);
+                    if (item != null) nextArr.put(item);
+                }
+
+                SharedPreferences.Editor ed = sp.edit().putString(ERR_KEY, nextArr.toString());
+                if (syncCommit) ed.commit(); else ed.apply();
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    @PluginMethod
+    public void getErrorLogs(PluginCall call) {
+        ioExec.execute(() -> {
+            String logsJson = "[]";
+            String appVersion = "unknown";
+            long versionCode = 0L;
+            try {
+                SharedPreferences sp = getContext().getSharedPreferences(ERR_PREFS, Context.MODE_PRIVATE);
+                logsJson = sp.getString(ERR_KEY, "[]");
+                if (logsJson == null || logsJson.trim().isEmpty()) logsJson = "[]";
+            } catch (Exception e) {
+                logsJson = "[]";
+            }
+            try {
+                PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+                if (pi != null) {
+                    if (pi.versionName != null) appVersion = pi.versionName;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) versionCode = pi.getLongVersionCode();
+                    else versionCode = pi.versionCode;
+                }
+            } catch (Exception ignored) {}
+            String device = Build.MANUFACTURER + " " + Build.MODEL + " | Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")";
+            JSObject ret = new JSObject();
+            ret.put("logsJson", logsJson);
+            ret.put("appVersion", appVersion);
+            ret.put("versionCode", versionCode);
+            ret.put("deviceInfo", device);
+            call.resolve(ret);
+        });
+    }
+
+    @PluginMethod
+    public void clearErrorLogs(PluginCall call) {
+        synchronized (ERR_LOCK) {
+            try {
+                SharedPreferences sp = getContext().getSharedPreferences(ERR_PREFS, Context.MODE_PRIVATE);
+                sp.edit().remove(ERR_KEY).apply();
+            } catch (Exception ignored) {}
+        }
+        JSObject ret = new JSObject();
+        ret.put("cleared", true);
+        call.resolve(ret);
+    }
 
     @PluginMethod
     public void requestDefaultDialer(PluginCall call) {
@@ -53,6 +223,7 @@ public class DirectCallPlugin extends Plugin {
             ret.put("requested", true);
             call.resolve(ret);
         } catch (Exception e) {
+            logNativeError(getContext(), "requestDefaultDialer", e);
             call.reject("Could not request default dialer: " + e.getMessage());
         }
     }
@@ -92,6 +263,15 @@ public class DirectCallPlugin extends Plugin {
         String pinned = call.getString("pinned", "");
         boolean flip = call.getBoolean("flipSilence", true);
         boolean blockUnknown = call.getBoolean("blockUnknown", false);
+        boolean blockForeign = call.getBoolean("blockForeign", false);
+        int callLimitMins = call.getInt("callLimitMins", 0);
+        boolean maskNumbers = call.getBoolean("maskNumbers", false);
+        boolean autoSpeakerOffEar = call.getBoolean("autoSpeakerOffEar", false);
+        boolean pocketShield = call.getBoolean("pocketShield", true);
+        boolean ringRamp = call.getBoolean("ringRamp", false);
+        boolean smartAudioGuard = call.getBoolean("smartAudioGuard", true);
+        boolean callSummaryToast = call.getBoolean("callSummaryToast", true);
+        boolean safeSwapMute = call.getBoolean("safeSwapMute", false);
         boolean spamPrefix = call.getBoolean("spamPrefixGuard", true);
         boolean quietHours = call.getBoolean("quietHours", false);
         boolean repeatBypass = call.getBoolean("repeatBypass", true);
@@ -119,6 +299,15 @@ public class DirectCallPlugin extends Plugin {
             .putString("pinned_csv", pinned != null ? pinned : "")
             .putBoolean("flip_silence", flip)
             .putBoolean("block_unknown", blockUnknown)
+            .putBoolean("block_foreign", blockForeign)
+            .putInt("call_limit_mins", Math.max(0, callLimitMins))
+            .putBoolean("mask_numbers", maskNumbers)
+            .putBoolean("auto_speaker_off_ear", autoSpeakerOffEar)
+            .putBoolean("pocket_shield", pocketShield)
+            .putBoolean("ring_ramp", ringRamp)
+            .putBoolean("smart_audio_guard", smartAudioGuard)
+            .putBoolean("call_summary_toast", callSummaryToast)
+            .putBoolean("safe_swap_mute", safeSwapMute)
             .putBoolean("spam_prefix_guard", spamPrefix)
             .putBoolean("quiet_hours", quietHours)
             .putBoolean("repeat_bypass", repeatBypass)
@@ -130,7 +319,7 @@ public class DirectCallPlugin extends Plugin {
             .putBoolean("voice_focus", voiceFocus)
             .putBoolean("auto_record", autoRecord)
             .putBoolean("glass_mode", glassMode)
-            .putInt("theme_ui_mode", Math.max(0, Math.min(9, uiMode)))
+            .putInt("theme_ui_mode", (uiMode == 6) ? 2 : ((uiMode >= 0 && uiMode <= 2) ? uiMode : (glassMode ? 0 : 1)))
             .putBoolean("announce_caller", announceCaller)
             .putBoolean("flash_alert", flashAlert)
             .putBoolean("vibrate_connect", vibrateConnect)
@@ -155,6 +344,32 @@ public class DirectCallPlugin extends Plugin {
         }
         JSObject ret = new JSObject();
         ret.put("notesJson", json != null ? json : "");
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void popLastCallMeta(PluginCall call) {
+        SharedPreferences sp = getContext().getSharedPreferences("wp_phone_prefs", Context.MODE_PRIVATE);
+        String num = sp.getString("last_ended_num", "");
+        String name = sp.getString("last_ended_name", "");
+        long durSec = sp.getLong("last_ended_dur_sec", -1L);
+        boolean wasOut = sp.getBoolean("last_ended_was_out", false);
+        long ts = sp.getLong("last_ended_ts", 0L);
+        if (ts > 0L) {
+            sp.edit()
+                .remove("last_ended_num")
+                .remove("last_ended_name")
+                .remove("last_ended_dur_sec")
+                .remove("last_ended_was_out")
+                .remove("last_ended_ts")
+                .apply();
+        }
+        JSObject ret = new JSObject();
+        ret.put("number", num != null ? num : "");
+        ret.put("name", name != null ? name : "");
+        ret.put("durationSec", durSec);
+        ret.put("wasOutgoing", wasOut);
+        ret.put("ts", ts);
         call.resolve(ret);
     }
 
@@ -260,7 +475,8 @@ public class DirectCallPlugin extends Plugin {
                         list.put(obj);
                     }
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                logNativeError(getContext(), "getContacts", e);
             } finally {
                 if (cursor != null) cursor.close();
             }
@@ -332,7 +548,8 @@ public class DirectCallPlugin extends Plugin {
                         count++;
                     }
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                logNativeError(getContext(), "getCallLog", e);
             } finally {
                 if (cursor != null) cursor.close();
             }
@@ -384,7 +601,9 @@ public class DirectCallPlugin extends Plugin {
                         new String[]{id.trim()}
                     );
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                logNativeError(getContext(), "deleteCallLog", e);
+            }
             JSObject ret = new JSObject();
             ret.put("deleted", rows > 0);
             call.resolve(ret);
@@ -404,5 +623,178 @@ public class DirectCallPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("opened", true);
         call.resolve(ret);
+    }
+
+    private File getRecordingsDir() {
+        File dir = new File(getContext().getExternalFilesDir(Environment.DIRECTORY_MUSIC), "CallRecordings");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    private boolean isSafeRecName(String name) {
+        if (name == null || name.trim().isEmpty()) return false;
+        return !name.contains("/") && !name.contains("\\") && !name.contains("..");
+    }
+
+    private void releaseRecPlayer() {
+        if (recPlayer != null) {
+            try { if (recPlayer.isPlaying()) recPlayer.stop(); } catch (Exception ignored) {}
+            try { recPlayer.release(); } catch (Exception ignored) {}
+            recPlayer = null;
+        }
+        playingRecName = "";
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        releaseRecPlayer();
+        ioExec.shutdownNow();
+        super.handleOnDestroy();
+    }
+
+    @PluginMethod
+    public void listRecordings(PluginCall call) {
+        ioExec.execute(() -> {
+            JSArray arr = new JSArray();
+            try {
+                File dir = getRecordingsDir();
+                File[] files = dir.listFiles();
+                if (files != null && files.length > 0) {
+                    Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                    for (File f : files) {
+                        if (!f.isFile()) continue;
+                        JSObject obj = new JSObject();
+                        obj.put("name", f.getName());
+                        obj.put("sizeBytes", f.length());
+                        obj.put("date", f.lastModified());
+                        obj.put("time", formatCallDate(f.lastModified()));
+                        obj.put("playing", f.getName().equals(playingRecName) && recPlayer != null);
+                        arr.put(obj);
+                    }
+                }
+            } catch (Exception e) {
+                logNativeError(getContext(), "listRecordings", e);
+            }
+            JSObject ret = new JSObject();
+            ret.put("recordings", arr);
+            ret.put("playingName", playingRecName);
+            call.resolve(ret);
+        });
+    }
+
+    @PluginMethod
+    public void playRecording(PluginCall call) {
+        String name = call.getString("name", "");
+        if (!isSafeRecName(name)) {
+            call.reject("Invalid recording name");
+            return;
+        }
+        File f = new File(getRecordingsDir(), name);
+        if (!f.exists() || !f.isFile()) {
+            call.reject("Recording not found");
+            return;
+        }
+        try {
+            if (name.equals(playingRecName) && recPlayer != null) {
+                releaseRecPlayer();
+                JSObject ret = new JSObject();
+                ret.put("playing", false);
+                ret.put("name", "");
+                call.resolve(ret);
+                return;
+            }
+            releaseRecPlayer();
+            recPlayer = new MediaPlayer();
+            recPlayer.setDataSource(f.getAbsolutePath());
+            recPlayer.setOnCompletionListener(mp -> releaseRecPlayer());
+            recPlayer.prepare();
+            recPlayer.start();
+            playingRecName = name;
+            JSObject ret = new JSObject();
+            ret.put("playing", true);
+            ret.put("name", name);
+            call.resolve(ret);
+        } catch (Exception e) {
+            logNativeError(getContext(), "playRecording", e);
+            releaseRecPlayer();
+            call.reject("Could not play recording: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void stopRecordingPlayback(PluginCall call) {
+        releaseRecPlayer();
+        JSObject ret = new JSObject();
+        ret.put("stopped", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void deleteRecording(PluginCall call) {
+        String name = call.getString("name", "");
+        if (!isSafeRecName(name)) {
+            call.reject("Invalid recording name");
+            return;
+        }
+        if (name.equals(playingRecName)) releaseRecPlayer();
+        boolean deleted = false;
+        try {
+            File f = new File(getRecordingsDir(), name);
+            if (f.exists() && f.isFile()) deleted = f.delete();
+        } catch (Exception ignored) {}
+        JSObject ret = new JSObject();
+        ret.put("deleted", deleted);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void saveExportFile(PluginCall call) {
+        String fileName = call.getString("fileName", "phone-export.csv");
+        String content = call.getString("content", "");
+        String mimeType = call.getString("mimeType", "text/csv");
+        if (!isSafeRecName(fileName)) fileName = "phone-export.csv";
+        final String safeName = fileName;
+        final String safeMime = (mimeType != null && !mimeType.isEmpty()) ? mimeType : "text/plain";
+        final byte[] data = (content != null ? content : "").getBytes(StandardCharsets.UTF_8);
+
+        ioExec.execute(() -> {
+            String savedLoc = "";
+            boolean ok = false;
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, safeMime);
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    Uri uri = getContext().getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri != null) {
+                        try (OutputStream os = getContext().getContentResolver().openOutputStream(uri)) {
+                            if (os != null) {
+                                os.write(data);
+                                os.flush();
+                                ok = true;
+                                savedLoc = "Downloads/" + safeName;
+                            }
+                        }
+                    }
+                } else {
+                    File dir = getContext().getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                    if (dir != null && !dir.exists()) dir.mkdirs();
+                    File out = new File(dir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                        fos.write(data);
+                        fos.flush();
+                        ok = true;
+                        savedLoc = out.getName();
+                    }
+                }
+            } catch (Exception e) {
+                logNativeError(getContext(), "saveExportFile", e);
+            }
+            JSObject ret = new JSObject();
+            ret.put("saved", ok);
+            ret.put("location", savedLoc);
+            call.resolve(ret);
+        });
     }
 }

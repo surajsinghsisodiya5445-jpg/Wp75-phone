@@ -66,6 +66,16 @@ public class WpInCallService extends InCallService implements SensorEventListene
     private boolean raiseArmed = false;
     private boolean currentCallWasOutgoing = false;
     private boolean currentCallWasIncoming = false;
+    private static boolean pendingAnswerSpeaker = false;
+    private boolean manualTorchOn = false;
+    private boolean pocketCovered = false;
+    private boolean activeProxListening = false;
+    private static boolean manualAudioOverride = false;
+    private boolean pendingAutoSpeaker = false;
+    private int lastKnownAudioRoute = CallAudioState.ROUTE_EARPIECE;
+    private int savedRingVol = -1;
+    private int currentRampVol = -1;
+    private boolean ringRampActive = false;
 
     // Repeat Caller Bypass (last 10 digits -> last ring timestamp)
     private static final Map<String, Long> recentIncomingTs = new HashMap<>();
@@ -128,6 +138,64 @@ public class WpInCallService extends InCallService implements SensorEventListene
         }
     };
 
+    private final Runnable autoEndWarnRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (currentCall != null && currentCall.getState() == Call.STATE_ACTIVE) {
+                vibratePulseForce(60L);
+                serviceHandler.postDelayed(() -> vibratePulseForce(60L), 180L);
+            }
+        }
+    };
+
+    private final Runnable autoEndRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (currentCall != null && currentCall.getState() == Call.STATE_ACTIVE) {
+                vibratePulseForce(90L);
+                currentCall.disconnect();
+            }
+        }
+    };
+
+    // Feature #29: Debounced Auto-Speaker Off-Ear runnable (650ms debounce, zero flicker)
+    private final Runnable offEarSpeakerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (currentCall == null || currentCall.getState() != Call.STATE_ACTIVE) return;
+            if (manualAudioOverride || !prefs().getBoolean("auto_speaker_off_ear", false)) return;
+            CallAudioState st = getCallAudioState();
+            if (st == null) return;
+            int mask = st.getSupportedRouteMask();
+            if ((mask & CallAudioState.ROUTE_BLUETOOTH) != 0 || (mask & CallAudioState.ROUTE_WIRED_HEADSET) != 0) return;
+            int want = pendingAutoSpeaker ? CallAudioState.ROUTE_SPEAKER : CallAudioState.ROUTE_EARPIECE;
+            if (st.getRoute() != want) {
+                try { setAudioRoute(want); } catch (Exception ignored) {}
+            }
+        }
+    };
+
+    // Feature #30: Gentle Ringtone Volume Ramp (Crescendo)
+    private final Runnable ringRampRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!ringRampActive || currentCall == null || currentCall.getState() != Call.STATE_RINGING) {
+                stopRingRampAndRestore();
+                return;
+            }
+            try {
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am != null && savedRingVol > 0 && currentRampVol < savedRingVol) {
+                    currentRampVol++;
+                    am.setStreamVolume(AudioManager.STREAM_RING, currentRampVol, 0);
+                    if (currentRampVol < savedRingVol) {
+                        serviceHandler.postDelayed(this, 850L);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+    };
+
     private final Call.Callback callCallback = new Call.Callback() {
         @Override
         public void onStateChanged(Call call, int state) {
@@ -139,9 +207,25 @@ public class WpInCallService extends InCallService implements SensorEventListene
                 if (activeCallStartMs == 0L) activeCallStartMs = System.currentTimeMillis();
                 if (lastKnownState != Call.STATE_ACTIVE) {
                     vibratePulse(35L);
-                    if (currentCallWasOutgoing && prefs().getBoolean("auto_speaker_out", false)) {
+                    manualAudioOverride = false;
+                    CallAudioState curAudio = getCallAudioState();
+                    int curMask = curAudio != null ? curAudio.getSupportedRouteMask() : 0;
+                    boolean hasSmartHeadset = prefs().getBoolean("smart_audio_guard", true)
+                        && ((curMask & CallAudioState.ROUTE_BLUETOOTH) != 0 || (curMask & CallAudioState.ROUTE_WIRED_HEADSET) != 0);
+                    if (pendingAnswerSpeaker) {
+                        pendingAnswerSpeaker = false;
+                        manualAudioOverride = true;
+                        try { setAudioRoute(CallAudioState.ROUTE_SPEAKER); } catch (Exception ignored) {}
+                    } else if (hasSmartHeadset) {
+                        try {
+                            setAudioRoute((curMask & CallAudioState.ROUTE_BLUETOOTH) != 0
+                                ? CallAudioState.ROUTE_BLUETOOTH
+                                : CallAudioState.ROUTE_WIRED_HEADSET);
+                        } catch (Exception ignored) {}
+                    } else if (currentCallWasOutgoing && prefs().getBoolean("auto_speaker_out", false)) {
                         try { setAudioRoute(CallAudioState.ROUTE_SPEAKER); } catch (Exception ignored) {}
                     }
+                    startActiveProxSensor();
                     if (currentCallWasIncoming && prefs().getBoolean("auto_mute_answer", false)) {
                         try { isMuted = true; setMuted(true); } catch (Exception ignored) {}
                     }
@@ -151,11 +235,23 @@ public class WpInCallService extends InCallService implements SensorEventListene
                     if (prefs().getBoolean("minute_minder", false)) {
                         serviceHandler.postDelayed(minuteMinderRunnable, 5 * 60 * 1000L);
                     }
+                    serviceHandler.removeCallbacks(autoEndWarnRunnable);
+                    serviceHandler.removeCallbacks(autoEndRunnable);
+                    int limitMins = prefs().getInt("call_limit_mins", 0);
+                    if (limitMins > 0) {
+                        long limitMs = limitMins * 60L * 1000L;
+                        if (limitMs > 12_000L) {
+                            serviceHandler.postDelayed(autoEndWarnRunnable, limitMs - 10_000L);
+                        }
+                        serviceHandler.postDelayed(autoEndRunnable, limitMs);
+                    }
                 }
             } else if (state == Call.STATE_DISCONNECTED) {
                 if (lastKnownState == Call.STATE_ACTIVE || lastKnownState == Call.STATE_DIALING) {
                     vibratePulse(45L);
                 }
+                stopActiveProxSensor();
+                saveEndedCallMeta(call);
             }
             lastKnownState = state;
 
@@ -182,6 +278,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
     @Override
     public void onCreate() {
         super.onCreate();
+        DirectCallPlugin.installCrashHandler(this);
         instance = this;
         createChannels();
         initSensorsAndTorch();
@@ -254,16 +351,18 @@ public class WpInCallService extends InCallService implements SensorEventListene
     private void startFlipToSilence() {
         boolean wantFlip = prefs().getBoolean("flip_silence", true);
         boolean wantRaise = prefs().getBoolean("raise_to_answer", false);
-        if ((!wantFlip && !wantRaise) || sensorManager == null) return;
-        if (!flipListening && accelSensor != null) {
+        boolean wantPocket = prefs().getBoolean("pocket_shield", true);
+        if ((!wantFlip && !wantRaise && !wantPocket) || sensorManager == null) return;
+        if ((wantFlip || wantRaise || wantPocket) && !flipListening && accelSensor != null) {
             flipArmed = false;
             isPhoneUpright = false;
             raiseArmed = false;
+            pocketCovered = false;
             flipListening = true;
             try { sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_NORMAL); }
             catch (Exception ignored) { flipListening = false; }
         }
-        if (wantRaise && !proxListening && proxSensor != null) {
+        if ((wantRaise || wantPocket) && !proxListening && proxSensor != null) {
             proxListening = true;
             try { sensorManager.registerListener(this, proxSensor, SensorManager.SENSOR_DELAY_NORMAL); }
             catch (Exception ignored) { proxListening = false; }
@@ -277,39 +376,124 @@ public class WpInCallService extends InCallService implements SensorEventListene
         flipArmed = false;
         isPhoneUpright = false;
         raiseArmed = false;
-        try { sensorManager.unregisterListener(this); } catch (Exception ignored) {}
+        pocketCovered = false;
+        if (!activeProxListening) {
+            try { sensorManager.unregisterListener(this); } catch (Exception ignored) {}
+        }
+    }
+
+    private void startActiveProxSensor() {
+        if (!prefs().getBoolean("auto_speaker_off_ear", false) || sensorManager == null || proxSensor == null) return;
+        if (activeProxListening) return;
+        activeProxListening = true;
+        try { sensorManager.registerListener(this, proxSensor, SensorManager.SENSOR_DELAY_NORMAL); }
+        catch (Exception ignored) { activeProxListening = false; }
+    }
+
+    private void stopActiveProxSensor() {
+        serviceHandler.removeCallbacks(offEarSpeakerRunnable);
+        if (!activeProxListening) return;
+        activeProxListening = false;
+        if (!flipListening && !proxListening && sensorManager != null) {
+            try { sensorManager.unregisterListener(this); } catch (Exception ignored) {}
+        }
+    }
+
+    private void startRingRampIfEnabled() {
+        if (!prefs().getBoolean("ring_ramp", false)) return;
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
+            int cur = am.getStreamVolume(AudioManager.STREAM_RING);
+            if (cur <= 2) return;
+            savedRingVol = cur;
+            currentRampVol = 1;
+            ringRampActive = true;
+            am.setStreamVolume(AudioManager.STREAM_RING, currentRampVol, 0);
+            serviceHandler.removeCallbacks(ringRampRunnable);
+            serviceHandler.postDelayed(ringRampRunnable, 750L);
+        } catch (Exception ignored) {}
+    }
+
+    private void stopRingRampAndRestore() {
+        serviceHandler.removeCallbacks(ringRampRunnable);
+        if (ringRampActive && savedRingVol > 0) {
+            try {
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) am.setStreamVolume(AudioManager.STREAM_RING, savedRingVol, 0);
+            } catch (Exception ignored) {}
+        }
+        ringRampActive = false;
+        savedRingVol = -1;
+        currentRampVol = -1;
+    }
+
+    private void saveEndedCallMeta(Call call) {
+        try {
+            String num = (call != null && call.getDetails() != null && call.getDetails().getHandle() != null)
+                ? call.getDetails().getHandle().getSchemeSpecificPart() : "";
+            long durSec = activeCallStartMs > 0L ? Math.max(0L, (System.currentTimeMillis() - activeCallStartMs) / 1000L) : 0L;
+            prefs().edit()
+                .putString("last_ended_num", num != null ? num : "")
+                .putString("last_ended_name", quickLookupName(num))
+                .putLong("last_ended_dur_sec", durSec)
+                .putBoolean("last_ended_was_out", currentCallWasOutgoing)
+                .putLong("last_ended_ts", System.currentTimeMillis())
+                .apply();
+        } catch (Exception ignored) {}
+    }
+
+    public static boolean isInPocket() {
+        if (instance == null) return false;
+        if (!instance.prefs().getBoolean("pocket_shield", true)) return false;
+        return instance.pocketCovered && !instance.isPhoneUpright;
     }
 
     @Override
     public void onSensorChanged(SensorEvent event) {
         if (event == null || event.values == null || event.values.length == 0) return;
-        if (currentCall == null || currentCall.getState() != Call.STATE_RINGING) {
+        if (currentCall == null) {
             stopFlipToSilence();
+            stopActiveProxSensor();
             return;
         }
-        if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER && event.values.length >= 3) {
-            float y = event.values[1];
-            float z = event.values[2];
-            isPhoneUpright = (Math.abs(y) > 6.5f);
-            if (prefs().getBoolean("flip_silence", true)) {
-                if (z > 6.0f) {
-                    flipArmed = true;
-                } else if (flipArmed && z < -7.2f) {
-                    silenceRinger(this);
-                    stopFlashAlert();
-                    stopFlipToSilence();
+        int st = currentCall.getState();
+        if (st == Call.STATE_RINGING) {
+            if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER && event.values.length >= 3) {
+                float y = event.values[1];
+                float z = event.values[2];
+                isPhoneUpright = (Math.abs(y) > 6.5f);
+                if (prefs().getBoolean("flip_silence", true)) {
+                    if (z > 6.0f) {
+                        flipArmed = true;
+                    } else if (flipArmed && z < -7.2f) {
+                        silenceRinger(this);
+                        stopFlashAlert();
+                        stopFlipToSilence();
+                    }
+                }
+            } else if (event.sensor.getType() == Sensor.TYPE_PROXIMITY) {
+                float dist = event.values[0];
+                float maxR = proxSensor != null ? proxSensor.getMaximumRange() : 5f;
+                boolean near = dist < Math.min(3f, maxR);
+                pocketCovered = near;
+                if (!near) {
+                    raiseArmed = true; // Uncovered -> armed for lift-to-ear
+                } else if (raiseArmed && isPhoneUpright && prefs().getBoolean("raise_to_answer", false)) {
+                    raiseArmed = false;
+                    pocketCovered = false;
+                    answerCall();
                 }
             }
-        } else if (event.sensor.getType() == Sensor.TYPE_PROXIMITY) {
+        } else if (st == Call.STATE_ACTIVE && activeProxListening && event.sensor.getType() == Sensor.TYPE_PROXIMITY) {
             float dist = event.values[0];
             float maxR = proxSensor != null ? proxSensor.getMaximumRange() : 5f;
             boolean nearEar = dist < Math.min(3f, maxR);
-            if (!nearEar) {
-                raiseArmed = true; // Not in pocket; armed for lift-to-ear
-            } else if (raiseArmed && isPhoneUpright && prefs().getBoolean("raise_to_answer", false)) {
-                raiseArmed = false;
-                answerCall();
-            }
+            pendingAutoSpeaker = !nearEar;
+            serviceHandler.removeCallbacks(offEarSpeakerRunnable);
+            serviceHandler.postDelayed(offEarSpeakerRunnable, 650L);
+        } else {
+            stopFlipToSilence();
         }
     }
 
@@ -328,7 +512,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
     private void stopFlashAlert() {
         flashLoopActive = false;
         serviceHandler.removeCallbacks(flashRunnable);
-        if (torchOn) setTorch(false);
+        if (torchOn && !manualTorchOn) setTorch(false);
     }
 
     private void setTorch(boolean on) {
@@ -336,7 +520,8 @@ public class WpInCallService extends InCallService implements SensorEventListene
         try {
             cameraManager.setTorchMode(backCameraId, on);
             torchOn = on;
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            DirectCallPlugin.logNativeError(this, "WpInCallService.setTorch", e);
             torchOn = false;
         }
     }
@@ -389,6 +574,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
 
     private void stopRingingHelpers() {
         serviceHandler.removeCallbacks(autoAnswerRunnable);
+        stopRingRampAndRestore();
         stopFlipToSilence();
         stopFlashAlert();
         stopTts();
@@ -399,8 +585,14 @@ public class WpInCallService extends InCallService implements SensorEventListene
         super.onCallAudioStateChanged(audioState);
         if (audioState != null) {
             isMuted = audioState.isMuted();
+            int newRoute = audioState.getRoute();
+            boolean wasHeadset = (lastKnownAudioRoute == CallAudioState.ROUTE_BLUETOOTH || lastKnownAudioRoute == CallAudioState.ROUTE_WIRED_HEADSET);
+            if (wasHeadset && newRoute == CallAudioState.ROUTE_SPEAKER && !manualAudioOverride && prefs().getBoolean("smart_audio_guard", true)) {
+                try { setAudioRoute(CallAudioState.ROUTE_EARPIECE); newRoute = CallAudioState.ROUTE_EARPIECE; } catch (Exception ignored) {}
+            }
+            lastKnownAudioRoute = newRoute;
             if (listener != null) {
-                listener.onAudioStateChanged(audioState.isMuted(), audioState.getRoute());
+                listener.onAudioStateChanged(audioState.isMuted(), newRoute);
             }
         }
     }
@@ -453,6 +645,13 @@ public class WpInCallService extends InCallService implements SensorEventListene
             if (t.equals(tail10(item))) return true;
         }
         return false;
+    }
+
+    private boolean isForeignNumber(String num) {
+        if (num == null) return false;
+        String clean = num.trim().replaceAll("[\\s\\-()]", "");
+        if (!clean.startsWith("+")) return false;
+        return !clean.startsWith("+91");
     }
 
     private boolean isSpamTelemarketerPrefix(String num) {
@@ -620,6 +819,16 @@ public class WpInCallService extends InCallService implements SensorEventListene
 
     private void cancelCallNotification() {
         serviceHandler.removeCallbacks(minuteMinderRunnable);
+        serviceHandler.removeCallbacks(autoEndWarnRunnable);
+        serviceHandler.removeCallbacks(autoEndRunnable);
+        stopActiveProxSensor();
+        stopRingRampAndRestore();
+        pendingAnswerSpeaker = false;
+        manualAudioOverride = false;
+        if (manualTorchOn) {
+            manualTorchOn = false;
+            setTorch(false);
+        }
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.cancel(NOTIF_ID);
@@ -646,6 +855,10 @@ public class WpInCallService extends InCallService implements SensorEventListene
                 call.reject(false, null);
                 return;
             }
+            if (prefs().getBoolean("block_foreign", false) && !allowRepeatBypass && isForeignNumber(num) && !isSavedContact(num)) {
+                call.reject(false, null);
+                return;
+            }
             if (prefs().getBoolean("block_unknown", false) && !allowRepeatBypass && !isSavedContact(num)) {
                 call.reject(false, null);
                 return;
@@ -666,6 +879,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
                 serviceHandler.postDelayed(() -> silenceRinger(this), 250L);
             } else {
                 startFlipToSilence();
+                startRingRampIfEnabled();
                 startFlashAlert();
                 announceCallerIfEnabled(quickLookupName(num));
             }
@@ -685,7 +899,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
             updateCallNotification(call, call.getState());
             Intent intent = new Intent(this, WpInCallActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            try { startActivity(intent); } catch (Exception ignored) {}
+            try { startActivity(intent); } catch (Exception e) { DirectCallPlugin.logNativeError(this, "WpInCallService.launchUI", e); }
         } else {
             updateCallNotification(call, call.getState());
         }
@@ -721,6 +935,39 @@ public class WpInCallService extends InCallService implements SensorEventListene
         if (currentCall != null) currentCall.answer(VideoProfile.STATE_AUDIO_ONLY);
     }
 
+    public static void answerOnSpeaker() {
+        pendingAnswerSpeaker = true;
+        if (instance != null) instance.stopRingingHelpers();
+        if (currentCall != null) currentCall.answer(VideoProfile.STATE_AUDIO_ONLY);
+    }
+
+    public static boolean toggleManualTorch() {
+        if (instance == null || instance.backCameraId == null) return false;
+        instance.stopFlashAlert();
+        boolean next = !instance.manualTorchOn;
+        instance.manualTorchOn = next;
+        instance.setTorch(next);
+        return instance.manualTorchOn && instance.torchOn;
+    }
+
+    public static boolean isManualTorchOn() {
+        return instance != null && instance.manualTorchOn && instance.torchOn;
+    }
+
+    public static int getSupportedRouteMask() {
+        if (instance == null || instance.getCallAudioState() == null) {
+            return CallAudioState.ROUTE_EARPIECE | CallAudioState.ROUTE_SPEAKER;
+        }
+        return instance.getCallAudioState().getSupportedRouteMask();
+    }
+
+    public static void setSpecificAudioRoute(int route) {
+        manualAudioOverride = true;
+        if (instance != null) {
+            try { instance.setAudioRoute(route); } catch (Exception e) { DirectCallPlugin.logNativeError(instance, "WpInCallService.setRoute", e); }
+        }
+    }
+
     public static void silenceRinger(Context ctx) {
         if (instance != null) {
             instance.stopFlashAlert();
@@ -729,7 +976,9 @@ public class WpInCallService extends InCallService implements SensorEventListene
         try {
             TelecomManager tm = (TelecomManager) ctx.getSystemService(Context.TELECOM_SERVICE);
             if (tm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) tm.silenceRinger();
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            DirectCallPlugin.logNativeError(ctx, "WpInCallService.silenceRinger", e);
+        }
     }
 
     public static void endOrRejectCall() {
@@ -768,7 +1017,9 @@ public class WpInCallService extends InCallService implements SensorEventListene
                 am.setParameters(enable ? "noise_suppression=on" : "noise_suppression=off");
                 am.setParameters(enable ? "voice_clarity=on" : "voice_clarity=off");
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            DirectCallPlugin.logNativeError(this, "WpInCallService.voiceFocus", e);
+        }
     }
 
     public static boolean toggleMute() {
@@ -777,6 +1028,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
     }
 
     public static String cycleAudioRoute() {
+        manualAudioOverride = true;
         if (instance == null) return "speaker";
         CallAudioState st = instance.getCallAudioState();
         if (st == null) return "speaker";
@@ -807,6 +1059,10 @@ public class WpInCallService extends InCallService implements SensorEventListene
         if (activeCalls.size() < 2) return;
         int idx = activeCalls.indexOf(currentCall);
         Call next = activeCalls.get((idx + 1) % activeCalls.size());
+        if (instance != null && instance.prefs().getBoolean("safe_swap_mute", false) && !isMuted) {
+            isMuted = true;
+            try { instance.setMuted(true); } catch (Exception ignored) {}
+        }
         if (currentCall != null && currentCall.getState() == Call.STATE_ACTIVE) currentCall.hold();
         currentCall = next;
         if (currentCall.getState() == Call.STATE_HOLDING) currentCall.unhold();

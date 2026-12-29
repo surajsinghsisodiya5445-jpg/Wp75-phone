@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        DirectCallPlugin.installCrashHandler(this);
         registerPlugin(DirectCallPlugin.class);
         super.onCreate(savedInstanceState);
     }
