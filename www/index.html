@@ -261,7 +261,16 @@
   .stage::-webkit-scrollbar { display: none; }
 
   .view { display: none; min-height: 100%; }
-  .view.active { display: block; animation: smoothFade 0.14s ease-out; }
+  .view.active { display: block; animation: iosViewIn 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
+  .view.active.back-enter { animation: iosViewBack 0.26s cubic-bezier(0.32, 0.72, 0, 1); }
+  @keyframes iosViewIn {
+    from { opacity: 0; transform: translate3d(14px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes iosViewBack {
+    from { opacity: 0; transform: translate3d(-16px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
   @keyframes smoothFade {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -412,17 +421,22 @@
     display: flex;
     flex-direction: column;
     padding-top: max(10px, env(safe-area-inset-top));
+    visibility: hidden;
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.985);
+    transform: translate3d(0, 26px, 0) scale(0.985);
     pointer-events: none;
-    transition: opacity 0.24s var(--ease), transform 0.30s var(--ease);
+    transition: opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1), transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.34s;
     will-change: transform, opacity;
   }
   .search-overlay.open {
+    visibility: visible;
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
     pointer-events: auto;
+    transition: opacity 0.26s cubic-bezier(0.32, 0.72, 0, 1), transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s;
   }
+  .search-overlay.dragging { transition: none !important; }
+  .search-overlay.snap-back { transition: transform 0.40s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.30s ease !important; }
   .search-top {
     display: flex;
     align-items: center;
@@ -461,7 +475,7 @@
 
   /* ===== DEDICATED CONTACT PROFILE PAGE ===== */
   .profile-overlay {
-    display: none;
+    display: flex;
     position: fixed;
     inset: 0;
     z-index: 120;
@@ -471,12 +485,22 @@
       var(--bg);
     flex-direction: column;
     padding-top: max(10px, env(safe-area-inset-top));
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(100%, 0, 0);
+    transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s ease, visibility 0s linear 0.36s;
+    will-change: transform, opacity;
   }
-  .profile-overlay.open { display: flex; animation: slideInRight 0.26s var(--ease); }
-  @keyframes slideInRight {
-    from { opacity: 0; transform: translate3d(24px, 0, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  .profile-overlay.open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.20s ease, visibility 0s linear 0s;
   }
+  .profile-overlay.dragging { transition: none !important; }
+  .profile-overlay.snap-back { transition: transform 0.42s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.28s ease !important; }
   .prof-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 6px 18px; flex-shrink: 0; }
   .prof-scroll { flex: 1; overflow-y: auto; padding: 8px 18px max(34px, env(safe-area-inset-bottom)) 18px; -webkit-overflow-scrolling: touch; }
   .prof-scroll::-webkit-scrollbar { display: none; }
@@ -568,12 +592,63 @@
   .neo-range { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 999px; background: var(--surface-inset); box-shadow: var(--neu-in); outline: none; }
   .neo-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid var(--accent); box-shadow: -3px 5px 12px rgba(0, 0, 0, 0.28); cursor: pointer; }
 
-  /* Sheets */
-  .sheet-bg { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.36); z-index: 160; align-items: flex-end; }
-  .sheet-bg.open { display: flex; }
-  .sheet { width: 100%; max-height: 85dvh; overflow-y: auto; background: var(--sheet-bg); border-radius: 28px 28px 0 0; box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.22); padding: 16px 20px max(24px, env(safe-area-inset-bottom)) 20px; animation: sheetUp 0.28s var(--ease); }
-  @keyframes sheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
-  .handle { width: 38px; height: 4px; border-radius: 999px; background: rgba(120,120,128,0.35); margin: 0 auto 14px auto; }
+  /* Sheets (True 120fps iPhone Spring Open/Close + Draggable Handle) */
+  .sheet-bg {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.36);
+    z-index: 160;
+    align-items: flex-end;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.32s;
+    will-change: opacity;
+  }
+  .sheet-bg.open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.32s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s;
+  }
+  .sheet-bg.dragging { transition: none !important; }
+  .sheet {
+    width: 100%;
+    max-height: 85dvh;
+    overflow-y: auto;
+    background: var(--sheet-bg);
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.22);
+    padding: 14px 20px max(24px, env(safe-area-inset-bottom)) 20px;
+    transform: translate3d(0, 104%, 0);
+    transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
+    overscroll-behavior: contain;
+  }
+  .sheet-bg.open .sheet { transform: translate3d(0, 0, 0); }
+  .sheet-bg.dragging .sheet { transition: none !important; }
+  .sheet-bg.snap-back .sheet { transition: transform 0.44s cubic-bezier(0.22, 1.26, 0.36, 1) !important; }
+  .handle {
+    position: relative;
+    width: 42px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(120, 120, 128, 0.44);
+    margin: 0 auto 14px auto;
+    cursor: grab;
+    touch-action: none;
+    transition: transform 0.22s var(--spring), background 0.22s ease;
+  }
+  .handle::before {
+    content: '';
+    position: absolute;
+    inset: -16px -78px;
+  }
+  .sheet-bg.dragging .handle {
+    transform: scaleX(1.18);
+    background: var(--accent);
+  }
   .field { width: 100%; border: none; background: var(--surface-inset); box-shadow: var(--neu-in); color: var(--text); border-radius: 16px; padding: 12px 15px; font-size: 15px; margin-bottom: 10px; outline: none; }
   .btn-primary { width: 100%; height: 46px; border-radius: 16px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #FFFFFF; font-size: 15.5px; font-weight: 600; cursor: pointer; box-shadow: -5px 8px 18px var(--accent-glow); }
 
@@ -1767,13 +1842,24 @@
   function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
   function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2100); }
 
-  function switchTab(tab, idx) {
+  const tabBackStack = [];
+  function switchTab(tab, idx, isBack = false) {
     if (curTab === tab) return;
+    if (!isBack && curTab && curTab !== 'settings') {
+      const prevIdx = curTab === 'calls' ? 0 : (curTab === 'contacts' ? 1 : 2);
+      const top = tabBackStack[tabBackStack.length - 1];
+      if (!top || top.tab !== curTab) {
+        tabBackStack.push({ tab: curTab, idx: prevIdx });
+        if (tabBackStack.length > 20) tabBackStack.shift();
+      }
+    }
     buzz(); curTab = tab; lastMainTab = tab; lastMainIdx = idx;
     orbBtn.classList.remove('active');
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => { v.classList.remove('active', 'back-enter'); });
     document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('view' + tab[0].toUpperCase() + tab.slice(1)).classList.add('active');
+    const nextView = document.getElementById('view' + tab[0].toUpperCase() + tab.slice(1));
+    if (isBack) nextView.classList.add('back-enter');
+    nextView.classList.add('active');
     document.querySelector(`.dock-btn[data-idx="${idx}"]`).classList.add('active');
     document.getElementById('dockThumb').style.transform = `translate3d(${idx * 80}px, 0, 0)`;
 
@@ -1789,11 +1875,11 @@
   }
 
   function toggleSettingsView() {
+    if (curTab === 'settings') { switchTab(lastMainTab, lastMainIdx, true); return; }
     buzz();
-    if (curTab === 'settings') { switchTab(lastMainTab, lastMainIdx); return; }
     curTab = 'settings';
     orbBtn.classList.add('active');
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active', 'back-enter'));
     document.getElementById('viewSettings').classList.add('active');
     document.getElementById('topTitle').textContent = 'Settings';
     document.getElementById('filterRow').style.display = 'none';
@@ -1936,7 +2022,13 @@
   function closeSearchOverlay() {
     buzz();
     document.getElementById('globalSearch').blur();
-    document.getElementById('searchOverlay').classList.remove('open');
+    const el = document.getElementById('searchOverlay');
+    if (!el) return;
+    el.classList.remove('dragging', 'snap-back');
+    void el.offsetHeight;
+    el.style.transform = '';
+    el.style.opacity = '';
+    el.classList.remove('open');
   }
   let searchRafId = null;
   function scheduleSearch() {
@@ -1989,7 +2081,16 @@
     switchProfTab(0);
     document.getElementById('profileOverlay').classList.add('open');
   }
-  function closeProfile() { buzz(); document.getElementById('profileOverlay').classList.remove('open'); }
+  function closeProfile() {
+    buzz();
+    const el = document.getElementById('profileOverlay');
+    if (!el) return;
+    el.classList.remove('dragging', 'snap-back');
+    void el.offsetHeight;
+    el.style.transform = '';
+    el.style.opacity = '';
+    el.classList.remove('open');
+  }
   function switchProfTab(idx) {
     document.getElementById('profTabHist').classList.toggle('active', idx === 0);
     document.getElementById('profTabOpts').classList.toggle('active', idx === 1);
@@ -2175,7 +2276,19 @@
     document.getElementById('defaultSheet').classList.add('open');
   }
 
-  function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+  function closeSheet(id) {
+    const bg = document.getElementById(id);
+    if (!bg) return;
+    if (id === 'recordingsSheet') stopRecPlayback();
+    const sheet = bg.querySelector('.sheet');
+    bg.classList.remove('dragging', 'snap-back');
+    if (sheet) {
+      void sheet.offsetHeight;
+      sheet.style.transform = '';
+    }
+    bg.style.opacity = '';
+    bg.classList.remove('open');
+  }
   function openContactForm(num = '', existing = null) {
     editingOldNum = existing ? existing.number : null;
     document.getElementById('formTitle').textContent = existing ? 'Edit Contact' : 'New Contact';
@@ -3087,23 +3200,264 @@
     sBtn.addEventListener('pointercancel', clrSimH);
     sBtn.addEventListener('pointerleave', clrSimH);
 
-    // 13. Left-Edge Swipe Right on Profile & Search Overlay -> Smooth Close Back
-    function attachEdgeBack(elId, closeFn) {
+    // 13. iPhone Interactive Bottom-Sheet Handle & Pull-Down Physics (ALL 7 Sheets!)
+    document.querySelectorAll('.sheet-bg').forEach((bg) => {
+      const sheet = bg.querySelector('.sheet');
+      if (!sheet) return;
+      let sy = 0, sx = 0, lastY = 0, lastT = 0, vy = 0, dy = 0;
+      let active = false, locked = false, fromHandle = false;
+
+      const isFormControl = (t) => !!t.closest('input, textarea, select, option');
+      const isHandleOrTop = (t, clientY) => {
+        if (t.closest('.handle')) return true;
+        if (t.closest('button, a, input, textarea, select')) return false;
+        const rect = sheet.getBoundingClientRect();
+        return (clientY - rect.top) <= 56;
+      };
+
+      const startDrag = (clientX, clientY, target) => {
+        if (!bg.classList.contains('open')) return;
+        if (isFormControl(target) && !target.closest('.handle')) return;
+        fromHandle = isHandleOrTop(target, clientY);
+        if (!fromHandle && sheet.scrollTop > 2) return;
+        active = true;
+        locked = false;
+        sx = clientX; sy = clientY; lastY = clientY; lastT = performance.now();
+        vy = 0; dy = 0;
+        bg.classList.remove('snap-back');
+      };
+
+      const moveDrag = (clientX, clientY, ev) => {
+        if (!active) return;
+        const rawDy = clientY - sy;
+        const rawDx = clientX - sx;
+        if (!locked) {
+          if (Math.abs(rawDx) > 14 && Math.abs(rawDx) > Math.abs(rawDy) * 1.3 && !fromHandle) {
+            active = false;
+            return;
+          }
+          if (!fromHandle && rawDy < -6) {
+            active = false; // Let user scroll down inside sheet normally
+            return;
+          }
+          if (fromHandle ? (Math.abs(rawDy) > 3) : (rawDy > 8 && sheet.scrollTop <= 0)) {
+            locked = true;
+            bg.classList.add('dragging');
+          } else {
+            return;
+          }
+        }
+        if (ev && ev.cancelable) ev.preventDefault();
+        const now = performance.now();
+        const dt = Math.max(1, now - lastT);
+        const instVy = (clientY - lastY) / dt;
+        vy = vy * 0.45 + instVy * 0.55;
+        lastY = clientY; lastT = now;
+
+        // iPhone rubber-band resistance upward, 1:1 smooth tracking downward
+        if (rawDy < 0) {
+          dy = Math.max(-18, rawDy * 0.16);
+          sheet.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
+          bg.style.opacity = '1';
+        } else {
+          dy = rawDy;
+          const sh = Math.max(240, sheet.offsetHeight || 360);
+          sheet.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
+          bg.style.opacity = String(Math.max(0.08, 1 - dy / (sh * 1.15)).toFixed(3));
+        }
+      };
+
+      const endDrag = () => {
+        if (!active) return;
+        active = false;
+        if (!locked) return;
+        locked = false;
+        const sh = Math.max(240, sheet.offsetHeight || 360);
+        const shouldClose = (dy > Math.min(108, sh * 0.28)) || (dy > 28 && vy > 0.42);
+        if (shouldClose) {
+          buzz();
+          closeSheet(bg.id);
+        } else {
+          bg.classList.remove('dragging');
+          bg.classList.add('snap-back');
+          void sheet.offsetHeight;
+          sheet.style.transform = '';
+          bg.style.opacity = '';
+          setTimeout(() => bg.classList.remove('snap-back'), 460);
+        }
+      };
+
+      sheet.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (!active || e.touches.length !== 1) return;
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+      sheet.addEventListener('touchend', endDrag, { passive: true });
+      sheet.addEventListener('touchcancel', endDrag, { passive: true });
+
+      // Mouse support for desktop preview
+      sheet.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        startDrag(e.clientX, e.clientY, e.target);
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || !active) return;
+        moveDrag(e.clientX, e.clientY, e);
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'mouse' || !active) return;
+        endDrag();
+      });
+    });
+
+    // 14. iPhone Interactive Swipe-Right Back on Profile & Search Overlays
+    function attachIosOverlaySwipe(elId, closeFn, allowDownPull = false) {
       const el = document.getElementById(elId);
       if (!el) return;
-      let ex = 0, ey = 0, armed = false;
-      el.addEventListener('pointerdown', (e) => {
-        armed = e.clientX < 34;
-        ex = e.clientX; ey = e.clientY;
+      let sx = 0, sy = 0, lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0, dx = 0, dy = 0;
+      let mode = ''; // '' | 'right' | 'down'
+      let armed = false;
+
+      el.addEventListener('touchstart', (e) => {
+        if (!el.classList.contains('open') || e.touches.length !== 1) return;
+        if (e.target.closest('button, input, textarea')) return;
+        const t = e.touches[0];
+        armed = true; mode = '';
+        sx = lastX = t.clientX; sy = lastY = t.clientY;
+        lastT = performance.now(); vx = 0; vy = 0; dx = 0; dy = 0;
+        el.classList.remove('snap-back');
       }, { passive: true });
-      el.addEventListener('pointerup', (e) => {
+
+      el.addEventListener('touchmove', (e) => {
+        if (!armed || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const rawDx = t.clientX - sx;
+        const rawDy = t.clientY - sy;
+        if (!mode) {
+          if (rawDx > 14 && Math.abs(rawDx) > Math.abs(rawDy) * 1.45 && sx < window.innerWidth * 0.7) {
+            mode = 'right';
+            el.classList.add('dragging');
+          } else if (allowDownPull && rawDy > 16 && Math.abs(rawDy) > Math.abs(rawDx) * 1.4) {
+            const scroller = el.querySelector('.search-results-scroll');
+            if (!scroller || scroller.scrollTop <= 0) {
+              mode = 'down';
+              el.classList.add('dragging');
+            } else { armed = false; return; }
+          } else if (Math.abs(rawDy) > 14 || rawDx < -14) {
+            armed = false; return;
+          } else {
+            return;
+          }
+        }
+        if (e.cancelable) e.preventDefault();
+        const now = performance.now();
+        const dt = Math.max(1, now - lastT);
+        vx = vx * 0.45 + ((t.clientX - lastX) / dt) * 0.55;
+        vy = vy * 0.45 + ((t.clientY - lastY) / dt) * 0.55;
+        lastX = t.clientX; lastY = t.clientY; lastT = now;
+
+        if (mode === 'right') {
+          dx = Math.max(0, rawDx);
+          const w = Math.max(300, window.innerWidth);
+          el.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+          el.style.opacity = String(Math.max(0.25, 1 - (dx / w) * 0.75).toFixed(3));
+        } else if (mode === 'down') {
+          dy = Math.max(0, rawDy);
+          const h = Math.max(400, window.innerHeight);
+          el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
+          el.style.opacity = String(Math.max(0.15, 1 - (dy / h) * 1.1).toFixed(3));
+        }
+      }, { passive: false });
+
+      const finishOverlay = () => {
         if (!armed) return;
         armed = false;
-        if (e.clientX - ex > 72 && Math.abs(e.clientY - ey) < 55) closeFn();
-      }, { passive: true });
+        if (!mode) return;
+        const curMode = mode;
+        mode = '';
+        const shouldClose = curMode === 'right'
+          ? (dx > Math.min(115, window.innerWidth * 0.30) || (dx > 34 && vx > 0.45))
+          : (dy > 110 || (dy > 34 && vy > 0.45));
+        if (shouldClose) {
+          closeFn();
+        } else {
+          el.classList.remove('dragging');
+          el.classList.add('snap-back');
+          void el.offsetHeight;
+          el.style.transform = '';
+          el.style.opacity = '';
+          setTimeout(() => el.classList.remove('snap-back'), 440);
+        }
+      };
+      el.addEventListener('touchend', finishOverlay, { passive: true });
+      el.addEventListener('touchcancel', finishOverlay, { passive: true });
     }
-    attachEdgeBack('profileOverlay', closeProfile);
-    attachEdgeBack('searchOverlay', closeSearchOverlay);
+    attachIosOverlaySwipe('profileOverlay', closeProfile, false);
+    attachIosOverlaySwipe('searchOverlay', closeSearchOverlay, true);
+
+    // 15. GLOBAL 1-STEP SYSTEM BACK SWIPE HANDLER (Called by MainActivity OnBackPressedDispatcher!)
+    window.__wpHandleSystemBack = function() {
+      // Step 1: Close topmost open bottom sheet with smooth iPhone slide-down
+      const openSheets = Array.from(document.querySelectorAll('.sheet-bg.open'));
+      if (openSheets.length > 0) {
+        const topSheet = openSheets[openSheets.length - 1];
+        buzz();
+        closeSheet(topSheet.id);
+        return 'handled';
+      }
+      // Step 2: Dissolve Sky Droplet pill if open
+      if (skyPill && skyPill.classList.contains('open')) {
+        dissolveSkyDroplet();
+        return 'handled';
+      }
+      // Step 3: Close Search Overlay with iPhone fade-glide
+      const sOv = document.getElementById('searchOverlay');
+      if (sOv && sOv.classList.contains('open')) {
+        closeSearchOverlay();
+        return 'handled';
+      }
+      // Step 4: Close Profile Overlay with iPhone right-slide
+      const pOv = document.getElementById('profileOverlay');
+      if (pOv && pOv.classList.contains('open')) {
+        closeProfile();
+        return 'handled';
+      }
+      // Step 5: Back from Settings -> previous main tab
+      if (curTab === 'settings') {
+        switchTab(lastMainTab, lastMainIdx, true);
+        return 'handled';
+      }
+      // Step 6: Back from Contacts / Keypad -> pop previous tab (or Calls home)
+      if (curTab !== 'calls') {
+        let prev = null;
+        while (tabBackStack.length > 0) {
+          const cand = tabBackStack.pop();
+          if (cand && cand.tab && cand.tab !== curTab) { prev = cand; break; }
+        }
+        if (prev) switchTab(prev.tab, prev.idx, true);
+        else switchTab('calls', 0, true);
+        return 'handled';
+      }
+      // Step 7: On Calls home tab, if Missed/Outgoing/Incoming/Today filter is active -> reset to All
+      if (todayOnly || filter !== 'all') {
+        todayOnly = false;
+        filter = 'all';
+        dirtyRecents = true;
+        ['All','Missed','Outgoing','Incoming'].forEach(k => {
+          const b = document.getElementById('flt' + k);
+          if (b) b.classList.toggle('active', k === 'All');
+        });
+        buzz();
+        renderRecents();
+        showToast('All Calls');
+        return 'handled';
+      }
+      // Step 8: Clean home screen -> let Android minimize app smoothly
+      return 'exit';
+    };
   })();
 
   rebuildIndex();
