@@ -17,6 +17,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -45,6 +46,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
     public static Call currentCall;
     public static CallStateListener listener;
     public static boolean isMuted = false;
+    public static boolean isVoiceFocusOn = true;
 
     private static final String CH_INCOMING = "wp_call_incoming";
     private static final String CH_ONGOING = "wp_call_ongoing_v2";
@@ -143,6 +145,8 @@ public class WpInCallService extends InCallService implements SensorEventListene
                     if (currentCallWasIncoming && prefs().getBoolean("auto_mute_answer", false)) {
                         try { isMuted = true; setMuted(true); } catch (Exception ignored) {}
                     }
+                    isVoiceFocusOn = prefs().getBoolean("voice_focus", isVoiceFocusOn);
+                    applyVoiceFocus(isVoiceFocusOn);
                     serviceHandler.removeCallbacks(minuteMinderRunnable);
                     if (prefs().getBoolean("minute_minder", false)) {
                         serviceHandler.postDelayed(minuteMinderRunnable, 5 * 60 * 1000L);
@@ -181,6 +185,7 @@ public class WpInCallService extends InCallService implements SensorEventListene
         instance = this;
         createChannels();
         initSensorsAndTorch();
+        isVoiceFocusOn = prefs().getBoolean("voice_focus", true);
     }
 
     @Override
@@ -574,7 +579,9 @@ public class WpInCallService extends InCallService implements SensorEventListene
                         nb.setWhen(activeCallStartMs);
                     }
                 }
-                nm.notify(NOTIF_ID, nb.build());
+                Notification built = nb.build();
+                built.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
+                nm.notify(NOTIF_ID, built);
                 return;
             } catch (Exception ignored) {}
         }
@@ -604,7 +611,11 @@ public class WpInCallService extends InCallService implements SensorEventListene
             }
             nb.addAction(0, "End Call", endPi);
         }
-        try { nm.notify(NOTIF_ID, nb.build()); } catch (Exception ignored) {}
+        try {
+            Notification built = nb.build();
+            built.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
+            nm.notify(NOTIF_ID, built);
+        } catch (Exception ignored) {}
     }
 
     private void cancelCallNotification() {
@@ -739,6 +750,25 @@ public class WpInCallService extends InCallService implements SensorEventListene
             currentCall.playDtmfTone(digit);
             currentCall.stopDtmfTone();
         }
+    }
+
+    public static boolean toggleVoiceFocus() {
+        isVoiceFocusOn = !isVoiceFocusOn;
+        if (instance != null) {
+            instance.prefs().edit().putBoolean("voice_focus", isVoiceFocusOn).apply();
+            instance.applyVoiceFocus(isVoiceFocusOn);
+        }
+        return isVoiceFocusOn;
+    }
+
+    public void applyVoiceFocus(boolean enable) {
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                am.setParameters(enable ? "noise_suppression=on" : "noise_suppression=off");
+                am.setParameters(enable ? "voice_clarity=on" : "voice_clarity=off");
+            }
+        } catch (Exception ignored) {}
     }
 
     public static boolean toggleMute() {

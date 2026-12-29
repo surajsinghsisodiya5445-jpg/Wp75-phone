@@ -1,5 +1,6 @@
 package com.suraj.wpphone;
 
+import android.Manifest;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -8,6 +9,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -19,6 +21,8 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
+import android.media.MediaRecorder;
+import android.os.Environment;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -44,6 +48,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
 import java.lang.reflect.Method;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -88,7 +93,12 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
 
     private TextView tvStatus, tvName, tvNumber, tvDtmfDisplay, tvSecondCallPill, btnQuickReply;
     private TextView lblAudio, tvPadCaller, tvPadStatus;
-    private TextView moreHoldItem, moreAudioItem, moreSwapItem, moreMergeItem;
+    private TextView moreRecordItem, moreHoldItem, moreAudioItem, moreSwapItem, moreMergeItem;
+    private TextView tvVoiceFocus;
+    private MediaRecorder mediaRecorder = null;
+    private boolean isRecording = false;
+    private boolean autoRecordTriggered = false;
+    private boolean isGlassMode = true;
     private View moreSecondCallDiv1, moreSecondCallDiv2;
     private LinearLayout mainCallView, keypadView, incomingRow, activeGridWrap, morePanel;
     private NeoCircleBtn btnAudio, btnVideo, btnMute, btnMore, btnEnd, btnKeypad;
@@ -205,6 +215,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             pulseAnim.cancel();
             pulseAnim = null;
         }
+        stopCallRecording();
         releaseProximityLock();
         mainHandler.removeCallbacks(timerTick);
         ioPool.shutdownNow();
@@ -244,6 +255,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         float sky = Math.max(0f, Math.min(100f, sp.getFloat("theme_sky", 0f)));
         int accIdx = Math.max(0, Math.min(ACCENTS.length - 1, sp.getInt("theme_accent_idx", 0)));
         hapticEnabled = sp.getBoolean("haptic_on", true);
+        isGlassMode = sp.getBoolean("glass_mode", true);
 
         colAccent = ACCENTS[accIdx][0];
         colAccent2 = ACCENTS[accIdx][1];
@@ -422,6 +434,34 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         mainCallView.setClipToPadding(false);
         mainCallView.setPadding(dp(20), dp(68), dp(20), dp(36));
 
+        LinearLayout topPillRow = new LinearLayout(this);
+        topPillRow.setOrientation(LinearLayout.HORIZONTAL);
+        topPillRow.setGravity(Gravity.CENTER);
+        topPillRow.setClipChildren(false);
+        topPillRow.setClipToPadding(false);
+
+        tvVoiceFocus = new TextView(this);
+        tvVoiceFocus.setText(WpInCallService.isVoiceFocusOn ? "Voice Focus ON" : "Voice Focus OFF");
+        tvVoiceFocus.setTextColor(WpInCallService.isVoiceFocusOn ? colAccent : colMuted);
+        tvVoiceFocus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        tvVoiceFocus.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        tvVoiceFocus.setGravity(Gravity.CENTER);
+        tvVoiceFocus.setPadding(dp(14), dp(8), dp(14), dp(8));
+        tvVoiceFocus.setBackground(makeNeoPillDrawable(colSurface, colRim, 99));
+        tvVoiceFocus.setElevation(dp(3));
+        tvVoiceFocus.setOnClickListener(v -> {
+            buzz(v);
+            boolean on = WpInCallService.toggleVoiceFocus();
+            tvVoiceFocus.setText(on ? "Voice Focus ON" : "Voice Focus OFF");
+            tvVoiceFocus.setTextColor(on ? colAccent : colMuted);
+            Toast.makeText(this, on ? "Voice Focus ON" : "Voice Focus OFF", Toast.LENGTH_SHORT).show();
+        });
+        LinearLayout.LayoutParams vfLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        vfLp.rightMargin = dp(10);
+        topPillRow.addView(tvVoiceFocus, vfLp);
+
         tvStatus = new TextView(this);
         tvStatus.setText("Calling...");
         tvStatus.setTextColor(colMuted);
@@ -431,7 +471,11 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         tvStatus.setPadding(dp(18), dp(8), dp(18), dp(8));
         tvStatus.setBackground(makeNeoPillDrawable(colSurface, colRim, 99));
         tvStatus.setElevation(dp(3));
-        mainCallView.addView(tvStatus, new LinearLayout.LayoutParams(
+        topPillRow.addView(tvStatus, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+
+        mainCallView.addView(topPillRow, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ));
 
@@ -488,6 +532,13 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         morePanel.setPadding(dp(22), dp(14), dp(22), dp(14));
         morePanel.setVisibility(View.GONE);
 
+        moreRecordItem = makeMoreRow("Record Call", v -> {
+            buzz(v);
+            toggleCallRecording();
+        });
+        morePanel.addView(moreRecordItem);
+        morePanel.addView(makeDivider());
+
         moreHoldItem = makeMoreRow("Hold Call", v -> {
             buzz(v);
             isHeld = WpInCallService.toggleHold();
@@ -495,6 +546,33 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             moreHoldItem.setTextColor(isHeld ? COL_RED : colText);
         });
         morePanel.addView(moreHoldItem);
+        morePanel.addView(makeDivider());
+
+        TextView moreViewContact = makeMoreRow("View Contact", v -> {
+            buzz(v);
+            openViewContact();
+        });
+        morePanel.addView(moreViewContact);
+        morePanel.addView(makeDivider());
+
+        TextView moreMsg = makeMoreRow("Send Message", v -> {
+            buzz(v);
+            if (currentNumber != null && !currentNumber.isEmpty()) {
+                try {
+                    Intent sms = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(currentNumber)));
+                    sms.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(sms);
+                } catch (Exception ignored) {}
+            }
+        });
+        morePanel.addView(moreMsg);
+        morePanel.addView(makeDivider());
+
+        TextView moreNote = makeMoreRow("Take Notes", v -> {
+            buzz(v);
+            openNotesApp();
+        });
+        morePanel.addView(moreNote);
         morePanel.addView(makeDivider());
 
         moreAudioItem = makeMoreRow("Audio Route  •  Earpiece", v -> {
@@ -531,14 +609,7 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
         moreSecondCallDiv2.setVisibility(View.GONE);
         morePanel.addView(moreSecondCallDiv2);
 
-        TextView moreNote = makeMoreRow("Quick Call Note", v -> {
-            buzz(v);
-            openQuickNoteDialog();
-        });
-        morePanel.addView(moreNote);
-        morePanel.addView(makeDivider());
-
-        TextView moreAdd = makeMoreRow("Add Call / Open Dialer", v -> {
+        TextView moreAdd = makeMoreRow("Add Call", v -> {
             buzz(v);
             Intent i = new Intent(this, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -1104,6 +1175,13 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
             if (btnQuickReply != null) btnQuickReply.setVisibility(View.GONE);
             activeGridWrap.setVisibility(View.VISIBLE);
             if (callStartMs == 0L) callStartMs = System.currentTimeMillis();
+            if (!autoRecordTriggered && !isRecording) {
+                autoRecordTriggered = true;
+                SharedPreferences spRec = getSharedPreferences("wp_phone_prefs", Context.MODE_PRIVATE);
+                if (spRec.getBoolean("auto_record", false) && hasRecordAudioPermission()) {
+                    toggleCallRecording();
+                }
+            }
             long sec = Math.max(0L, (System.currentTimeMillis() - callStartMs) / 1000L);
             status = String.format(Locale.US, "%02d:%02d", sec / 60L, sec % 60L);
         } else if (state == Call.STATE_DISCONNECTED) {
@@ -1286,6 +1364,123 @@ public class WpInCallActivity extends Activity implements WpInCallService.CallSt
                 .setNegativeButton("Cancel", null)
                 .show();
         } catch (Exception ignored) {}
+    }
+
+    private void openNotesApp() {
+        // Priority 1: Future custom notes app (com.suraj.wpnotes)
+        // Priority 2: Samsung Notes (com.samsung.android.app.notes) in Pop-up / Multi-window style
+        // Priority 3: Built-in Quick Call Note fallback
+        String[] pkgs = new String[]{"com.suraj.wpnotes", "com.samsung.android.app.notes"};
+        for (String pkg : pkgs) {
+            try {
+                Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
+                    launch.putExtra(Intent.EXTRA_SUBJECT, "Call with " + currentDisplayName);
+                    startActivity(launch);
+                    return;
+                }
+            } catch (Exception ignored) {}
+        }
+        openQuickNoteDialog();
+    }
+
+    private void openViewContact() {
+        if (currentNumber == null || currentNumber.isEmpty()) {
+            Toast.makeText(this, "No contact number", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            Uri lookupUri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(currentNumber));
+            try (Cursor c = getContentResolver().query(lookupUri, new String[]{ContactsContract.PhoneLookup._ID, ContactsContract.PhoneLookup.LOOKUP_KEY}, null, null, null)) {
+                if (c != null && c.moveToFirst()) {
+                    long id = c.getLong(0);
+                    String key = c.getString(1);
+                    Uri contactUri = ContactsContract.Contacts.getLookupUri(id, key);
+                    Intent viewIntent = new Intent(Intent.ACTION_VIEW, contactUri);
+                    viewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(viewIntent);
+                    return;
+                }
+            }
+            Intent addIntent = new Intent(ContactsContract.Intents.Insert.ACTION);
+            addIntent.setType(ContactsContract.RawContacts.CONTENT_TYPE);
+            addIntent.putExtra(ContactsContract.Intents.Insert.PHONE, currentNumber);
+            addIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(addIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not open contact", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private boolean hasRecordAudioPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 3091 && grantResults != null && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            toggleCallRecording();
+        }
+    }
+
+    private void toggleCallRecording() {
+        if (isRecording) {
+            stopCallRecording();
+            Toast.makeText(this, "Recording saved", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!hasRecordAudioPermission()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 3091);
+                Toast.makeText(this, "Allow Microphone permission to record", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+        try {
+            File dir = new File(getExternalFilesDir(Environment.DIRECTORY_MUSIC), "CallRecordings");
+            if (!dir.exists()) dir.mkdirs();
+            String safeName = currentDisplayName.replaceAll("[^a-zA-Z0-9_-]", "_");
+            File outFile = new File(dir, safeName + "_" + System.currentTimeMillis() + ".m4a");
+
+            mediaRecorder = new MediaRecorder();
+            try {
+                mediaRecorder.setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION);
+            } catch (Exception e) {
+                mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            }
+            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            mediaRecorder.setAudioEncodingBitRate(96000);
+            mediaRecorder.setAudioSamplingRate(44100);
+            mediaRecorder.setOutputFile(outFile.getAbsolutePath());
+            mediaRecorder.prepare();
+            mediaRecorder.start();
+            isRecording = true;
+            if (moreRecordItem != null) {
+                moreRecordItem.setText("Stop Recording  •  REC");
+                moreRecordItem.setTextColor(COL_RED);
+            }
+            Toast.makeText(this, "Recording started", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            stopCallRecording();
+            Toast.makeText(this, "Recording permission needed or blocked by OS", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void stopCallRecording() {
+        if (mediaRecorder != null) {
+            try { mediaRecorder.stop(); } catch (Exception ignored) {}
+            try { mediaRecorder.release(); } catch (Exception ignored) {}
+            mediaRecorder = null;
+        }
+        isRecording = false;
+        if (moreRecordItem != null) {
+            moreRecordItem.setText("Record Call");
+            moreRecordItem.setTextColor(colText);
+        }
     }
 
     private void openQuickNoteDialog() {
